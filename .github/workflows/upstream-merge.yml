@@ -1,0 +1,42 @@
+name: Merge upstream (immortalwrt/immortalwrt)
+
+# 每天 00:00（北京时间 = 前一天 16:00 UTC）自动把上游合并进本仓库
+on:
+  schedule:
+    - cron: '0 16 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: merge-upstream
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout master (full history)
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+
+      - name: Configure git identity
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Fetch and merge upstream
+        run: |
+          set -e
+          git remote add upstream https://github.com/immortalwrt/immortalwrt.git 2>/dev/null || git remote set-url upstream https://github.com/immortalwrt/immortalwrt.git
+          git fetch --no-tags upstream master
+          if git merge --no-edit -m "Merge upstream immortalwrt/immortalwrt $(date -u +%F)" upstream/master; then
+            git push origin HEAD:master
+          else
+            git merge --abort || true
+            echo "::error title=Merge conflict::上游改动与本仓库冲突，已回滚，需要手动合并一次"
+            exit 1
+          fi
