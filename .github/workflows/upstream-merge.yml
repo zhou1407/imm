@@ -33,7 +33,7 @@ jobs:
           set -e
           git remote add upstream https://github.com/immortalwrt/immortalwrt.git 2>/dev/null || git remote set-url upstream https://github.com/immortalwrt/immortalwrt.git
           git fetch --no-tags upstream master
-          if git merge --no-edit -m "Merge upstream immortalwrt/immortalwrt $(date -u +%F)" upstream/master; then
+          if git merge --no-edit -m "Merge upstream immortalwrt/immortalwrt $(TZ=Asia/Shanghai date +%F)" upstream/master; then
             git push origin HEAD:master
           else
             git merge --abort || true
