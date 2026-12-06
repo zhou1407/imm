@@ -130,20 +130,3 @@
 &sata0 {
 	target-supply = <&vcc5v0_ahci>;
 };
-
-/* H69K only exposes USB 3.0 ports, the USB 2.0 host controllers are unused */
-&usb_host0_ehci {
-	status = "disabled";
-};
-
-&usb_host0_ohci {
-	status = "disabled";
-};
-
-&usb_host1_ehci {
-	status = "disabled";
-};
-
-&usb_host1_ohci {
-	status = "disabled";
-};
