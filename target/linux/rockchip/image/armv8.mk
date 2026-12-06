@@ -326,6 +326,18 @@ define Device/huake_guangmiao-g4c
 endef
 TARGET_DEVICES += huake_guangmiao-g4c
 
+define Device/hinlink_h69k
+  $(Device/rk3568)
+  DEVICE_VENDOR := HINLINK
+  DEVICE_MODEL := H69K
+  DEVICE_DTS := rk3568-hinlink-h69k
+  UBOOT_DEVICE_NAME := generic-rk3568
+  DEVICE_PACKAGES := kmod-ata-ahci-dwc kmod-drm-rockchip kmod-hwmon-pwmfan \
+	kmod-mt7916-firmware kmod-mt7921e kmod-r8125 \
+	kmod-usb-serial-option wpad-openssl
+endef
+TARGET_DEVICES += hinlink_h69k
+
 define Device/linkease_easepi-r1
   $(Device/rk3568)
   DEVICE_VENDOR := LinkEase

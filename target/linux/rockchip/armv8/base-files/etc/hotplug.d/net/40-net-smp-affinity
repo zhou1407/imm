@@ -105,6 +105,11 @@ lyt,t68m)
 	set_interface_core 4 "lan3"
 	set_interface_core 8 "lan4"
 	;;
+hinlink,h69k)
+	set_interface_core 2 "eth0"
+	set_interface_core 4 "eth1"
+	set_interface_core 8 "eth2"
+	;;
 radxa,e52c)
 	set_interface_core 10 "lan"
 	set_interface_core 20 "wan"

@@ -310,6 +310,13 @@ define U-Boot/fastrhino-r68s-rk3568
     lunzn_fastrhino-r68s
 endef
 
+define U-Boot/generic-rk3568
+  $(U-Boot/rk3568/Default)
+  NAME:=GENERIC RK3568
+  BUILD_DEVICES:= \
+    hinlink_h69k
+endef
+
 define U-Boot/graperain-g3568-v2-rk3568
   $(U-Boot/rk3568/Default)
   NAME:=Graperain G3568 v2
@@ -572,6 +579,7 @@ UBOOT_TARGETS := \
   easepi-r1-rk3568 \
   fastrhino-r66s-rk3568 \
   fastrhino-r68s-rk3568 \
+  generic-rk3568 \
   graperain-g3568-v2-rk3568 \
   lyt-t68m-rk3568 \
   mmbox-anas3035-rk3568 \
