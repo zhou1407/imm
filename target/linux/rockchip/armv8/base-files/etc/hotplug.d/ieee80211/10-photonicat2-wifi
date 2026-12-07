@@ -1,4 +1,5 @@
 #!/bin/sh
+[ "$(cat /tmp/sysinfo/board_name 2>/dev/null)" = "ariaboard,photonicat2" ] || exit 0
 # Photonicat2: expose detected wlan data via /etc/board.json and provision
 # /etc/config/wireless on first boot.
 # wifi-scripts' wifi-detect.uc writes wlan data to /tmp/sysinfo/board.json,

@@ -1,4 +1,5 @@
 #!/bin/sh
+[ "$(cat /tmp/sysinfo/board_name 2>/dev/null)" = "ariaboard,photonicat2" ] || exit 0
 # Photonicat2: recover 5G dial when qmodem's boot-time scan runs before the
 # qmi_wwan netdev exists (USB hub/onboard-usb-dev timing). Retry every 20s for
 # up to ~180s: start dial when the modem device is present, or rescan USB when

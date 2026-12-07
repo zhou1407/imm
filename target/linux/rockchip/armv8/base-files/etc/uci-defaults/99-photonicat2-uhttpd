@@ -1,4 +1,5 @@
 #!/bin/sh
+[ "$(cat /tmp/sysinfo/board_name 2>/dev/null)" = "ariaboard,photonicat2" ] || exit 0
 # LuCI 26 uses ucode; uhttpd's legacy lua_prefix hijacks /cgi-bin/luci and
 # breaks all LuCI pages. Remove it from the runtime config on first boot
 # instead of patching uhttpd's package files.
