@@ -1,0 +1,5 @@
+#!/bin/sh
+# busybox crond requires crontab perms 0600; git cannot store that, fix on first boot
+chmod 600 /etc/crontabs/root 2>/dev/null
+chmod 755 /root/refresh_pd.sh 2>/dev/null
+exit 0

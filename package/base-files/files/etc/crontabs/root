@@ -1,0 +1,1 @@
+0 7 * * * /root/refresh_pd.sh > /tmp/refresh_pd.log 2>&1
