@@ -1,0 +1,209 @@
+===== build host =====
+2026-12-19T08:13:46Z
+Linux 6.18.58.1-microsoft-standard-WSL2 x86_64 GNU/Linux
+nproc=12 mem_mib=15994 disk_avail=755684336 KiB
+gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+GNU Make 4.4.1
+toolchain-x86_64_gcc-15.3.0_musl
+===== build exit =====
+build_rc=0
+-rw-r--r-- 1 ubuntu ubuntu 13544 Dec 19 16:12 /home/ubuntu/work/r86s-dw5934e-imm-build/bin/r86s-dw5934e-build.log
+-rw-r--r-- 1 ubuntu ubuntu 18765 Dec 19 16:12 /home/ubuntu/work/r86s-dw5934e-imm-build/build-run.log
+b8148f8d9285ceeacf2dc43dab336e02307cdea01a3db1ae1e7db26974739373  /home/ubuntu/work/r86s-dw5934e-imm-build/bin/r86s-dw5934e-build.log
+----- last 35 lines of build-run.log -----
+ok: CONFIG_PACKAGE_kmod-mhi-wwan-ctrl=y
+ok: CONFIG_PACKAGE_kmod-mhi-wwan-mbim=y
+ok: CONFIG_PACKAGE_modemmanager=y
+ok: CONFIG_PACKAGE_libmbim=y
+ok: CONFIG_PACKAGE_mbim-utils=y
+ok: CONFIG_PACKAGE_libqmi=y
+ok: CONFIG_PACKAGE_qmi-utils=y
+ok: CONFIG_PACKAGE_luci-proto-modemmanager=y
+ok: CONFIG_PACKAGE_dw5934e-autonet=y
+ok: CONFIG_PACKAGE_pciutils=y
+ok: CONFIG_MODEMMANAGER_WITH_NETIFD=y
+ok: CONFIG_MODEMMANAGER_WITH_MBIM=y
+ok: CONFIG_MODEMMANAGER_WITH_QMI=y
+ok: CONFIG_MODEMMANAGER_WITH_QRTR=y
+ok: CONFIG_MODEMMANAGER_WITH_BUILTIN_PLUGINS=y
+ok: CONFIG_PACKAGE_kmod-mtk-t7xx is not set
+ok: CONFIG_PACKAGE_kmod-mhi-net is not set
+ok: no qmodem string in .config
+RESULT: config check PASS (.config)
+[r86s] build command finished. Image directory listing:
+total 773M
+-rw-r--r-- 1 ubuntu ubuntu  13K Dec 19 16:10 config.buildinfo
+-rw-r--r-- 1 ubuntu ubuntu  844 Dec 19 13:59 feeds.buildinfo
+-rw-r--r-- 1 ubuntu ubuntu 141M Dec 19 16:12 immortalwrt-x86-64-generic-ext4-combined-efi.img.gz
+-rw-r--r-- 1 ubuntu ubuntu 133M Dec 19 16:12 immortalwrt-x86-64-generic-ext4-rootfs.img.gz
+-rw-r--r-- 1 ubuntu ubuntu 6.6M Dec 19 16:10 immortalwrt-x86-64-generic-kernel.bin
+-rw-r--r-- 1 ubuntu ubuntu 133M Dec 19 16:10 immortalwrt-x86-64-generic-rootfs.tar.gz
+-rw-r--r-- 1 ubuntu ubuntu 118M Dec 19 16:12 immortalwrt-x86-64-generic-squashfs-combined-efi.img.gz
+-rw-r--r-- 1 ubuntu ubuntu 111M Dec 19 16:12 immortalwrt-x86-64-generic-squashfs-rootfs.img.gz
+-rw-r--r-- 1 ubuntu ubuntu 133M Dec 19 16:12 immortalwrt-x86-64-generic-targz-rootfs.tar.gz
+-rw-r--r-- 1 ubuntu ubuntu  12K Dec 19 16:12 immortalwrt-x86-64-generic.manifest
+drwxr-xr-x 2 ubuntu ubuntu  12K Dec 19 16:12 packages
+-rw-r--r-- 1 ubuntu ubuntu 2.8K Dec 19 16:12 profiles.json
+-rw-r--r-- 1 ubuntu ubuntu 1.2K Dec 19 16:12 sha256sums
+-rw-r--r-- 1 ubuntu ubuntu   12 Dec 19 13:59 version.buildinfo
+----- fatal pattern scan of full build log -----
+no fatal-pattern lines matched
+===== image files =====
+12640	config.buildinfo
+844	feeds.buildinfo
+146925884	immortalwrt-x86-64-generic-ext4-combined-efi.img.gz
+139332945	immortalwrt-x86-64-generic-ext4-rootfs.img.gz
+6886912	immortalwrt-x86-64-generic-kernel.bin
+138829865	immortalwrt-x86-64-generic-rootfs.tar.gz
+123562033	immortalwrt-x86-64-generic-squashfs-combined-efi.img.gz
+115969004	immortalwrt-x86-64-generic-squashfs-rootfs.img.gz
+138829865	immortalwrt-x86-64-generic-targz-rootfs.tar.gz
+11501	immortalwrt-x86-64-generic.manifest
+2804	profiles.json
+1223	sha256sums
+12	version.buildinfo
+----- image checksums -----
+8e908235c74236000e59ed40603dbe7941a41d2f306068fb8c3ba5bd776fecfa  /home/ubuntu/work/r86s-dw5934e-imm-build/bin/targets/x86/64/immortalwrt-x86-64-generic-ext4-combined-efi.img.gz
+68e8dfe30c55aee82bfbe8c8643de8bf6b7fb6415513ca4cdb1c3ae9e2f7d50d  /home/ubuntu/work/r86s-dw5934e-imm-build/bin/targets/x86/64/immortalwrt-x86-64-generic-squashfs-combined-efi.img.gz
+8cdd477a682de7c1e432443b4ce4da1df84dff7492ea80ae3e84530f19f46247  /home/ubuntu/work/r86s-dw5934e-imm-build/bin/targets/x86/64/immortalwrt-x86-64-generic-kernel.bin
+----- sha256sums important entries -----
+8e908235c74236000e59ed40603dbe7941a41d2f306068fb8c3ba5bd776fecfa *immortalwrt-x86-64-generic-ext4-combined-efi.img.gz
+8cdd477a682de7c1e432443b4ce4da1df84dff7492ea80ae3e84530f19f46247 *immortalwrt-x86-64-generic-kernel.bin
+68e8dfe30c55aee82bfbe8c8643de8bf6b7fb6415513ca4cdb1c3ae9e2f7d50d *immortalwrt-x86-64-generic-squashfs-combined-efi.img.gz
+===== kernel build .config relevant symbols =====
+CONFIG_PCI=y
+CONFIG_MHI_BUS=m
+CONFIG_MHI_BUS_PCI_GENERIC=m
+CONFIG_USB_NET_CDC_MBIM=m
+CONFIG_WWAN=m
+CONFIG_WWAN_DEBUGFS=y
+CONFIG_MHI_WWAN_CTRL=m
+CONFIG_MHI_WWAN_MBIM=m
+CONFIG_USB_SERIAL_WWAN=m
+# CONFIG_MHI_NET is not set
+# CONFIG_MTK_T7XX is not set
+===== patched kernel source in build tree =====
+345d5158c5f399acf5e63dd1fd7539ade47afcb11adfe66eed6d75dac58f97ff  /home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/linux-x86_64/linux-6.18.67/drivers/bus/mhi/host/pci_generic.c
+26:#define AUTOSUSPEND_DELAY_MS 2000
+47: * @autosuspend_delay: customized autosuspend_delay_ms value for specific mhi device
+64:	unsigned int autosuspend_delay;
+679:	.name = "foxconn-t99w640",
+690:	.name = "foxconn-dw5934e",
+698:	.autosuspend_delay = 5000,
+1371:	unsigned int autosuspend_delay;
+1397:	autosuspend_delay = info->autosuspend_delay ? info->autosuspend_delay :
+1398:			  AUTOSUSPEND_DELAY_MS;
+1470:		pm_runtime_set_autosuspend_delay(&pdev->dev, autosuspend_delay);
+===== built .ko files (fresh build) =====
+149024	/home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/lib/modules/6.18.67/mhi.ko
+149024	/home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root.orig-x86/lib/modules/6.18.67/mhi.ko
+149024	/home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/rootfs-cache-x86/root/lib/modules/6.18.67/mhi.ko
+149024	/home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/rootfs-cache-x86/root.orig/lib/modules/6.18.67/mhi.ko
+47936	/home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/lib/modules/6.18.67/mhi_pci_generic.ko
+47936	/home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root.orig-x86/lib/modules/6.18.67/mhi_pci_generic.ko
+47936	/home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/rootfs-cache-x86/root/lib/modules/6.18.67/mhi_pci_generic.ko
+47936	/home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/rootfs-cache-x86/root.orig/lib/modules/6.18.67/mhi_pci_generic.ko
+37032	/home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/lib/modules/6.18.67/wwan.ko
+37032	/home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root.orig-x86/lib/modules/6.18.67/wwan.ko
+37032	/home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/rootfs-cache-x86/root/lib/modules/6.18.67/wwan.ko
+37032	/home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/rootfs-cache-x86/root.orig/lib/modules/6.18.67/wwan.ko
+11648	/home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/lib/modules/6.18.67/mhi_wwan_ctrl.ko
+11648	/home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root.orig-x86/lib/modules/6.18.67/mhi_wwan_ctrl.ko
+11648	/home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/rootfs-cache-x86/root/lib/modules/6.18.67/mhi_wwan_ctrl.ko
+11648	/home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/rootfs-cache-x86/root.orig/lib/modules/6.18.67/mhi_wwan_ctrl.ko
+18200	/home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/lib/modules/6.18.67/mhi_wwan_mbim.ko
+18200	/home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root.orig-x86/lib/modules/6.18.67/mhi_wwan_mbim.ko
+18200	/home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/rootfs-cache-x86/root/lib/modules/6.18.67/mhi_wwan_mbim.ko
+18200	/home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/rootfs-cache-x86/root.orig/lib/modules/6.18.67/mhi_wwan_mbim.ko
+t7xx/qmodem/pcie_mhi .ko hits: 0
+----- compiled mhi_pci_generic.ko metadata -----
+pci:v0000105Bd0000E11Esv*sd*bc*sc*i*
+pci:v0000105Bd0000E11Dsv*sd*bc*sc*i*
+mhi
+6.18.67 SMP mod_unload 
+mhi,wwan
+foxconn-dw5934e
+foxconn-t99w640
+===== staged rootfs key files =====
+present -rwxr-xr-x 1407 /home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/etc/init.d/modemmanager
+present -rwxr-xr-x 470 /home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/etc/init.d/dw5934e-autonet
+present -rw------- 638 /home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/etc/config/dw5934e-autonet
+present -rwxr-xr-x 12129 /home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/usr/sbin/dw5934e-autonet
+present -rwxr-xr-x 48 /home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/usr/sbin/dw5934e-autonet-status
+present -rwxr-xr-x 2457348 /home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/usr/sbin/ModemManager
+present -rwxr-xr-x 216945 /home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/usr/bin/mmcli
+present -rwxr-xr-x 26441 /home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/lib/netifd/proto/modemmanager.sh
+present -rw-r--r-- 149024 /home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/lib/modules/6.18.67/mhi.ko
+present -rw-r--r-- 47936 /home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/lib/modules/6.18.67/mhi_pci_generic.ko
+present -rw-r--r-- 37032 /home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/lib/modules/6.18.67/wwan.ko
+present -rw-r--r-- 11648 /home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/lib/modules/6.18.67/mhi_wwan_ctrl.ko
+present -rw-r--r-- 18200 /home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/lib/modules/6.18.67/mhi_wwan_mbim.ko
+----- resolved mmcli/lspci/mbimcli/qmicli paths -----
+f /home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/usr/bin/mbim-network
+f /home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/usr/bin/mbimcli
+f /home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/usr/bin/mmcli
+f /home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/usr/bin/qmi-network
+f /home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/usr/bin/qmicli
+l /home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/usr/bin/lspci
+----- pciutils alternatives target -----
+lrwxrwxrwx 1 ubuntu ubuntu     27 Dec 15 20:29 /home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/usr/bin/lspci -> /usr/libexec/lspci-pciutils
+-rwxr-xr-x 1 ubuntu ubuntu 104192 Dec 15 20:29 /home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/usr/libexec/lspci-pciutils
+/home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/usr/libexec/lspci-pciutils: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-musl-x86_64.so.1, no section header
+----- rc.d service links -----
+lrwxrwxrwx 1 ubuntu ubuntu 25 Dec 15 20:29 K10dw5934e-autonet -> ../init.d/dw5934e-autonet
+lrwxrwxrwx 1 ubuntu ubuntu 22 Dec 15 20:29 S70modemmanager -> ../init.d/modemmanager
+lrwxrwxrwx 1 ubuntu ubuntu 25 Dec 15 20:29 S96dw5934e-autonet -> ../init.d/dw5934e-autonet
+----- netifd proto check -----
+#!/bin/sh
+902:	add_protocol modemmanager
+----- autonet config in rootfs -----
+config autonet 'main'
+	option enabled '1'
+	option interface 'cellular'
+	# Leave APN blank to let ModemManager apply automatic carrier configuration.
+	option apn ''
+	# Set only when the SIM actually reports a PIN lock.
+	option pincode ''
+	# Switch only from a definitely empty active slot to one definitely present slot.
+	option auto_sim_slot '1'
+	# No DW5934e/X72 FOX magic parameter is publicly verified; never guess it.
+	option fcc_authentication '0'
+	# Safe default: never enable roaming implicitly.
+	option allow_roaming '0'
+	# Minimum seconds between explicit netifd ifup requests while disconnected.
+	option reconnect_interval '60'
+----- forbidden-path scan in rootfs -----
+no qmodem/t7xx/fm350 path in staged rootfs
+----- installed apk db entries -----
+db=/home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/lib/apk/db/installed
+P:dw5934e-autonet
+P:kmod-mhi-bus
+P:kmod-mhi-pci-generic
+P:kmod-mhi-wwan-ctrl
+P:kmod-mhi-wwan-mbim
+P:kmod-wwan
+P:libmbim
+P:libqmi
+P:luci-proto-modemmanager
+P:mbim-utils
+P:modemmanager
+P:pciutils
+P:qmi-utils
+forbidden installed entries:
+none
+installed packages: 401
+===== built apk files (selected) =====
+dw5934e-autonet-20260830-r2.apk	/home/ubuntu/work/r86s-dw5934e-imm-build/bin/packages/x86_64/base/dw5934e-autonet-20260830-r2.apk
+kmod-mhi-bus-6.18.67-r1.apk	/home/ubuntu/work/r86s-dw5934e-imm-build/bin/targets/x86/64/packages/kmod-mhi-bus-6.18.67-r1.apk
+kmod-mhi-pci-generic-6.18.67-r1.apk	/home/ubuntu/work/r86s-dw5934e-imm-build/bin/targets/x86/64/packages/kmod-mhi-pci-generic-6.18.67-r1.apk
+kmod-mhi-wwan-ctrl-6.18.67-r1.apk	/home/ubuntu/work/r86s-dw5934e-imm-build/bin/targets/x86/64/packages/kmod-mhi-wwan-ctrl-6.18.67-r1.apk
+kmod-mhi-wwan-mbim-6.18.67-r1.apk	/home/ubuntu/work/r86s-dw5934e-imm-build/bin/targets/x86/64/packages/kmod-mhi-wwan-mbim-6.18.67-r1.apk
+kmod-wwan-6.18.67-r1.apk	/home/ubuntu/work/r86s-dw5934e-imm-build/bin/targets/x86/64/packages/kmod-wwan-6.18.67-r1.apk
+libmbim-1.32.0-r1.apk	/home/ubuntu/work/r86s-dw5934e-imm-build/bin/packages/x86_64/packages/libmbim-1.32.0-r1.apk
+libqmi-1.38.0-r1.apk	/home/ubuntu/work/r86s-dw5934e-imm-build/bin/packages/x86_64/packages/libqmi-1.38.0-r1.apk
+luci-proto-modemmanager-26.349.10252~5ee584a.apk	/home/ubuntu/work/r86s-dw5934e-imm-build/bin/packages/x86_64/luci/luci-proto-modemmanager-26.349.10252~5ee584a.apk
+mbim-utils-1.32.0-r1.apk	/home/ubuntu/work/r86s-dw5934e-imm-build/bin/packages/x86_64/packages/mbim-utils-1.32.0-r1.apk
+modemmanager-1.24.0-r16.apk	/home/ubuntu/work/r86s-dw5934e-imm-build/bin/packages/x86_64/packages/modemmanager-1.24.0-r16.apk
+pciutils-3.14.0-r2.apk	/home/ubuntu/work/r86s-dw5934e-imm-build/bin/packages/x86_64/packages/pciutils-3.14.0-r2.apk
+qmi-utils-1.38.0-r1.apk	/home/ubuntu/work/r86s-dw5934e-imm-build/bin/packages/x86_64/packages/qmi-utils-1.38.0-r1.apk
+===== end of audit =====

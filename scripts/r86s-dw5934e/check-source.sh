@@ -1,0 +1,83 @@
+#!/bin/sh
+# Static hygiene checks for the source tree. Does not build or touch a device.
+# Usage: check-source.sh
+set -eu
+
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+cd "$ROOT"
+failed=0
+note_fail() { echo "FAIL: $*" >&2; failed=1; }
+
+if grep -qE '^[[:space:]]*src-git[[:space:]]+qmodem([[:space:];]|$)' feeds.conf.default; then
+    note_fail "feeds.conf.default still contains a qmodem feed"
+else
+    echo "ok: feeds.conf.default has no qmodem feed"
+fi
+
+for stale in feeds/qmodem.index feeds/qmodem package/feeds/qmodem; do
+    [ ! -e "$stale" ] || note_fail "stale QModem feed item exists: $stale (remove feeds/package links and rerun feeds)"
+done
+
+leftovers=$(find package target/linux -type f \( -iname '*qmodem*' -o -iname '*t7xx*' -o -iname '*fm350*' \) -print 2>/dev/null || true)
+if [ -n "$leftovers" ]; then
+    printf '%s\n' "$leftovers" | sed 's/^/FAIL: leftover file: /' >&2
+    failed=1
+else
+    echo "ok: no QModem/T7xx/FM350 files under package/ or target/linux/"
+fi
+
+patch_file=target/linux/x86/patches-6.18/950-bus-mhi-host-pci_generic-dw5934e-autosuspend-5000ms.patch
+[ -f "$patch_file" ] || note_fail "missing x86 autosuspend patch: $patch_file"
+if [ -f "$patch_file" ]; then
+    grep -q '^+#define AUTOSUSPEND_DELAY_MS 2000' "$patch_file" || note_fail "patch lacks AUTOSUSPEND_DELAY_MS change"
+    grep -qE '^\+[[:space:]]*\.autosuspend_delay = 5000,' "$patch_file" || note_fail "patch lacks DW5934e 5000 ms delay"
+fi
+
+if grep -q 'skip wireless interfaces' package/dw5934e-autonet/Makefile 2>/dev/null; then
+    note_fail "package Makefile still contains the BPI-R4 ModemManager hotplug gate"
+fi
+
+for f in \
+    package/dw5934e-autonet/Makefile \
+    package/dw5934e-autonet/files/etc/config/dw5934e-autonet \
+    package/dw5934e-autonet/files/etc/init.d/dw5934e-autonet \
+    package/dw5934e-autonet/files/usr/sbin/dw5934e-autonet \
+    package/dw5934e-autonet/files/usr/sbin/dw5934e-autonet-status \
+    configs/r86s-dw5934e-imm.config \
+    scripts/r86s-dw5934e/build-image.sh \
+    scripts/r86s-dw5934e/check-config.sh \
+    scripts/r86s-dw5934e/check-source.sh \
+    scripts/r86s-dw5934e/collect-diag.sh \
+    scripts/r86s-dw5934e/r86s-flash.sh
+do
+    [ -f "$f" ] || note_fail "missing required file: $f"
+done
+
+for f in package/dw5934e-autonet/files/etc/init.d/dw5934e-autonet \
+         package/dw5934e-autonet/files/usr/sbin/dw5934e-autonet \
+         package/dw5934e-autonet/files/usr/sbin/dw5934e-autonet-status \
+         scripts/r86s-dw5934e/check-config.sh \
+         scripts/r86s-dw5934e/check-source.sh \
+         scripts/r86s-dw5934e/collect-diag.sh \
+         scripts/r86s-dw5934e/r86s-flash.sh
+do
+    if [ -f "$f" ]; then
+        sh -n "$f" || note_fail "POSIX shell syntax error: $f"
+    fi
+done
+
+if [ -f scripts/r86s-dw5934e/build-image.sh ]; then
+    if command -v bash >/dev/null 2>&1; then
+        bash -n scripts/r86s-dw5934e/build-image.sh || note_fail "bash syntax error: scripts/r86s-dw5934e/build-image.sh"
+    fi
+fi
+
+if [ -f configs/r86s-dw5934e-imm.config ]; then
+    scripts/r86s-dw5934e/check-config.sh configs/r86s-dw5934e-imm.config || failed=1
+fi
+
+if [ "$failed" -ne 0 ]; then
+    echo "RESULT: source check FAILED" >&2
+    exit 1
+fi
+echo "RESULT: source check PASS"

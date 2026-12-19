@@ -1,0 +1,27 @@
+# dw5934e-autonet（r86s-dw5934e-imm 派生）
+
+来源与许可
+
+- 上游：`Angrtoy/dw5934e-5g-toolkit`，提交 `3dd53979099c93d18ccc9bb2bfd56fbf2f5acde`，
+  目录 `openwrt/package/dw5934e-autonet`。
+- 许可：MIT，原版权行见 `LICENSE`（取自 toolkit 根部 LICENSE）。
+
+相对上游的本地改动
+
+- `Makefile`：`PKG_RELEASE` 由 1 升为 2，`PKG_MAINTAINER` 改为本仓库。
+- `Makefile` 的 `postinst`：删除要求 ModemManager 热插拔脚本含 BPI-R4
+  `dw5934e-autonet: skip wireless interfaces` 标记的门槛，其余 enable/start 保留。
+  ModemManager 1.24.0 的 `25-modemmanager-net` 并无该标记，该门槛原为 BPI-R4
+  专用补丁服务，不能用于 R86S/IMM。
+- 未增加 uci-defaults：IMM 的 `prepare_rootfs` 会在镜像 rootfs 阶段为已安装包中
+  所有 `rc.common` 脚本创建启动链接，首次启动自动运行；运行时 `apk add` 安装则
+  由 `postinst` 执行 enable/start。镜像构建后以实际 `etc/rc.d/S*` 链接复核。
+- `files/etc/config/dw5934e-autonet`、`files/etc/init.d/dw5934e-autonet`、
+  `files/usr/sbin/dw5934e-autonet`、`files/usr/sbin/dw5934e-autonet-status`
+  逐字节保持上游原样；不新增 AT、FCC、EDL、复位或 PCI 绑定逻辑。
+
+运行约束
+
+- 仅面向带 MHI/WWAN/ModemManager 的 x86_64 ImmortalWrt 6.18.67 镜像（R86S/N5105）。
+- 不随包携带 `.ko`、固件或专有二进制；依赖由同一构建树产出的 ABI 匹配包满足。
+- 行为与本适配的硬件验证状态见仓库 `docs/r86s-dw5934e-imm/`。

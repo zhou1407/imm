@@ -1,0 +1,101 @@
+From: Slark Xiao <slark_xiao@163.com>
+Subject: [PATCH v2 1/2 + 2/2] bus: mhi: host: pci_generic: DW5934e 5000 ms autosuspend delay
+Date: Fri, 16 Oct 2026 11:03:03 +0800
+
+r86s-dw5934e-imm backport for Linux 6.18.67 (x86 target, R86S + DW5934E).
+
+Upstream sources (v2, 2026-10-16):
+  https://lore.kernel.org/all/20261016030304.13677-2-slark_xiao@163.com/
+  https://lore.kernel.org/all/20261016030304.13677-3-slark_xiao@163.com/
+  cover: https://lore.kernel.org/all/20261016030304.13677-1-slark_xiao@163.com/
+
+This combines the two patches of the v2 series and refreshes line offsets
+against the 6.18.67 source; the logic is unchanged:
+  1. add optional struct mhi_pci_dev_info::autosuspend_delay and fall back
+     to AUTOSUSPEND_DELAY_MS (2000) when a device does not specify a value;
+  2. set autosuspend_delay = 5000 for foxconn-dw5934e.
+
+Status on 2026-12-19: not present in torvalds/linux master; this is an
+out-of-tree candidate fix kept in the x86 target patches only.
+
+Signed-off-by: Slark Xiao <slark_xiao@163.com>
+
+Original from/subject for part 2/2:
+  From: Slark Xiao <slark_xiao@163.com>
+  Subject: [PATCH v2 2/2] bus: mhi: host: pci_generic: Update DW5934e
+           autosuspend_delay as 5000ms
+
+--- a/drivers/bus/mhi/host/pci_generic.c
++++ b/drivers/bus/mhi/host/pci_generic.c
+@@ -23,6 +23,8 @@
+ 
+ #define HEALTH_CHECK_PERIOD (HZ * 2)
+ 
++#define AUTOSUSPEND_DELAY_MS 2000
++
+ /* PCI VID definitions */
+ #define PCI_VENDOR_ID_THALES	0x1269
+ #define PCI_VENDOR_ID_QUECTEL	0x1eac
+@@ -38,11 +40,12 @@
+  * @name: name of the PCI module
+  * @fw: firmware path (if any)
+  * @edl: emergency download mode firmware path (if any)
+- * @edl_trigger: capable of triggering EDL mode in the device (if supported)
+  * @bar_num: PCI base address register to use for MHI MMIO register space
+  * @dma_data_width: DMA transfer word size (32 or 64 bits)
+  * @vf_dma_data_width: DMA transfer word size for VF's (optional)
+  * @mru_default: default MRU size for MBIM network packets
++ * @autosuspend_delay: customized autosuspend_delay_ms value for specific mhi device
++ * @edl_trigger: capable of triggering EDL mode in the device (if supported)
+  * @sideband_wake: Devices using dedicated sideband GPIO for wakeup instead
+  *		   of inband wake support (such as sdx24)
+  * @no_m3: M3 not supported
+@@ -54,11 +57,12 @@
+ 	const char *name;
+ 	const char *fw;
+ 	const char *edl;
+-	bool edl_trigger;
+ 	unsigned int bar_num;
+ 	unsigned int dma_data_width;
+ 	unsigned int vf_dma_data_width;
+ 	unsigned int mru_default;
++	unsigned int autosuspend_delay;
++	bool edl_trigger;
+ 	bool sideband_wake;
+ 	bool no_m3;
+ 	bool reset_on_remove;
+@@ -691,6 +695,7 @@
+ 	.dma_data_width = 32,
+ 	.mru_default = 32768,
+ 	.sideband_wake = false,
++	.autosuspend_delay = 5000,
+ };
+ 
+ static const struct mhi_pci_dev_info mhi_foxconn_t99w696_info = {
+@@ -1363,6 +1368,7 @@
+ 	struct mhi_pci_device *mhi_pdev;
+ 	struct mhi_controller *mhi_cntrl;
+ 	unsigned int dma_data_width;
++	unsigned int autosuspend_delay;
+ 	int err;
+ 
+ 	dev_info(&pdev->dev, "MHI PCI device found: %s\n", info->name);
+@@ -1388,6 +1394,9 @@
+ 	dma_data_width = (pdev->is_virtfn && info->vf_dma_data_width) ?
+ 			  info->vf_dma_data_width : info->dma_data_width;
+ 
++	autosuspend_delay = info->autosuspend_delay ? info->autosuspend_delay :
++			  AUTOSUSPEND_DELAY_MS;
++
+ 	mhi_cntrl->cntrl_dev = &pdev->dev;
+ 	mhi_cntrl->iova_start = 0;
+ 	mhi_cntrl->iova_stop = (dma_addr_t)DMA_BIT_MASK(dma_data_width);
+@@ -1458,7 +1467,7 @@
+ 
+ 	/* Allow runtime suspend only if both PME from D3Hot and M3 are supported */
+ 	if (pci_pme_capable(pdev, PCI_D3hot) && !(info->no_m3)) {
+-		pm_runtime_set_autosuspend_delay(&pdev->dev, 2000);
++		pm_runtime_set_autosuspend_delay(&pdev->dev, autosuspend_delay);
+ 		pm_runtime_use_autosuspend(&pdev->dev);
+ 		pm_runtime_mark_last_busy(&pdev->dev);
+ 		pm_runtime_put_noidle(&pdev->dev);

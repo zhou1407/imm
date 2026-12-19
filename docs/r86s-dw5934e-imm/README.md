@@ -1,0 +1,57 @@
+# r86s-dw5934e-imm：R86S + DW5934E 的 ImmortalWrt x86_64 适配
+
+这是从 ImmortalWrt/IMM 6.18.67 基线（`17ab03e3fba56debc927a54911b451a03331c5d9`，标签 `imm-baseline-17ab03e3`）复制出的独立源码仓库，分支 `r86s-dw5934e`。适配对象：**R86S（Intel N5105，x86_64）** 与 **Foxconn DW5934E / T99W640 / Qualcomm SDX72**（PCIe MHI，`105b:e11d` eSIM 或 `105b:e11e` 非 eSIM），用于替换原 FM350（MediaTek T7xx）模块。
+
+> **验证状态**：本仓库已完成源码、配置与本地 x86_64 镜像构建验证：最终构建退出码 0，生成 ext4 与 squashfs combined-EFI 镜像并通过静态与产物审计（首轮因构建机 Cargo 源站 DNS 瞬时失败，重试后成功，详见验证文档）。**尚未在 R86S 真机与 DW5934E 实物上启动验证**。本轮没有向设备刷机、没有改模块固件或 FCC/运营商配置。真机步骤请按[换卡验收清单](换卡验收清单.md)执行。构建与静态检查的实测记录见[构建与验证](构建与验证.md)。
+
+## 交付内容
+
+| 文件 | 内容 |
+|---|---|
+| [适配技术报告](适配技术报告.md) | 硬件/驱动链、IMM 基线现状、差异、补丁理由、控制面、风险与未验证项 |
+| [构建与验证](构建与验证.md) | 构建命令、工具链/环境、静态检查、补丁 clean-apply、构建结果与产物审计 |
+| [安装与回滚](安装与回滚.md) | 推荐顺序（先刷系统再换卡）、USB 备份、`r86s-flash.sh install/rollback`、APN 修改 |
+| [换卡验收清单](换卡验收清单.md) | 从 lspci → MHI/wwan 节点 → mmcli → netifd 拨号/DNS 的分层命令与通过标准 |
+| [参考来源与适用性](参考来源与适用性.md) | toolkit、LKML、lukejenkins/cellular、论坛的版本、许可、采纳/未采纳内容 |
+
+## 适配摘要
+
+```text
+105b:e11d/e11e → mhi + mhi_pci_generic (foxconn-dw5934e, 6.18.67 主线自带)
+                 → mhi_wwan_mbim (/dev/wwan*mbim*) / mhi_wwan_ctrl
+                 → ModemManager 1.24.0 (MBIM + netifd)
+                 → netifd proto modemmanager
+                 → network.cellular → firewall wan（已存在时）
+```
+
+- **不复用 FM350 栈**：删除 qmodem feed；配置中 qmodem 包/字符串清零；`kmod-mtk-t7xx` 未选；没有 FM350 专用修改或 QModem 补丁。
+- **不另写驱动**：IMM 6.18.67 的 `pci_generic.c` 已含 `mhi_foxconn_t99w640_info` 与 `mhi_foxconn_dw5934e_info`。原配置把 `kmod-mhi-pci-generic`/`MHI_WWAN_*` 关掉了，适配重点是打开正确的包选择。
+- **x86 专属内核补丁**：`target/linux/x86/patches-6.18/950-bus-mhi-host-pci_generic-dw5934e-autosuspend-5000ms.patch`，移植自 2026-10-16 LKML v2 候补系列（非上游已合入），只把 DW5934E 自动休眠延迟从 2000 ms 改为 5000 ms，可移除重建回退。
+- **架构无关控制面**：`package/dw5934e-autonet` 派生自 Angrtoy/dw5934e-5g-toolkit（MIT，提交 `3dd539...`）；配置/init/主脚本/status 运行文件原样保留，仅更新包元数据、发布号并去掉 BPI-R4 专用的 postinst 门槛。它等待并识别模块，写 `network.cellular`，由 ModemManager/netifd 拨号；不执行 AT/FCC/EDL/reset、不写 `new_id`/bind。
+- **清理范围**：旧 QModem 配置与 overlay 文件需要清配置刷入才能移除；`r86s-flash.sh` 固定 `sysupgrade -n`，会把当前配置备份到独立的 U 盘目录后清配置刷入。不要恢复旧备份到新系统。
+- **唯一构建配置**：`configs/r86s-dw5934e-imm.config`（由原树 2026-12-18 最后构建的 `.config` 规范化，不是旧的 `r86s.config`）。
+
+## 快速开始（在 Linux/WSL 构建树中）
+
+```sh
+# 以干净克隆为前提；完成后按“构建与验证”中的产物路径取镜像。
+./scripts/r86s-dw5934e/build-image.sh
+```
+
+该脚本会从 `configs/r86s-dw5934e-imm.config` 重新准备 `.config`（`make defconfig`）、运行 `check-config.sh` 与 `check-source.sh`，再 `make -j$(nproc)`；输出镜像到 `bin/targets/x86/64/`，日志到 `bin/r86s-dw5934e-build.log`。缺少 `feeds/` 时会先 `./scripts/feeds update -a` 与 `./scripts/feeds install -a`。只做配置与静态检查可用 `--prepare-only`。
+
+目标机安装/回滚请以[安装与回滚](安装与回滚.md)为准；**首次安装固定清配置 `-n`**，并先备份旧配置和旧镜像。诊断采集脚本 `scripts/r86s-dw5934e/collect-diag.sh` 只读，输出可能包含 IMEI/IMSI/ICCID，分享前先脱敏。
+
+## 目录
+
+- `package/dw5934e-autonet/`：自动编排包（MIT 派生许可与改动说明见包内 README/LICENSE）。
+- `target/linux/x86/patches-6.18/950-...patch`：唯一的 x86 适配补丁。
+- `scripts/r86s-dw5934e/`：构建/自检/目标机诊断/安装回滚包装脚本。
+- `docs/r86s-dw5934e-imm/`：中文文档与 `validation/` 验证日志。
+- 其余为 ImmortalWrt 基线源码，保持上游布局。
+
+## 当前限制
+
+- 真机验证全部待做：PCIe 枚举、MHI READY、wwan 节点、ModemManager 发现、SIM/PIN、APN 注册、bearer/DHCP/路由/DNS、吞吐与休眠稳定性。
+- 模块固件/上电状态异常导致的 MHI READY 超时不在 OS 适配能解决的范围内；不要通过刷模块固件、FCC 解锁、EDL 或强制 bind 来试错。
+- `r86s-flash.sh` 与 `collect-diag.sh` 未在目标 OpenWrt 上实测（只有静态/参数/语法检查）；回滚需要用户事先保存的旧镜像。

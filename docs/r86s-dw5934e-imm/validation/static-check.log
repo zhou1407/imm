@@ -1,0 +1,74 @@
+== r86s-dw5934e-imm static checks ==
+date_utc=2026-12-19T05:35:47Z
+host=Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+baseline=17ab03e3fba56debc927a54911b451a03331c5d9
+branch=r86s-dw5934e
+command: scripts/r86s-dw5934e/check-config.sh configs/r86s-dw5934e-imm.config
+ok: CONFIG_TARGET_x86=y
+ok: CONFIG_TARGET_x86_64=y
+ok: CONFIG_TARGET_x86_64_DEVICE_generic=y
+ok: CONFIG_LINUX_6_18=y
+ok: CONFIG_TARGET_ROOTFS_SQUASHFS=y
+ok: CONFIG_TARGET_ROOTFS_EXT4FS=y
+ok: CONFIG_GRUB_EFI_IMAGES=y
+ok: CONFIG_TARGET_IMAGES_GZIP=y
+ok: CONFIG_USE_APK=y
+ok: CONFIG_PACKAGE_kmod-mhi-bus=y
+ok: CONFIG_PACKAGE_kmod-mhi-pci-generic=y
+ok: CONFIG_PACKAGE_kmod-wwan=y
+ok: CONFIG_PACKAGE_kmod-mhi-wwan-ctrl=y
+ok: CONFIG_PACKAGE_kmod-mhi-wwan-mbim=y
+ok: CONFIG_PACKAGE_modemmanager=y
+ok: CONFIG_PACKAGE_libmbim=y
+ok: CONFIG_PACKAGE_mbim-utils=y
+ok: CONFIG_PACKAGE_libqmi=y
+ok: CONFIG_PACKAGE_qmi-utils=y
+ok: CONFIG_PACKAGE_luci-proto-modemmanager=y
+ok: CONFIG_PACKAGE_dw5934e-autonet=y
+ok: CONFIG_PACKAGE_pciutils=y
+ok: CONFIG_MODEMMANAGER_WITH_NETIFD=y
+ok: CONFIG_MODEMMANAGER_WITH_MBIM=y
+ok: CONFIG_MODEMMANAGER_WITH_QMI=y
+ok: CONFIG_MODEMMANAGER_WITH_QRTR=y
+ok: CONFIG_MODEMMANAGER_WITH_BUILTIN_PLUGINS=y
+ok: CONFIG_PACKAGE_kmod-mtk-t7xx is not set
+ok: CONFIG_PACKAGE_kmod-mhi-net is not set
+ok: no qmodem string in configs/r86s-dw5934e-imm.config
+RESULT: config check PASS (configs/r86s-dw5934e-imm.config)
+check_config_rc=0
+command: scripts/r86s-dw5934e/check-source.sh
+ok: feeds.conf.default has no qmodem feed
+ok: no QModem/T7xx/FM350 files under package/ or target/linux/
+ok: CONFIG_TARGET_x86=y
+ok: CONFIG_TARGET_x86_64=y
+ok: CONFIG_TARGET_x86_64_DEVICE_generic=y
+ok: CONFIG_LINUX_6_18=y
+ok: CONFIG_TARGET_ROOTFS_SQUASHFS=y
+ok: CONFIG_TARGET_ROOTFS_EXT4FS=y
+ok: CONFIG_GRUB_EFI_IMAGES=y
+ok: CONFIG_TARGET_IMAGES_GZIP=y
+ok: CONFIG_USE_APK=y
+ok: CONFIG_PACKAGE_kmod-mhi-bus=y
+ok: CONFIG_PACKAGE_kmod-mhi-pci-generic=y
+ok: CONFIG_PACKAGE_kmod-wwan=y
+ok: CONFIG_PACKAGE_kmod-mhi-wwan-ctrl=y
+ok: CONFIG_PACKAGE_kmod-mhi-wwan-mbim=y
+ok: CONFIG_PACKAGE_modemmanager=y
+ok: CONFIG_PACKAGE_libmbim=y
+ok: CONFIG_PACKAGE_mbim-utils=y
+ok: CONFIG_PACKAGE_libqmi=y
+ok: CONFIG_PACKAGE_qmi-utils=y
+ok: CONFIG_PACKAGE_luci-proto-modemmanager=y
+ok: CONFIG_PACKAGE_dw5934e-autonet=y
+ok: CONFIG_PACKAGE_pciutils=y
+ok: CONFIG_MODEMMANAGER_WITH_NETIFD=y
+ok: CONFIG_MODEMMANAGER_WITH_MBIM=y
+ok: CONFIG_MODEMMANAGER_WITH_QMI=y
+ok: CONFIG_MODEMMANAGER_WITH_QRTR=y
+ok: CONFIG_MODEMMANAGER_WITH_BUILTIN_PLUGINS=y
+ok: CONFIG_PACKAGE_kmod-mtk-t7xx is not set
+ok: CONFIG_PACKAGE_kmod-mhi-net is not set
+ok: no qmodem string in configs/r86s-dw5934e-imm.config
+RESULT: config check PASS (configs/r86s-dw5934e-imm.config)
+RESULT: source check PASS
+check_source_rc=0
