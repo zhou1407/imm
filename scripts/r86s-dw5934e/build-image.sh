@@ -18,9 +18,23 @@ esac
 
 JOBS="${JOBS:-$(nproc)}"
 CONFIG=configs/r86s-dw5934e-imm.config
-if grep -qE '^[[:space:]]*src-git[[:space:]]+qmodem([ ;]|$)' feeds.conf.default; then
-    echo "error: feeds.conf.default still lists qmodem" >&2
+FEEDS_TEMPLATE=configs/r86s-dw5934e-imm.feeds.conf
+if [[ ! -f "$FEEDS_TEMPLATE" ]]; then
+    echo "error: missing branch-owned feeds template: $FEEDS_TEMPLATE" >&2
     exit 1
+fi
+if grep -qE '^[[:space:]]*src-git[[:space:]]+qmodem([ ;]|$)' "$FEEDS_TEMPLATE"; then
+    echo "error: $FEEDS_TEMPLATE still lists qmodem" >&2
+    exit 1
+fi
+if [[ ! -f feeds.conf ]]; then
+    cp -- "$FEEDS_TEMPLATE" feeds.conf
+    echo "[r86s] created ignored feeds.conf from $FEEDS_TEMPLATE"
+elif ! cmp -s -- "$FEEDS_TEMPLATE" feeds.conf; then
+    echo "error: local feeds.conf differs from $FEEDS_TEMPLATE; move it aside so this script can regenerate it" >&2
+    exit 1
+else
+    echo "[r86s] using branch-owned feeds.conf from $FEEDS_TEMPLATE"
 fi
 if [[ -e feeds/qmodem.index || -d feeds/qmodem || -e package/feeds/qmodem ]]; then
     echo "error: stale QModem feed state exists; remove feeds/ and rerun from a fresh checkout" >&2
@@ -28,10 +42,20 @@ if [[ -e feeds/qmodem.index || -d feeds/qmodem || -e package/feeds/qmodem ]]; th
 fi
 
 if [[ ! -d feeds/packages || ! -d feeds/luci || ! -f feeds/packages.index ]]; then
-    echo "[r86s] updating and installing feeds from feeds.conf.default"
+    echo "[r86s] updating and installing feeds from the local branch-owned feeds.conf"
     ./scripts/feeds update -a
     ./scripts/feeds install -a
 fi
+while read -r kind name _rest; do
+    case "$kind" in
+        src-git|src-link)
+            if [[ ! -f "feeds/$name.index" ]]; then
+                echo "error: feeds/$name.index is missing after feed setup" >&2
+                exit 1
+            fi
+            ;;
+    esac
+done < "$FEEDS_TEMPLATE"
 if grep -li qmodem feeds/*.index >/dev/null 2>&1; then
     echo "error: a feed index still mentions qmodem; refusing to build" >&2
     exit 1

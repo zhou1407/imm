@@ -8,10 +8,25 @@ cd "$ROOT"
 failed=0
 note_fail() { echo "FAIL: $*" >&2; failed=1; }
 
-if grep -qE '^[[:space:]]*src-git[[:space:]]+qmodem([[:space:];]|$)' feeds.conf.default; then
-    note_fail "feeds.conf.default still contains a qmodem feed"
+feeds_template=configs/r86s-dw5934e-imm.feeds.conf
+if [ ! -f "$feeds_template" ]; then
+    note_fail "missing branch-owned feeds template: $feeds_template"
+elif ! grep -qE '^[[:space:]]*(src-git|src-link)[[:space:]]+' "$feeds_template"; then
+    note_fail "branch-owned feeds template has no feed sources: $feeds_template"
+elif grep -qE '^[[:space:]]*src-git[[:space:]]+qmodem([[:space:];]|$)' "$feeds_template"; then
+    note_fail "branch-owned feeds template still contains a qmodem feed"
 else
-    echo "ok: feeds.conf.default has no qmodem feed"
+    echo "ok: branch-owned feeds template has no qmodem feed"
+fi
+
+if [ -e feeds.conf ]; then
+    if [ -f "$feeds_template" ] && cmp -s "$feeds_template" feeds.conf; then
+        echo "ok: local feeds.conf matches branch-owned template"
+    else
+        note_fail "local feeds.conf differs from branch-owned template; move it aside and rerun build-image.sh"
+    fi
+else
+    echo "ok: no divergent local feeds.conf (build-image.sh creates it from the branch template)"
 fi
 
 for stale in feeds/qmodem.index feeds/qmodem package/feeds/qmodem; do
@@ -50,10 +65,13 @@ for f in \
     package/dw5934e-autonet/files/etc/init.d/dw5934e-autonet \
     package/dw5934e-autonet/files/usr/sbin/dw5934e-autonet \
     package/dw5934e-autonet/files/usr/sbin/dw5934e-autonet-status \
+    configs/r86s-dw5934e-imm.feeds.conf \
     configs/r86s-dw5934e-imm.config \
     scripts/r86s-dw5934e/build-image.sh \
     scripts/r86s-dw5934e/check-config.sh \
     scripts/r86s-dw5934e/check-source.sh \
+    scripts/r86s-dw5934e/check-upstream-sync.sh \
+    scripts/r86s-dw5934e/simulate-upstream-sync.sh \
     scripts/r86s-dw5934e/collect-diag.sh \
     scripts/r86s-dw5934e/r86s-flash.sh
 do
@@ -65,6 +83,8 @@ for f in package/dw5934e-autonet/files/etc/init.d/dw5934e-autonet \
          package/dw5934e-autonet/files/usr/sbin/dw5934e-autonet-status \
          scripts/r86s-dw5934e/check-config.sh \
          scripts/r86s-dw5934e/check-source.sh \
+         scripts/r86s-dw5934e/check-upstream-sync.sh \
+         scripts/r86s-dw5934e/simulate-upstream-sync.sh \
          scripts/r86s-dw5934e/collect-diag.sh \
          scripts/r86s-dw5934e/r86s-flash.sh
 do
