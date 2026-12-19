@@ -1,4 +1,4 @@
-> **R86S + DW5934E 适配分支（r86s-dw5934e-imm）**：这不是 ImmortalWrt 官方发布。本分支在 ImmortalWrt 6.18.67 基线（`imm-baseline-17ab03e3`）上为 x86_64 R86S 搭配 Foxconn DW5934E / T99W640（SDX72）提供 MHI/WWAN + ModemManager/netifd 适配，并完全移除 QModem 与 FM350 专用栈。状态：源码/本地构建适配，**真机未验证**。中文入口：[docs/r86s-dw5934e-imm/README.md](docs/r86s-dw5934e-imm/README.md)。下方为 ImmortalWrt 上游原 README。
+> **R86S + DW5934E 适配分支（r86s-dw5934e-imm）**：这不是 ImmortalWrt 官方发布。本分支在 ImmortalWrt 6.18.67 基线（`imm-baseline-17ab03e3`）上为 x86_64 R86S 搭配 Foxconn DW5934E / T99W640（SDX72）提供 MHI/WWAN + ModemManager/netifd 适配，并完全移除 QModem 与 FM350 专用栈。r3 默认 APN 为中国联通 `3gnet`，默认只请求 IPv4。状态：源码/本地构建适配，**真机未验证**。中文入口：[docs/r86s-dw5934e-imm/README.md](docs/r86s-dw5934e-imm/README.md)；LuCI、联通 APN 与双栈说明：[拨号设置与双栈说明](docs/r86s-dw5934e-imm/拨号设置与双栈说明.md)。下方为 ImmortalWrt 上游原 README。
 
 <img src="https://avatars.githubusercontent.com/u/53193414?s=200&v=4" alt="logo" width="200" height="200" align="right">
 

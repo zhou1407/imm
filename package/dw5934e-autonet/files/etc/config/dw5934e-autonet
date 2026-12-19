@@ -1,8 +1,9 @@
 config autonet 'main'
 	option enabled '1'
 	option interface 'cellular'
-	# Leave APN blank to let ModemManager apply automatic carrier configuration.
-	option apn ''
+	# China Unicom default. Set another APN for other carriers; set blank to
+	# leave APN unset and let ModemManager apply its automatic configuration.
+	option apn '3gnet'
 	# Set only when the SIM actually reports a PIN lock.
 	option pincode ''
 	# Switch only from a definitely empty active slot to one definitely present slot.

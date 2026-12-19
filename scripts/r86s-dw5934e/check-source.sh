@@ -37,6 +37,13 @@ if grep -q 'skip wireless interfaces' package/dw5934e-autonet/Makefile 2>/dev/nu
     note_fail "package Makefile still contains the BPI-R4 ModemManager hotplug gate"
 fi
 
+autonet_conf=package/dw5934e-autonet/files/etc/config/dw5934e-autonet
+if [ "$(sed -n "s/^[[:space:]]*option apn '\([^']*\)'.*/\1/p" "$autonet_conf" 2>/dev/null)" = '3gnet' ]; then
+    echo "ok: autonet default APN is China Unicom 3gnet"
+else
+    note_fail "autonet default APN is not 3gnet: $autonet_conf"
+fi
+
 for f in \
     package/dw5934e-autonet/Makefile \
     package/dw5934e-autonet/files/etc/config/dw5934e-autonet \

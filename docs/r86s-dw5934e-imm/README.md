@@ -9,6 +9,7 @@
 | 文件 | 内容 |
 |---|---|
 | [适配技术报告](适配技术报告.md) | 硬件/驱动链、IMM 基线现状、差异、补丁理由、控制面、风险与未验证项 |
+| [拨号设置与双栈说明](拨号设置与双栈说明.md) | 联通默认 `3gnet`、LuCI 实际页面与参数、autonet/network 两层配置、IPv4/IPv6 源码证据、IMEI 只读边界 |
 | [构建与验证](构建与验证.md) | 构建命令、工具链/环境、静态检查、补丁 clean-apply、构建结果与产物审计 |
 | [安装与回滚](安装与回滚.md) | 推荐顺序（先刷系统再换卡）、USB 备份、`r86s-flash.sh install/rollback`、APN 修改 |
 | [换卡验收清单](换卡验收清单.md) | 从 lspci → MHI/wwan 节点 → mmcli → netifd 拨号/DNS 的分层命令与通过标准 |
@@ -27,7 +28,7 @@
 - **不复用 FM350 栈**：删除 qmodem feed；配置中 qmodem 包/字符串清零；`kmod-mtk-t7xx` 未选；没有 FM350 专用修改或 QModem 补丁。
 - **不另写驱动**：IMM 6.18.67 的 `pci_generic.c` 已含 `mhi_foxconn_t99w640_info` 与 `mhi_foxconn_dw5934e_info`。原配置把 `kmod-mhi-pci-generic`/`MHI_WWAN_*` 关掉了，适配重点是打开正确的包选择。
 - **x86 专属内核补丁**：`target/linux/x86/patches-6.18/950-bus-mhi-host-pci_generic-dw5934e-autosuspend-5000ms.patch`，移植自 2026-10-16 LKML v2 候补系列（非上游已合入），只把 DW5934E 自动休眠延迟从 2000 ms 改为 5000 ms，可移除重建回退。
-- **架构无关控制面**：`package/dw5934e-autonet` 派生自 Angrtoy/dw5934e-5g-toolkit（MIT，提交 `3dd539...`）；配置/init/主脚本/status 运行文件原样保留，仅更新包元数据、发布号并去掉 BPI-R4 专用的 postinst 门槛。它等待并识别模块，写 `network.cellular`，由 ModemManager/netifd 拨号；不执行 AT/FCC/EDL/reset、不写 `new_id`/bind。
+- **架构无关控制面**：`package/dw5934e-autonet` 派生自 Angrtoy/dw5934e-5g-toolkit（MIT，提交 `3dd539...`）；init/主脚本/status 保持上游原样，配置把默认 APN 设为中国联通 `3gnet`（r3），并去掉 BPI-R4 专用的 postinst 门槛。它等待并识别模块，写 `network.cellular`，由 ModemManager/netifd 拨号；不执行 AT/FCC/EDL/reset、不写 `new_id`/bind。默认只请求 IPv4，未自动开启 IPv6，详见[拨号设置与双栈说明](拨号设置与双栈说明.md)。
 - **清理范围**：旧 QModem 配置与 overlay 文件需要清配置刷入才能移除；`r86s-flash.sh` 固定 `sysupgrade -n`，会把当前配置备份到独立的 U 盘目录后清配置刷入。不要恢复旧备份到新系统。
 - **唯一构建配置**：`configs/r86s-dw5934e-imm.config`（由原树 2026-12-18 最后构建的 `.config` 规范化，不是旧的 `r86s.config`）。
 
@@ -52,6 +53,6 @@
 
 ## 当前限制
 
-- 真机验证全部待做：PCIe 枚举、MHI READY、wwan 节点、ModemManager 发现、SIM/PIN、APN 注册、bearer/DHCP/路由/DNS、吞吐与休眠稳定性。
+- 真机验证全部待做：PCIe 枚举、MHI READY、wwan 节点、ModemManager 发现、SIM/PIN、APN `3gnet` 注册、bearer/DHCP/路由/DNS、IPv6 实测、吞吐与休眠稳定性。LuCI 状态页/协议表单只做了上游源码核对，未在运行的 LuCI 页面上点击测试；`dw5934e-autonet` 没有专用 LuCI 配置页，IMEI 只读、不可由本包更改。
 - 模块固件/上电状态异常导致的 MHI READY 超时不在 OS 适配能解决的范围内；不要通过刷模块固件、FCC 解锁、EDL 或强制 bind 来试错。
 - `r86s-flash.sh` 与 `collect-diag.sh` 未在目标 OpenWrt 上实测（只有静态/参数/语法检查）；回滚需要用户事先保存的旧镜像。

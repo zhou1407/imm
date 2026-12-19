@@ -8,7 +8,8 @@
 
 相对上游的本地改动
 
-- `Makefile`：`PKG_RELEASE` 由 1 升为 2，`PKG_MAINTAINER` 改为本仓库。
+- `Makefile`：`PKG_RELEASE` 由上游的 1 升为 3（r2 为去掉 BPI-R4 门槛的首个派生构建，
+  r3 加入默认 APN），`PKG_MAINTAINER` 改为本仓库。
 - `Makefile` 的 `postinst`：删除要求 ModemManager 热插拔脚本含 BPI-R4
   `dw5934e-autonet: skip wireless interfaces` 标记的门槛，其余 enable/start 保留。
   ModemManager 1.24.0 的 `25-modemmanager-net` 并无该标记，该门槛原为 BPI-R4
@@ -16,9 +17,13 @@
 - 未增加 uci-defaults：IMM 的 `prepare_rootfs` 会在镜像 rootfs 阶段为已安装包中
   所有 `rc.common` 脚本创建启动链接，首次启动自动运行；运行时 `apk add` 安装则
   由 `postinst` 执行 enable/start。镜像构建后以实际 `etc/rc.d/S*` 链接复核。
-- `files/etc/config/dw5934e-autonet`、`files/etc/init.d/dw5934e-autonet`、
-  `files/usr/sbin/dw5934e-autonet`、`files/usr/sbin/dw5934e-autonet-status`
-  逐字节保持上游原样；不新增 AT、FCC、EDL、复位或 PCI 绑定逻辑。
+- `files/etc/config/dw5934e-autonet`：默认 `apn` 从空改为中国联通 `3gnet`，
+  并更新周边注释。主脚本在 APN 非空时写入 `network.cellular.apn`；显式置空
+  仍表示不设置 APN、由 ModemManager 自动选择。不同的联通套餐/行业卡仍应以
+  运营商提供的 APN 为准。详见 `docs/r86s-dw5934e-imm/拨号设置与双栈说明.md`。
+- `files/etc/init.d/dw5934e-autonet`、`files/usr/sbin/dw5934e-autonet`、
+  `files/usr/sbin/dw5934e-autonet-status` 逐字节保持上游原样；不新增 AT、FCC、
+  EDL、复位或 PCI 绑定逻辑。
 
 运行约束
 

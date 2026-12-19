@@ -1,7 +1,7 @@
 == r86s-dw5934e-imm static checks ==
-date_utc=2026-12-19T05:35:47Z
+date_utc=2026-12-19T09:49:13Z
 host=Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
-baseline=17ab03e3fba56debc927a54911b451a03331c5d9
+baseline=a216b8e99c28e58848b28b0b7054afa807402f9f
 branch=r86s-dw5934e
 command: scripts/r86s-dw5934e/check-config.sh configs/r86s-dw5934e-imm.config
 ok: CONFIG_TARGET_x86=y
@@ -39,6 +39,7 @@ check_config_rc=0
 command: scripts/r86s-dw5934e/check-source.sh
 ok: feeds.conf.default has no qmodem feed
 ok: no QModem/T7xx/FM350 files under package/ or target/linux/
+ok: autonet default APN is China Unicom 3gnet
 ok: CONFIG_TARGET_x86=y
 ok: CONFIG_TARGET_x86_64=y
 ok: CONFIG_TARGET_x86_64_DEVICE_generic=y

@@ -1,15 +1,15 @@
 ===== build host =====
-2026-12-19T08:13:46Z
+2026-12-19T09:49:14Z
 Linux 6.18.58.1-microsoft-standard-WSL2 x86_64 GNU/Linux
-nproc=12 mem_mib=15994 disk_avail=755684336 KiB
+nproc=12 mem_mib=15994 disk_avail=755648500 KiB
 gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
 GNU Make 4.4.1
 toolchain-x86_64_gcc-15.3.0_musl
 ===== build exit =====
 build_rc=0
--rw-r--r-- 1 ubuntu ubuntu 13544 Dec 19 16:12 /home/ubuntu/work/r86s-dw5934e-imm-build/bin/r86s-dw5934e-build.log
--rw-r--r-- 1 ubuntu ubuntu 18765 Dec 19 16:12 /home/ubuntu/work/r86s-dw5934e-imm-build/build-run.log
-b8148f8d9285ceeacf2dc43dab336e02307cdea01a3db1ae1e7db26974739373  /home/ubuntu/work/r86s-dw5934e-imm-build/bin/r86s-dw5934e-build.log
+-rw-r--r-- 1 ubuntu ubuntu 13544 Dec 19 17:48 /home/ubuntu/work/r86s-dw5934e-imm-build/bin/r86s-dw5934e-build.log
+-rw-r--r-- 1 ubuntu ubuntu 19973 Dec 19 17:48 /home/ubuntu/work/r86s-dw5934e-imm-build/build-run.log
+ae2403a8a1d545efb915d96dfe98bdf65e50c35b1221eaf878421077fa3251d4  /home/ubuntu/work/r86s-dw5934e-imm-build/bin/r86s-dw5934e-build.log
 ----- last 35 lines of build-run.log -----
 ok: CONFIG_PACKAGE_kmod-mhi-wwan-ctrl=y
 ok: CONFIG_PACKAGE_kmod-mhi-wwan-mbim=y
@@ -32,44 +32,44 @@ ok: no qmodem string in .config
 RESULT: config check PASS (.config)
 [r86s] build command finished. Image directory listing:
 total 773M
--rw-r--r-- 1 ubuntu ubuntu  13K Dec 19 16:10 config.buildinfo
+-rw-r--r-- 1 ubuntu ubuntu  13K Dec 19 17:46 config.buildinfo
 -rw-r--r-- 1 ubuntu ubuntu  844 Dec 19 13:59 feeds.buildinfo
--rw-r--r-- 1 ubuntu ubuntu 141M Dec 19 16:12 immortalwrt-x86-64-generic-ext4-combined-efi.img.gz
--rw-r--r-- 1 ubuntu ubuntu 133M Dec 19 16:12 immortalwrt-x86-64-generic-ext4-rootfs.img.gz
--rw-r--r-- 1 ubuntu ubuntu 6.6M Dec 19 16:10 immortalwrt-x86-64-generic-kernel.bin
--rw-r--r-- 1 ubuntu ubuntu 133M Dec 19 16:10 immortalwrt-x86-64-generic-rootfs.tar.gz
--rw-r--r-- 1 ubuntu ubuntu 118M Dec 19 16:12 immortalwrt-x86-64-generic-squashfs-combined-efi.img.gz
--rw-r--r-- 1 ubuntu ubuntu 111M Dec 19 16:12 immortalwrt-x86-64-generic-squashfs-rootfs.img.gz
--rw-r--r-- 1 ubuntu ubuntu 133M Dec 19 16:12 immortalwrt-x86-64-generic-targz-rootfs.tar.gz
--rw-r--r-- 1 ubuntu ubuntu  12K Dec 19 16:12 immortalwrt-x86-64-generic.manifest
-drwxr-xr-x 2 ubuntu ubuntu  12K Dec 19 16:12 packages
--rw-r--r-- 1 ubuntu ubuntu 2.8K Dec 19 16:12 profiles.json
--rw-r--r-- 1 ubuntu ubuntu 1.2K Dec 19 16:12 sha256sums
+-rw-r--r-- 1 ubuntu ubuntu 141M Dec 19 17:48 immortalwrt-x86-64-generic-ext4-combined-efi.img.gz
+-rw-r--r-- 1 ubuntu ubuntu 133M Dec 19 17:48 immortalwrt-x86-64-generic-ext4-rootfs.img.gz
+-rw-r--r-- 1 ubuntu ubuntu 6.6M Dec 19 17:46 immortalwrt-x86-64-generic-kernel.bin
+-rw-r--r-- 1 ubuntu ubuntu 133M Dec 19 17:46 immortalwrt-x86-64-generic-rootfs.tar.gz
+-rw-r--r-- 1 ubuntu ubuntu 118M Dec 19 17:48 immortalwrt-x86-64-generic-squashfs-combined-efi.img.gz
+-rw-r--r-- 1 ubuntu ubuntu 111M Dec 19 17:48 immortalwrt-x86-64-generic-squashfs-rootfs.img.gz
+-rw-r--r-- 1 ubuntu ubuntu 133M Dec 19 17:48 immortalwrt-x86-64-generic-targz-rootfs.tar.gz
+-rw-r--r-- 1 ubuntu ubuntu  12K Dec 19 17:48 immortalwrt-x86-64-generic.manifest
+drwxr-xr-x 2 ubuntu ubuntu  12K Dec 19 17:48 packages
+-rw-r--r-- 1 ubuntu ubuntu 2.8K Dec 19 17:48 profiles.json
+-rw-r--r-- 1 ubuntu ubuntu 1.2K Dec 19 17:48 sha256sums
 -rw-r--r-- 1 ubuntu ubuntu   12 Dec 19 13:59 version.buildinfo
 ----- fatal pattern scan of full build log -----
 no fatal-pattern lines matched
 ===== image files =====
 12640	config.buildinfo
 844	feeds.buildinfo
-146925884	immortalwrt-x86-64-generic-ext4-combined-efi.img.gz
-139332945	immortalwrt-x86-64-generic-ext4-rootfs.img.gz
+146926116	immortalwrt-x86-64-generic-ext4-combined-efi.img.gz
+139333177	immortalwrt-x86-64-generic-ext4-rootfs.img.gz
 6886912	immortalwrt-x86-64-generic-kernel.bin
-138829865	immortalwrt-x86-64-generic-rootfs.tar.gz
-123562033	immortalwrt-x86-64-generic-squashfs-combined-efi.img.gz
-115969004	immortalwrt-x86-64-generic-squashfs-rootfs.img.gz
-138829865	immortalwrt-x86-64-generic-targz-rootfs.tar.gz
+138829925	immortalwrt-x86-64-generic-rootfs.tar.gz
+123561725	immortalwrt-x86-64-generic-squashfs-combined-efi.img.gz
+115969195	immortalwrt-x86-64-generic-squashfs-rootfs.img.gz
+138829925	immortalwrt-x86-64-generic-targz-rootfs.tar.gz
 11501	immortalwrt-x86-64-generic.manifest
 2804	profiles.json
 1223	sha256sums
 12	version.buildinfo
 ----- image checksums -----
-8e908235c74236000e59ed40603dbe7941a41d2f306068fb8c3ba5bd776fecfa  /home/ubuntu/work/r86s-dw5934e-imm-build/bin/targets/x86/64/immortalwrt-x86-64-generic-ext4-combined-efi.img.gz
-68e8dfe30c55aee82bfbe8c8643de8bf6b7fb6415513ca4cdb1c3ae9e2f7d50d  /home/ubuntu/work/r86s-dw5934e-imm-build/bin/targets/x86/64/immortalwrt-x86-64-generic-squashfs-combined-efi.img.gz
+3e15f709b29f800dce2380680de5fc7dd67d94a278fae36789eb135508cce018  /home/ubuntu/work/r86s-dw5934e-imm-build/bin/targets/x86/64/immortalwrt-x86-64-generic-ext4-combined-efi.img.gz
+ebdb4bfcbdc523681287fbb07609886d0b0a581abfdc80aa6a403515632891ee  /home/ubuntu/work/r86s-dw5934e-imm-build/bin/targets/x86/64/immortalwrt-x86-64-generic-squashfs-combined-efi.img.gz
 8cdd477a682de7c1e432443b4ce4da1df84dff7492ea80ae3e84530f19f46247  /home/ubuntu/work/r86s-dw5934e-imm-build/bin/targets/x86/64/immortalwrt-x86-64-generic-kernel.bin
 ----- sha256sums important entries -----
-8e908235c74236000e59ed40603dbe7941a41d2f306068fb8c3ba5bd776fecfa *immortalwrt-x86-64-generic-ext4-combined-efi.img.gz
+3e15f709b29f800dce2380680de5fc7dd67d94a278fae36789eb135508cce018 *immortalwrt-x86-64-generic-ext4-combined-efi.img.gz
 8cdd477a682de7c1e432443b4ce4da1df84dff7492ea80ae3e84530f19f46247 *immortalwrt-x86-64-generic-kernel.bin
-68e8dfe30c55aee82bfbe8c8643de8bf6b7fb6415513ca4cdb1c3ae9e2f7d50d *immortalwrt-x86-64-generic-squashfs-combined-efi.img.gz
+ebdb4bfcbdc523681287fbb07609886d0b0a581abfdc80aa6a403515632891ee *immortalwrt-x86-64-generic-squashfs-combined-efi.img.gz
 ===== kernel build .config relevant symbols =====
 CONFIG_PCI=y
 CONFIG_MHI_BUS=m
@@ -127,7 +127,7 @@ foxconn-t99w640
 ===== staged rootfs key files =====
 present -rwxr-xr-x 1407 /home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/etc/init.d/modemmanager
 present -rwxr-xr-x 470 /home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/etc/init.d/dw5934e-autonet
-present -rw------- 638 /home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/etc/config/dw5934e-autonet
+present -rw------- 714 /home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/etc/config/dw5934e-autonet
 present -rwxr-xr-x 12129 /home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/usr/sbin/dw5934e-autonet
 present -rwxr-xr-x 48 /home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/usr/sbin/dw5934e-autonet-status
 present -rwxr-xr-x 2457348 /home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/usr/sbin/ModemManager
@@ -160,8 +160,9 @@ lrwxrwxrwx 1 ubuntu ubuntu 25 Dec 15 20:29 S96dw5934e-autonet -> ../init.d/dw593
 config autonet 'main'
 	option enabled '1'
 	option interface 'cellular'
-	# Leave APN blank to let ModemManager apply automatic carrier configuration.
-	option apn ''
+	# China Unicom default. Set another APN for other carriers; set blank to
+	# leave APN unset and let ModemManager apply its automatic configuration.
+	option apn '3gnet'
 	# Set only when the SIM actually reports a PIN lock.
 	option pincode ''
 	# Switch only from a definitely empty active slot to one definitely present slot.
@@ -172,6 +173,12 @@ config autonet 'main'
 	option allow_roaming '0'
 	# Minimum seconds between explicit netifd ifup requests while disconnected.
 	option reconnect_interval '60'
+----- autonet default APN and release assertions -----
+6:	option apn '3gnet'
+ok: staged rootfs autonet default APN is 3gnet
+ok: staged rootfs autonet config equals tracked r3 default config
+fresh apk present: 2026-12-19 17:46:28.602623617 +0800 6221 /home/ubuntu/work/r86s-dw5934e-imm-build/bin/packages/x86_64/base/dw5934e-autonet-20260830-r3.apk
+0f5f7e132939cf8729b79943b5080dc6c21f1ce1195d0ba1698f45e080e2dc04  /home/ubuntu/work/r86s-dw5934e-imm-build/bin/packages/x86_64/base/dw5934e-autonet-20260830-r3.apk
 ----- forbidden-path scan in rootfs -----
 no qmodem/t7xx/fm350 path in staged rootfs
 ----- installed apk db entries -----
@@ -193,7 +200,7 @@ forbidden installed entries:
 none
 installed packages: 401
 ===== built apk files (selected) =====
-dw5934e-autonet-20260830-r2.apk	/home/ubuntu/work/r86s-dw5934e-imm-build/bin/packages/x86_64/base/dw5934e-autonet-20260830-r2.apk
+dw5934e-autonet-20260830-r3.apk	/home/ubuntu/work/r86s-dw5934e-imm-build/bin/packages/x86_64/base/dw5934e-autonet-20260830-r3.apk
 kmod-mhi-bus-6.18.67-r1.apk	/home/ubuntu/work/r86s-dw5934e-imm-build/bin/targets/x86/64/packages/kmod-mhi-bus-6.18.67-r1.apk
 kmod-mhi-pci-generic-6.18.67-r1.apk	/home/ubuntu/work/r86s-dw5934e-imm-build/bin/targets/x86/64/packages/kmod-mhi-pci-generic-6.18.67-r1.apk
 kmod-mhi-wwan-ctrl-6.18.67-r1.apk	/home/ubuntu/work/r86s-dw5934e-imm-build/bin/targets/x86/64/packages/kmod-mhi-wwan-ctrl-6.18.67-r1.apk
