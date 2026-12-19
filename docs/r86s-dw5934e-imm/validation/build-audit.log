@@ -1,15 +1,15 @@
 ===== build host =====
-2026-12-19T09:49:14Z
+2026-12-19T10:39:16Z
 Linux 6.18.58.1-microsoft-standard-WSL2 x86_64 GNU/Linux
-nproc=12 mem_mib=15994 disk_avail=755648500 KiB
+nproc=12 mem_mib=15994 disk_avail=755214096 KiB
 gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
 GNU Make 4.4.1
 toolchain-x86_64_gcc-15.3.0_musl
 ===== build exit =====
 build_rc=0
--rw-r--r-- 1 ubuntu ubuntu 13544 Dec 19 17:48 /home/ubuntu/work/r86s-dw5934e-imm-build/bin/r86s-dw5934e-build.log
--rw-r--r-- 1 ubuntu ubuntu 19973 Dec 19 17:48 /home/ubuntu/work/r86s-dw5934e-imm-build/build-run.log
-ae2403a8a1d545efb915d96dfe98bdf65e50c35b1221eaf878421077fa3251d4  /home/ubuntu/work/r86s-dw5934e-imm-build/bin/r86s-dw5934e-build.log
+-rw-r--r-- 1 ubuntu ubuntu 13544 Dec 19 18:38 /home/ubuntu/work/r86s-dw5934e-imm-build/bin/r86s-dw5934e-build.log
+-rw-r--r-- 1 ubuntu ubuntu 18949 Dec 19 18:38 /home/ubuntu/work/r86s-dw5934e-imm-build/build-run.log
+8f20dc48e76805f37ff1942a1a83cb656bf7fdc062946d82779fc21ac9b4de3c  /home/ubuntu/work/r86s-dw5934e-imm-build/bin/r86s-dw5934e-build.log
 ----- last 35 lines of build-run.log -----
 ok: CONFIG_PACKAGE_kmod-mhi-wwan-ctrl=y
 ok: CONFIG_PACKAGE_kmod-mhi-wwan-mbim=y
@@ -32,19 +32,19 @@ ok: no qmodem string in .config
 RESULT: config check PASS (.config)
 [r86s] build command finished. Image directory listing:
 total 773M
--rw-r--r-- 1 ubuntu ubuntu  13K Dec 19 17:46 config.buildinfo
+-rw-r--r-- 1 ubuntu ubuntu  13K Dec 19 18:36 config.buildinfo
 -rw-r--r-- 1 ubuntu ubuntu  844 Dec 19 13:59 feeds.buildinfo
--rw-r--r-- 1 ubuntu ubuntu 141M Dec 19 17:48 immortalwrt-x86-64-generic-ext4-combined-efi.img.gz
--rw-r--r-- 1 ubuntu ubuntu 133M Dec 19 17:48 immortalwrt-x86-64-generic-ext4-rootfs.img.gz
--rw-r--r-- 1 ubuntu ubuntu 6.6M Dec 19 17:46 immortalwrt-x86-64-generic-kernel.bin
--rw-r--r-- 1 ubuntu ubuntu 133M Dec 19 17:46 immortalwrt-x86-64-generic-rootfs.tar.gz
--rw-r--r-- 1 ubuntu ubuntu 118M Dec 19 17:48 immortalwrt-x86-64-generic-squashfs-combined-efi.img.gz
--rw-r--r-- 1 ubuntu ubuntu 111M Dec 19 17:48 immortalwrt-x86-64-generic-squashfs-rootfs.img.gz
--rw-r--r-- 1 ubuntu ubuntu 133M Dec 19 17:48 immortalwrt-x86-64-generic-targz-rootfs.tar.gz
--rw-r--r-- 1 ubuntu ubuntu  12K Dec 19 17:48 immortalwrt-x86-64-generic.manifest
+-rw-r--r-- 1 ubuntu ubuntu 141M Dec 19 18:37 immortalwrt-x86-64-generic-ext4-combined-efi.img.gz
+-rw-r--r-- 1 ubuntu ubuntu 133M Dec 19 18:37 immortalwrt-x86-64-generic-ext4-rootfs.img.gz
+-rw-r--r-- 1 ubuntu ubuntu 6.6M Dec 19 18:37 immortalwrt-x86-64-generic-kernel.bin
+-rw-r--r-- 1 ubuntu ubuntu 133M Dec 19 18:37 immortalwrt-x86-64-generic-rootfs.tar.gz
+-rw-r--r-- 1 ubuntu ubuntu 118M Dec 19 18:38 immortalwrt-x86-64-generic-squashfs-combined-efi.img.gz
+-rw-r--r-- 1 ubuntu ubuntu 111M Dec 19 18:38 immortalwrt-x86-64-generic-squashfs-rootfs.img.gz
+-rw-r--r-- 1 ubuntu ubuntu 133M Dec 19 18:38 immortalwrt-x86-64-generic-targz-rootfs.tar.gz
+-rw-r--r-- 1 ubuntu ubuntu  12K Dec 19 18:38 immortalwrt-x86-64-generic.manifest
 drwxr-xr-x 2 ubuntu ubuntu  12K Dec 19 17:48 packages
 -rw-r--r-- 1 ubuntu ubuntu 2.8K Dec 19 17:48 profiles.json
--rw-r--r-- 1 ubuntu ubuntu 1.2K Dec 19 17:48 sha256sums
+-rw-r--r-- 1 ubuntu ubuntu 1.2K Dec 19 18:38 sha256sums
 -rw-r--r-- 1 ubuntu ubuntu   12 Dec 19 13:59 version.buildinfo
 ----- fatal pattern scan of full build log -----
 no fatal-pattern lines matched
@@ -94,7 +94,7 @@ CONFIG_USB_SERIAL_WWAN=m
 1397:	autosuspend_delay = info->autosuspend_delay ? info->autosuspend_delay :
 1398:			  AUTOSUSPEND_DELAY_MS;
 1470:		pm_runtime_set_autosuspend_delay(&pdev->dev, autosuspend_delay);
-===== built .ko files (fresh build) =====
+===== built .ko files (in build tree) =====
 149024	/home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/lib/modules/6.18.67/mhi.ko
 149024	/home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root.orig-x86/lib/modules/6.18.67/mhi.ko
 149024	/home/ubuntu/work/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/rootfs-cache-x86/root/lib/modules/6.18.67/mhi.ko
@@ -177,7 +177,7 @@ config autonet 'main'
 6:	option apn '3gnet'
 ok: staged rootfs autonet default APN is 3gnet
 ok: staged rootfs autonet config equals tracked r3 default config
-fresh apk present: 2026-12-19 17:46:28.602623617 +0800 6221 /home/ubuntu/work/r86s-dw5934e-imm-build/bin/packages/x86_64/base/dw5934e-autonet-20260830-r3.apk
+r3 apk present (incremental build reused the unchanged artifact): 2026-12-19 17:46:28.602623617 +0800 6221 /home/ubuntu/work/r86s-dw5934e-imm-build/bin/packages/x86_64/base/dw5934e-autonet-20260830-r3.apk
 0f5f7e132939cf8729b79943b5080dc6c21f1ce1195d0ba1698f45e080e2dc04  /home/ubuntu/work/r86s-dw5934e-imm-build/bin/packages/x86_64/base/dw5934e-autonet-20260830-r3.apk
 ----- forbidden-path scan in rootfs -----
 no qmodem/t7xx/fm350 path in staged rootfs
