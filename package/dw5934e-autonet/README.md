@@ -1,4 +1,4 @@
-# dw5934e-autonet（r86s-dw5934e-imm 派生）
+# dw5934e-autonet（r86s-dw5934e 分支派生）
 
 来源与许可
 
@@ -8,8 +8,9 @@
 
 相对上游的本地改动
 
+- 所属：适配位于 ImmortalWrt 原仓 `zhou1407/imm` 的 `r86s-dw5934e` 分支。
 - `Makefile`：`PKG_RELEASE` 由上游的 1 升为 3（r2 为去掉 BPI-R4 门槛的首个派生构建，
-  r3 加入默认 APN），`PKG_MAINTAINER` 改为本仓库。
+  r3 加入默认 APN），`PKG_MAINTAINER` 改为本分支适配维护者。
 - `Makefile` 的 `postinst`：删除要求 ModemManager 热插拔脚本含 BPI-R4
   `dw5934e-autonet: skip wireless interfaces` 标记的门槛，其余 enable/start 保留。
   ModemManager 1.24.0 的 `25-modemmanager-net` 并无该标记，该门槛原为 BPI-R4
