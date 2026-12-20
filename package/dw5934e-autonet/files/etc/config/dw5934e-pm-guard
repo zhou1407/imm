@@ -1,0 +1,13 @@
+# R86S host-side stability policy for the DW5934E MHI endpoint.
+# Writes ONLY this validated device's power/control (on while protecting, auto on stop/trip).
+config guard 'main'
+	option enabled '1'
+	option device_path '/sys/bus/pci/devices/0000:04:00.0'
+	option poll_interval '1'
+	# Host CPU package sensor only; this is not the modem's internal temperature.
+	option temp_zone_type 'x86_pkg_temp'
+	# 80 C: two consecutive samples restore auto; cool to <=70 C for 60 s before retry.
+	option max_temp_mc '80000'
+	option resume_temp_mc '70000'
+	option cooldown_sec '60'
+	option max_trips '3'

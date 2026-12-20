@@ -236,7 +236,7 @@ ensure_firewall_wan() {
 }
 
 configure_interface() {
-	local iface="$1" sysdev="$2" apn="$3" pin="$4" roaming="$5"
+	local iface="$1" sysdev="$2" apn="$3" pin="$4" roaming="$5" iptype="${6:-}" force="${7:-1}"
 	local type managed changed=0 rc
 
 	valid_section_name "$iface" || { state_set 'configuration-error' 'invalid-interface-name'; return 1; }
@@ -255,10 +255,22 @@ configure_interface() {
 	[ "$rc" = 0 ] && changed=1; [ "$rc" -lt 2 ] || return 1
 	network_set_if_changed "$iface.autonet_managed" '1'; rc=$?
 	[ "$rc" = 0 ] && changed=1; [ "$rc" -lt 2 ] || return 1
-	network_set_if_changed "$iface.force_connection" '1'; rc=$?
+	case "$force" in 0|1) ;; *) state_set 'configuration-error' 'invalid-force-connection'; return 1;; esac
+	network_set_if_changed "$iface.force_connection" "$force"; rc=$?
 	[ "$rc" = 0 ] && changed=1; [ "$rc" -lt 2 ] || return 1
 	network_set_if_changed "$iface.allow_roaming" "$roaming"; rc=$?
 	[ "$rc" = 0 ] && changed=1; [ "$rc" -lt 2 ] || return 1
+
+	# The package default requests both families. An existing installation
+	# without this optional setting keeps any network iptype set by the user.
+	case "$iptype" in
+		'') : ;;
+		ipv4|ipv6|ipv4v6)
+			network_set_if_changed "$iface.iptype" "$iptype"; rc=$?
+			[ "$rc" = 0 ] && changed=1; [ "$rc" -lt 2 ] || return 1
+			;;
+		*) state_set 'configuration-error' 'invalid-iptype'; return 1 ;;
+	esac
 
 	if [ -n "$apn" ]; then
 		network_set_if_changed "$iface.apn" "$apn"; rc=$?
@@ -361,12 +373,15 @@ maybe_ifup() {
 }
 
 run_once() {
-	local enabled iface apn pin roaming interval bdf driver pair modem sysdev state sim
+	local enabled iface apn pin roaming iptype force interval bdf driver pair modem sysdev state sim
 	enabled="$(cfg_get enabled)"; [ -n "$enabled" ] || enabled=1
 	[ "$enabled" = '1' ] || { state_set 'disabled' 'uci-disabled'; return 0; }
 	iface="$(cfg_get interface)"; [ -n "$iface" ] || iface='cellular'
 	apn="$(cfg_get apn)"; pin="$(cfg_get pincode)"
 	roaming="$(cfg_get allow_roaming)"; [ "$roaming" = '1' ] || roaming='0'
+	iptype="$(cfg_get iptype)"
+	force="$(cfg_get force_connection)"
+	[ "$force" = '0' ] || force='1'
 	interval="$(cfg_get reconnect_interval)"
 	case "$interval" in ''|*[!0-9]*) interval=60;; esac
 	[ "$interval" -ge 15 ] 2>/dev/null || interval=15
@@ -391,7 +406,7 @@ run_once() {
 	sim="$(key_value "$modem" 'modem.generic.sim')"
 	case "$sim" in ''|/|'(null)'|'--') state_set 'waiting-sim' 'no-sim-reported'; return 0;; esac
 	case "$state" in *locked*) [ -n "$pin" ] || { state_set 'waiting-sim-pin' 'pin-required'; return 0; };; esac
-	configure_interface "$iface" "$sysdev" "$apn" "$pin" "$roaming" || return 1
+	configure_interface "$iface" "$sysdev" "$apn" "$pin" "$roaming" "$iptype" "$force" || return 1
 	# Check for a stalled registration before maybe_ifup refreshes last_ifup.
 	if radio_recovery "$iface" "$modem"; then return 0; fi
 	maybe_ifup "$iface" "$interval"

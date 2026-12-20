@@ -7,12 +7,17 @@ include $(TOPDIR)/rules.mk
 # zone discovery validated on R86S, cold-plug WWAN port reporting and netifd
 # pending retry handling, and add bounded recovery for a cold-boot registration
 # stall via ModemManager's official reset, timed from the first observed stall
-# because netifd can autostart cellular without an autonet last_ifup marker. IMM's rootfs stage enables
+# because netifd can autostart cellular without an autonet last_ifup marker.
+# r9 makes netifd force_connection configurable (new default 0 to avoid a tight
+# restart loop after connect failure) and adds the optional R86S-only host
+# runtime-PM guard (separate service/config): it validates the target PCI
+# function, reapplies on across re-enumeration, and restores auto on stop or
+# bounded host thermal trips. IMM's rootfs stage enables
 # rc.common init scripts in images by default; the postinst handles
 # enable/start for runtime package installation. See docs and README.
 PKG_NAME:=dw5934e-autonet
 PKG_VERSION:=20260830
-PKG_RELEASE:=7
+PKG_RELEASE:=9
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=r86s-dw5934e-imm contributors
@@ -34,6 +39,7 @@ endef
 
 define Package/dw5934e-autonet/conffiles
 /etc/config/dw5934e-autonet
+/etc/config/dw5934e-pm-guard
 endef
 
 define Build/Compile
@@ -42,11 +48,14 @@ endef
 define Package/dw5934e-autonet/install
 	$(INSTALL_DIR) $(1)/etc/config
 	$(INSTALL_CONF) ./files/etc/config/dw5934e-autonet $(1)/etc/config/dw5934e-autonet
+	$(INSTALL_CONF) ./files/etc/config/dw5934e-pm-guard $(1)/etc/config/dw5934e-pm-guard
 	$(INSTALL_DIR) $(1)/etc/init.d
 	$(INSTALL_BIN) ./files/etc/init.d/dw5934e-autonet $(1)/etc/init.d/dw5934e-autonet
+	$(INSTALL_BIN) ./files/etc/init.d/dw5934e-pm-guard $(1)/etc/init.d/dw5934e-pm-guard
 	$(INSTALL_DIR) $(1)/usr/sbin
 	$(INSTALL_BIN) ./files/usr/sbin/dw5934e-autonet $(1)/usr/sbin/dw5934e-autonet
 	$(INSTALL_BIN) ./files/usr/sbin/dw5934e-autonet-status $(1)/usr/sbin/dw5934e-autonet-status
+	$(INSTALL_BIN) ./files/usr/sbin/dw5934e-pm-guard $(1)/usr/sbin/dw5934e-pm-guard
 endef
 
 define Package/dw5934e-autonet/postinst
@@ -54,6 +63,8 @@ define Package/dw5934e-autonet/postinst
 [ -n "$${IPKG_INSTROOT}" ] && exit 0
 /etc/init.d/modemmanager enable || exit 1
 /etc/init.d/modemmanager start || exit 1
+/etc/init.d/dw5934e-pm-guard enable || exit 1
+/etc/init.d/dw5934e-pm-guard start || exit 1
 /etc/init.d/dw5934e-autonet enable || exit 1
 /etc/init.d/dw5934e-autonet start || exit 1
 exit 0

@@ -4,6 +4,13 @@ config autonet 'main'
 	# China Unicom default. Set another APN for other carriers; set blank to
 	# leave APN unset and let ModemManager apply its automatic configuration.
 	option apn '3gnet'
+	# Request IPv4 and IPv6; the network still needs the operator to assign
+	# both families in the bearer. Accepted values: ipv4, ipv6, ipv4v6.
+	option iptype 'ipv4v6'
+	# 0 stops a tight netifd restart loop after a failed simple-connect.
+	# Set to 1 only if immediate restarts are wanted; an older config with
+	# this option absent keeps the legacy value 1.
+	option force_connection '0'
 	# Set only when the SIM actually reports a PIN lock.
 	option pincode ''
 	# Switch only from a definitely empty active slot to one definitely present slot.

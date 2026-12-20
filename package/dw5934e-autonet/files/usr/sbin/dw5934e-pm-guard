@@ -1,0 +1,298 @@
+#!/bin/sh
+# R86S/DW5934E host-side runtime-PM guard (MIT, part of dw5934e-autonet).
+# This is not a firmware flasher: it only writes power/control of one
+# validated Foxconn 105b:e11d/e11e MHI PCI function to on or auto.
+
+NAME=dw5934e-pm-guard
+UCI_PKG=dw5934e-pm-guard
+STATE_DIR=/var/run/$NAME
+STATE_FILE=$STATE_DIR/state
+
+log_msg() {
+	logger -t "$NAME" "$*" 2>/dev/null || true
+}
+
+is_uint() {
+	case "$1" in ''|*[!0-9]*) return 1 ;; esac
+	return 0
+}
+
+cfg_get() {
+	_cfg=$(uci -q get "$UCI_PKG.main.$1" 2>/dev/null) || _cfg=""
+	[ -n "$_cfg" ] || _cfg=$2
+	printf '%s\n' "$_cfg"
+}
+
+read_uptime() {
+	awk '{print int($1)}' /proc/uptime 2>/dev/null
+}
+
+validate_target() {
+	_dev=$1
+	[ -d "$_dev" ] || return 1
+	[ -r "$_dev/vendor" ] && [ -r "$_dev/device" ] || return 1
+	_v=$(cat "$_dev/vendor" 2>/dev/null) || return 1
+	_d=$(cat "$_dev/device" 2>/dev/null) || return 1
+	case "$_v" in 0x105b|0x105B) ;; *) return 1 ;; esac
+	case "$_d" in 0xe11d|0xe11D|0xe11e|0xe11E) ;; *) return 1 ;; esac
+	_link=$(readlink "$_dev/driver" 2>/dev/null) || return 1
+	[ -n "$_link" ] || return 1
+	_drv=${_link##*/}
+	[ "$_drv" = mhi-pci-generic ] || return 1
+	VENDOR_NOW=$_v
+	DEVICE_NOW=$_d
+	DRIVER_NOW=$_drv
+	return 0
+}
+
+find_temp_zone() {
+	TEMP_ZONE=''
+	for _zone in /sys/class/thermal/thermal_zone*; do
+		[ -r "$_zone/type" ] || continue
+		_type=$(cat "$_zone/type" 2>/dev/null) || continue
+		if [ "$_type" = "$TEMP_TYPE" ]; then
+			TEMP_ZONE=$_zone
+			return 0
+		fi
+	done
+	return 1
+}
+
+read_temp() {
+	[ -n "$TEMP_ZONE" ] && [ -r "$TEMP_ZONE/temp" ] || return 1
+	_t=$(cat "$TEMP_ZONE/temp" 2>/dev/null) || return 1
+	is_uint "$_t" || return 1
+	[ "$_t" -gt 0 ] && [ "$_t" -lt 200000 ] || return 1
+	TEMP_NOW=$_t
+	return 0
+}
+
+write_state() {
+	_status=$1
+	_detail=$2
+	_ctl=unavailable
+	_rt=unavailable
+	if [ -r "$DEVICE_PATH/power/control" ]; then
+		_ctl=$(cat "$DEVICE_PATH/power/control" 2>/dev/null) || _ctl=error
+	fi
+	if [ -r "$DEVICE_PATH/power/runtime_status" ]; then
+		_rt=$(cat "$DEVICE_PATH/power/runtime_status" 2>/dev/null) || _rt=error
+	fi
+	_now=$(read_uptime)
+	_epoch=$(date +%s 2>/dev/null)
+	_mhi='unavailable'
+	if [ -r /sys/kernel/debug/mhi/mhi0/states ]; then
+		_mhi=$(awk 'NR==2 {print $0}' /sys/kernel/debug/mhi/mhi0/states 2>/dev/null)
+	fi
+	{
+		echo "status=$_status"
+		echo "detail=$_detail"
+		echo "updated_epoch=$_epoch"
+		echo "updated_uptime=$_now"
+		echo "pid=$$"
+		echo "target=$DEVICE_PATH"
+		echo "pci_id=${VENDOR_NOW:-unknown}:${DEVICE_NOW:-unknown}"
+		echo "driver=${DRIVER_NOW:-unavailable}"
+		echo "control=$_ctl"
+		echo "runtime_status=$_rt"
+		echo "temp_zone=${TEMP_ZONE:-unavailable}"
+		echo "temp_type=$TEMP_TYPE"
+		echo "temp_mc=${TEMP_NOW:-unavailable}"
+		echo "max_temp_mc=$MAX_TEMP_MC"
+		echo "resume_temp_mc=$RESUME_TEMP_MC"
+		echo "cooldown_sec=$COOLDOWN_SEC"
+		echo "thermal_trips=$TRIPS"
+		echo "max_trips=$MAX_TRIPS"
+		echo "mode=$MODE"
+		echo "last_applied_uptime=${APPLIED_SINCE:-none}"
+		echo "last_reapply_uptime=${LAST_REAPPLY:-none}"
+		echo "reapply_count=$REAPPLY_COUNT"
+		echo "mhi_pm=$_mhi"
+	} > "$STATE_FILE.new" 2>/dev/null && mv -f "$STATE_FILE.new" "$STATE_FILE" 2>/dev/null || true
+}
+
+restore_auto() {
+	_reason=$1
+	validate_target "$DEVICE_PATH" || return 1
+	_prev=$(cat "$DEVICE_PATH/power/control" 2>/dev/null) || return 1
+	if [ "$_prev" = auto ]; then
+		return 0
+	fi
+	if printf 'auto\n' > "$DEVICE_PATH/power/control" 2>/dev/null; then
+		_now=$(cat "$DEVICE_PATH/power/control" 2>/dev/null) || _now=unknown
+		log_msg "restore request reason=$_reason previous=$_prev now=$_now uptime=$(read_uptime)"
+		[ "$_now" = auto ] && return 0
+	fi
+	log_msg "RESTORE FAILED reason=$_reason target=$DEVICE_PATH"
+	return 1
+}
+
+final_cleanup() {
+	if validate_target "$DEVICE_PATH"; then
+		if restore_auto "$FINAL_REASON"; then
+			write_state stopped-restored "$FINAL_REASON"
+		else
+			write_state restore-error "$FINAL_REASON"
+		fi
+	else
+		write_state stopped-target-unavailable "$FINAL_REASON"
+	fi
+	log_msg "daemon exit reason=$FINAL_REASON uptime=$(read_uptime)"
+	exit 0
+}
+
+if [ "${1:-daemon}" = status ]; then
+	if [ -r "$STATE_FILE" ]; then cat "$STATE_FILE"; exit 0; fi
+	echo 'status=not-running'
+	exit 1
+fi
+if [ "${1:-daemon}" != daemon ]; then
+	echo "usage: $0 [daemon|status]" >&2
+	exit 2
+fi
+
+mkdir -p "$STATE_DIR" || exit 1
+ENABLED=$(cfg_get enabled 1)
+DEVICE_PATH=$(cfg_get device_path /sys/bus/pci/devices/0000:04:00.0)
+POLL_INTERVAL=$(cfg_get poll_interval 1)
+TEMP_TYPE=$(cfg_get temp_zone_type x86_pkg_temp)
+MAX_TEMP_MC=$(cfg_get max_temp_mc 80000)
+RESUME_TEMP_MC=$(cfg_get resume_temp_mc 70000)
+COOLDOWN_SEC=$(cfg_get cooldown_sec 60)
+MAX_TRIPS=$(cfg_get max_trips 3)
+MODE=protect
+TRIPS=0
+HIGH_COUNT=0
+COOL_UNTIL=0
+APPLIED_SINCE=0
+LAST_REAPPLY=0
+REAPPLY_COUNT=0
+VENDOR_NOW=unknown
+DEVICE_NOW=unknown
+DRIVER_NOW=unavailable
+FINAL_REASON=service-stop
+stopping=0
+trap 'stopping=1' TERM INT HUP
+
+case "$DEVICE_PATH" in
+	/sys/bus/pci/devices/????:??:??.?) ;;
+	*) echo "invalid target device_path: $DEVICE_PATH" >&2; write_state config-error invalid-device-path; exit 1 ;;
+esac
+case "$DEVICE_PATH" in *..*) echo 'invalid target device_path' >&2; write_state config-error invalid-device-path; exit 1 ;; esac
+if ! is_uint "$POLL_INTERVAL" || [ "$POLL_INTERVAL" -lt 1 ] || [ "$POLL_INTERVAL" -gt 60 ] || \
+   ! is_uint "$MAX_TEMP_MC" || [ "$MAX_TEMP_MC" -lt 50000 ] || [ "$MAX_TEMP_MC" -gt 95000 ] || \
+   ! is_uint "$RESUME_TEMP_MC" || [ "$RESUME_TEMP_MC" -lt 40000 ] || [ "$RESUME_TEMP_MC" -ge "$MAX_TEMP_MC" ] || \
+   ! is_uint "$COOLDOWN_SEC" || [ "$COOLDOWN_SEC" -lt 5 ] || [ "$COOLDOWN_SEC" -gt 3600 ] || \
+   ! is_uint "$MAX_TRIPS" || [ "$MAX_TRIPS" -lt 1 ] || [ "$MAX_TRIPS" -gt 10 ]; then
+	write_state config-error invalid-numeric-policy
+	log_msg 'invalid numeric policy; refusing to change power/control'
+	exit 1
+fi
+case "$TEMP_TYPE" in ''|*[!a-zA-Z0-9_-]*) write_state config-error invalid-temp-type; exit 1 ;; esac
+case "$ENABLED" in 1|on|true|yes) ;; 0|off|false|no) write_state disabled config-disabled; exit 0 ;; *) write_state config-error invalid-enabled; exit 1 ;; esac
+
+log_msg "starting target=$DEVICE_PATH policy=on max_temp_mc=$MAX_TEMP_MC resume_temp_mc=$RESUME_TEMP_MC cooldown=$COOLDOWN_SEC max_trips=$MAX_TRIPS uptime=$(read_uptime)"
+
+while :; do
+	if [ "$stopping" = 1 ]; then final_cleanup; fi
+	NOW=$(read_uptime)
+	if [ -z "$NOW" ]; then NOW=0; fi
+	if ! find_temp_zone; then
+		TEMP_NOW=''
+		if [ "$MODE" = protect ] && validate_target "$DEVICE_PATH" && [ "$(cat "$DEVICE_PATH/power/control" 2>/dev/null)" != auto ]; then
+			rm -f "$STATE_FILE"
+			restore_auto temp-sensor-lost
+			MODE=safety
+			log_msg 'thermal safety stop: sensor lost while protecting; refusing automatic re-engage'
+			write_state safety-stopped temp-sensor-lost
+		else
+			write_state waiting-sensor "x86_pkg_temp-not-available mode=$MODE"
+		fi
+		sleep "$POLL_INTERVAL"
+		continue
+	fi
+	if ! read_temp; then
+		TEMP_NOW=''
+		if [ "$MODE" = protect ] && validate_target "$DEVICE_PATH" && [ "$(cat "$DEVICE_PATH/power/control" 2>/dev/null)" != auto ]; then
+			restore_auto invalid-temp-reading
+			MODE=safety
+			log_msg 'thermal safety stop: invalid temperature while protecting; refusing automatic re-engage'
+			write_state safety-stopped invalid-temp-reading
+		else
+			write_state waiting-sensor "invalid-temperature mode=$MODE"
+		fi
+		sleep "$POLL_INTERVAL"
+		continue
+	fi
+	if ! validate_target "$DEVICE_PATH"; then
+		MODE_SAVED=$MODE
+		write_state waiting-device "target-not-present-or-not-bound-to-mhi-pci-generic mode=$MODE_SAVED"
+		sleep "$POLL_INTERVAL"
+		continue
+	fi
+	if [ "$MODE" = safety ]; then
+		write_state safety-stopped "manual-service-restart-required-after-thermal-limit mode=safety"
+		sleep "$POLL_INTERVAL"
+		continue
+	fi
+	if [ "$MODE" = cooldown ]; then
+		if [ "$TEMP_NOW" -le "$RESUME_TEMP_MC" ] && [ "$NOW" -ge "$COOL_UNTIL" ]; then
+			log_msg "cooldown complete uptime=$NOW temp_mc=$TEMP_NOW; re-engaging host-side on"
+			MODE=protect
+			HIGH_COUNT=0
+		else
+			write_state temp-cooldown "cooling-below-resume-and-until-deadline auto-left-active trips=$TRIPS mode=cooldown"
+			sleep "$POLL_INTERVAL"
+			continue
+		fi
+	fi
+
+	# MODE=protect
+	if [ "$TEMP_NOW" -ge "$MAX_TEMP_MC" ]; then
+		HIGH_COUNT=$((HIGH_COUNT + 1))
+	else
+		HIGH_COUNT=0
+	fi
+	if [ "$HIGH_COUNT" -ge 2 ]; then
+		FINAL_REASON=placeholder
+		restore_auto "thermal-limit"
+		TRIPS=$((TRIPS + 1))
+		HIGH_COUNT=0
+		FINAL_REASON=service-stop
+		log_msg "thermal trip ($TRIPS/$MAX_TRIPS) uptime=$NOW temp_mc=$TEMP_NOW max_mc=$MAX_TEMP_MC; runtime PM restored to auto"
+		if [ "$TRIPS" -ge "$MAX_TRIPS" ]; then
+			MODE=safety
+			log_msg 'thermal trip limit reached; latched safety-stopped until manual service restart'
+			write_state safety-stopped thermal-trip-limit-auto-restored
+		else
+			MODE=cooldown
+			COOL_UNTIL=$((NOW + COOLDOWN_SEC))
+			write_state temp-cooldown "thermal-trip-auto-restored trips=$TRIPS cool_until_uptime=$COOL_UNTIL"
+		fi
+		sleep "$POLL_INTERVAL"
+		continue
+	fi
+	CTL=$(cat "$DEVICE_PATH/power/control" 2>/dev/null) || CTL=unavailable
+	if [ "$CTL" != on ]; then
+		_prev=$CTL
+		if printf 'on\n' > "$DEVICE_PATH/power/control" 2>/dev/null; then
+			CTL=$(cat "$DEVICE_PATH/power/control" 2>/dev/null) || CTL=unavailable
+			if [ "$CTL" = on ]; then
+				if [ "$APPLIED_SINCE" = 0 ]; then APPLIED_SINCE=$NOW; fi
+				if [ "$_prev" = auto ]; then
+					LAST_REAPPLY=$NOW
+					REAPPLY_COUNT=$((REAPPLY_COUNT + 1))
+					log_msg "applied power/control=on previous=$_prev target=$DEVICE_PATH uptime=$NOW reapply_count=$REAPPLY_COUNT"
+				else
+					log_msg "applied power/control=on previous=$_prev target=$DEVICE_PATH uptime=$NOW"
+				fi
+			else
+				log_msg "APPLY FAILED readback=$CTL target=$DEVICE_PATH uptime=$NOW"
+			fi
+		else
+			log_msg "APPLY FAILED write target=$DEVICE_PATH uptime=$NOW"
+		fi
+	fi
+	write_state protecting "host-runtime-pm-disabled temp=$TEMP_NOW high_count=$HIGH_COUNT"
+	sleep "$POLL_INTERVAL"
+done

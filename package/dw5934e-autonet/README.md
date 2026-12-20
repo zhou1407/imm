@@ -9,10 +9,12 @@
 相对上游的本地改动
 
 - 所属：适配位于 ImmortalWrt 原仓 `zhou1407/imm` 的 `r86s-dw5934e` 分支。
-- `Makefile`：`PKG_RELEASE` 由上游的 1 升为 7（r2 为去掉 BPI-R4 门槛的首个派生构建，
+- `Makefile`：`PKG_RELEASE` 由上游的 1 升为 9（r2 为去掉 BPI-R4 门槛的首个派生构建，
   r3 加入默认 APN，r4 修复 R86S 实机拨号中暴露的 `mmcli -K` 键解析和 WAN 防区查找缺陷，
   r5 补齐冷启动 WWAN 端口重报和 netifd pending 重试保护，r6 加入有上限的冷启动基带恢复，
-  r7 改为从首次观察到停滞或较新的显式 `last_ifup` 计时，不依赖 autonet 先发起过拨号），
+   r7 改为从首次观察到停滞或较新的显式 `last_ifup` 计时，不依赖 autonet 先发起过拨号；
+   r8 在同一 IPK 内增加独立的 R86S 主机侧 runtime-PM 守护、配置与 procd 服务；
+   r9 令 netifd 的 force_connection 可配置、默认关闭紧循环重试，并将请求双栈及守护设为默认），
   `PKG_MAINTAINER` 改为本分支适配维护者。
 - `Makefile` 的 `postinst`：删除要求 ModemManager 热插拔脚本含 BPI-R4
   `dw5934e-autonet: skip wireless interfaces` 标记的门槛，其余 enable/start 保留。
@@ -64,6 +66,33 @@
     与已有连接的复位保护不变。
 - `files/etc/init.d/dw5934e-autonet`、`files/usr/sbin/dw5934e-autonet-status`
   仍逐字节保持上游原样。
+- r8 新增 `files/usr/sbin/dw5934e-pm-guard`、`files/etc/init.d/dw5934e-pm-guard`、
+  `files/etc/config/dw5934e-pm-guard`，并在 Makefile 安装、声明为 conffile、在运行时
+  postinst 中 enable/start；镜像由 IMM 的 rootfs 阶段自动启用 `S65dw5934e-pm-guard`。
+  它面向 R86S+DW5934E 的运行时掉线问题，仅在目标 `0000:04:00.0` 的 vendor=`0x105b`、
+  device=`0xe11d/e11e` 且绑定 `mhi-pci-generic` 时，将 `power/control` 置 `on`；每秒核对，发现
+  内核因复位/重枚举恢复 `auto` 时仅对这个 PCI function 重新置 `on`。停止/重启服务、SIGTERM
+  或温控触发时写回 `auto`。温控读取 x86_pkg_temp（主机 CPU 封装传感器，不是模组内部温度）：
+  连续两次 ≥80 °C 恢复 `auto`，须降到 ≤70 °C 且冷却 60 秒才重试；同一次服务启动最多 3 次，
+  超限锁定 `safety-stopped`，需人工检查后重启该服务。传感器不可读或设备未绑定时不施加 `on`。
+  `enabled=0`、停用或移除该新服务可回退主机侧策略；不改固件、NV、FCC、拨号配置或其他 PCI 设备。
+  2026-12-20/21 实机 A/B、持久化、双栈与限制见 `docs/r86s-dw5934e-imm/` 的 r8 稳定性文档。
+
+- r8/r9 的行为与实机证据边界（2026-12-20/21）：
+  - 守护只是主机侧 runtime PM 策略，不修改 PCI 配置空间、MHI 驱动、模组固件、FCC/RF、IMEI/NV。
+    重枚举时内核可能把 `power/control` 恢复成 `auto`，守护每秒复核并只对通过 ID/driver 校验的
+    目标重新写 `on`；日志与状态记录 `reapply_count`。早期守护草案遇 `auto` 就退出导致热装重启后停止，
+    最终实现已改为仅在停止旗标或温控退出，正常路径遇 `auto` 会重新施加。
+  - `dw5934e-autonet` 配置新增 `iptype='ipv4v6'` 与 `force_connection='0'`；可用值分别为
+    `ipv4|ipv6|ipv4v6` 与 `0|1`，非法值写 `configuration-error`，不修改 network 的对应键。
+    旧安装缺少 `iptype` 时不覆盖用户已设置的 `network.<iface>.iptype`；缺少 `force_connection` 时
+    兼容旧行为默认 `1`，可手动 `uci set dw5934e-autonet.main.force_connection=0`。新安装直接默认 `0`。
+  - `force_connection=0` 让 netifd 的 `proto modemmanager` 在 simple-connect 失败时报告连接失败并阻止紧循环；
+    它不修复模组/MBIM 错误，也不替代 guard 或恢复策略。
+  - 2026-12-20 的真机验证中，冷启 guard 自动施加 `on` 并跨官方 reset 保持；一次恢复后约 21 分钟连续连接，
+    IPv4/IPv6 均获得公网地址并实测 ICMP 与 HTTPS。但当晚仍出现 MBIM/注册层失联，随后数次主机整体重启，
+    原因未定位。因此这是有条件的主机侧缓解与实测记录，不保证所有模组固件、运营商、温度、电源条件下长期稳定，
+    也不能据此宣称 FCC、模组硬件或全部重启根因已经解决。最终实测边界、数据与回退见稳定实测报告。
 
 运行约束
 

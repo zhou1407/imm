@@ -1,0 +1,70 @@
+{
+  "test_id": "librespeed-cli-600-download-only-wwan0-ipv4",
+  "interface": "wwan0",
+  "ip_family": "IPv4",
+  "direction": "download only (upload not run)",
+  "start_utc": "2026-12-20T15:49:35Z",
+  "start_local": "2026-12-20T23:49:35+08:00",
+  "end_utc": "2026-12-20T15:59:41Z",
+  "start_uptime_s": 353.93,
+  "end_uptime_s": 959.57,
+  "progress_samples": 600,
+  "duration_progress_seconds": 600,
+  "exit_code": 0,
+  "cli_report": {
+    "download_mbps": 125.95,
+    "upload_mbps": 0,
+    "bytes_received": 9455956002,
+    "bytes_sent": 0,
+    "ping_ms": 237.34,
+    "jitter_ms": 6.93,
+    "tls": "TLS 1.3",
+    "server": "Roma, Italy (GARR)"
+  },
+  "derived": {
+    "mean_progress_mbps": 124.74463333333328,
+    "sample_sd_mbps": 8.591443371104122,
+    "median_mbps": 123.95,
+    "p05_mbps": 121.33,
+    "p95_mbps": 132.07,
+    "min_mbps": 4.75,
+    "max_mbps": 133.08,
+    "mean_first10_excluded_mbps": 125.529,
+    "first_half_mean_mbps": 123.452,
+    "second_half_mean_mbps": 126.037,
+    "byte_count_over_600s_mbps": 126.07941336,
+    "byte_count_over_uptime_delta_mbps": 124.90530350703365,
+    "byte_count_GiB": 8.806545289233327
+  },
+  "heartbeat": {
+    "samples": 301,
+    "span_s": 603.45,
+    "control": {
+      "on": 301
+    },
+    "runtime": {
+      "active": 301
+    },
+    "autonet": {
+      "connected": 301
+    },
+    "crash7": {
+      "0": 301
+    },
+    "crash6": {
+      "0": 301
+    },
+    "temp_min_c": 41,
+    "temp_max_c": 45
+  },
+  "plugin": {
+    "name": "librespeed-cli",
+    "version": "1.0.15-r1",
+    "binary_sha256": "7079980d491e0adda3fccc9d0a813602370bb0bc1c8e3c27539feba26334a028",
+    "license": "LGPL-3.0-only"
+  },
+  "notes": [
+    "Raw official JSONL is private because result.reports[0].client contains identifiers; only derived public samples and aggregates are published here.",
+    "CLI final throughput, mean per-second progress values, and bytes/uptime are different denominators; all are reported without mixing them."
+  ]
+}

@@ -60,6 +60,23 @@ else
 fi
 
 autonet_script=package/dw5934e-autonet/files/usr/sbin/dw5934e-autonet
+if [ "$(sed -n "s/^[[:space:]]*option iptype '\([^']*\)'.*/\1/p" "$autonet_conf" 2>/dev/null)" = 'ipv4v6' ] && \
+   grep -Fq 'network_set_if_changed "$iface.iptype" "$iptype"' "$autonet_script" 2>/dev/null && \
+   grep -Fq "state_set 'configuration-error' 'invalid-iptype'" "$autonet_script" 2>/dev/null; then
+    echo 'ok: autonet default requests IPv4/IPv6 and propagates a validated iptype setting'
+else
+    note_fail "autonet default/iptype propagation is missing: $autonet_script"
+fi
+
+if [ "$(sed -n "s/^[[:space:]]*option force_connection '\([^']*\)'.*/\1/p" "$autonet_conf" 2>/dev/null)" = '0' ] && \
+   grep -Fq 'network_set_if_changed "$iface.force_connection" "$force"' "$autonet_script" 2>/dev/null && \
+   grep -Fq "state_set 'configuration-error' 'invalid-force-connection'" "$autonet_script" 2>/dev/null && \
+   grep -Fq 'configure_interface "$iface" "$sysdev" "$apn" "$pin" "$roaming" "$iptype" "$force"' "$autonet_script" 2>/dev/null; then
+    echo 'ok: autonet new default disables force_connection tight restart; r9 propagates validated value'
+else
+    note_fail "autonet force_connection default/propagation is missing: $autonet_script"
+fi
+
 if grep -Fq 'sub(/[[:space:]]+$/, "", key)' "$autonet_script" 2>/dev/null && \
    grep -Fq 'wan_zone_section()' "$autonet_script" 2>/dev/null && \
    grep -Fq 'uci add_list "firewall.$section.network=$iface"' "$autonet_script" 2>/dev/null; then
@@ -87,12 +104,31 @@ else
     note_fail "autonet missing R86S r7 stall timer or bounded cold-boot radio recovery: $autonet_script"
 fi
 
+guard_script=package/dw5934e-autonet/files/usr/sbin/dw5934e-pm-guard
+guard_init=package/dw5934e-autonet/files/etc/init.d/dw5934e-pm-guard
+guard_conf=package/dw5934e-autonet/files/etc/config/dw5934e-pm-guard
+if grep -Fq 'validate_target()' "$guard_script" 2>/dev/null && \
+   grep -Fq "printf 'on\\n' > \"\$DEVICE_PATH/power/control\"" "$guard_script" 2>/dev/null && \
+   grep -Fq "printf 'auto\\n' > \"\$DEVICE_PATH/power/control\"" "$guard_script" 2>/dev/null && \
+   grep -Fq "trap 'stopping=1' TERM INT HUP" "$guard_script" 2>/dev/null && \
+   grep -Fq "option device_path '/sys/bus/pci/devices/0000:04:00.0'" "$guard_conf" 2>/dev/null && \
+   grep -Fq "option max_temp_mc '80000'" "$guard_conf" 2>/dev/null && \
+   grep -Fq "option max_trips '3'" "$guard_conf" 2>/dev/null && \
+   grep -Fq 'START=65' "$guard_init" 2>/dev/null; then
+    echo 'ok: r8 guard pins one PCI function, reapplies on and restores auto on stop or bounded host thermal trips'
+else
+    note_fail "guard missing R86S r8 target validation, auto rollback, thermal limits or init ordering"
+fi
+
 for f in \
     package/dw5934e-autonet/Makefile \
     package/dw5934e-autonet/files/etc/config/dw5934e-autonet \
     package/dw5934e-autonet/files/etc/init.d/dw5934e-autonet \
     package/dw5934e-autonet/files/usr/sbin/dw5934e-autonet \
     package/dw5934e-autonet/files/usr/sbin/dw5934e-autonet-status \
+    package/dw5934e-autonet/files/etc/config/dw5934e-pm-guard \
+    package/dw5934e-autonet/files/etc/init.d/dw5934e-pm-guard \
+    package/dw5934e-autonet/files/usr/sbin/dw5934e-pm-guard \
     configs/r86s-dw5934e-imm.feeds.conf \
     configs/r86s-dw5934e-imm.config \
     scripts/r86s-dw5934e/build-image.sh \
@@ -109,6 +145,8 @@ done
 for f in package/dw5934e-autonet/files/etc/init.d/dw5934e-autonet \
          package/dw5934e-autonet/files/usr/sbin/dw5934e-autonet \
          package/dw5934e-autonet/files/usr/sbin/dw5934e-autonet-status \
+         package/dw5934e-autonet/files/etc/init.d/dw5934e-pm-guard \
+         package/dw5934e-autonet/files/usr/sbin/dw5934e-pm-guard \
          scripts/r86s-dw5934e/check-config.sh \
          scripts/r86s-dw5934e/check-source.sh \
          scripts/r86s-dw5934e/check-upstream-sync.sh \
