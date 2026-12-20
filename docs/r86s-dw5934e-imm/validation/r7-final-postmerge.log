@@ -1,0 +1,162 @@
+== r7 post-merge validation against updated mainline ==
+2026-12-20T12:21:54Z
+head=2bc2187806ae4b6d4b98d30f76ddf1a30d7c0195
+origin_master=14754c2af50acb63e1cc0261aa832fdd0fcfe7b4
+head_parents=f09e7fe49d01f8a159ab8e9fb7f4fc752a9cabaa 14754c2af50acb63e1cc0261aa832fdd0fcfe7b4
+master_is_ancestor_of_head_rc=0
+--- added paths vs updated mainline ---
+A	configs/r86s-dw5934e-imm.config
+A	configs/r86s-dw5934e-imm.feeds.conf
+A	docs/r86s-dw5934e-imm/README.md
+A	docs/r86s-dw5934e-imm/validation/build-audit.log
+A	docs/r86s-dw5934e-imm/validation/final-upstream-sync.log
+A	docs/r86s-dw5934e-imm/validation/patch-apply.log
+A	docs/r86s-dw5934e-imm/validation/r7-final-checks.log
+A	docs/r86s-dw5934e-imm/validation/r7-patch-apply.log
+A	docs/r86s-dw5934e-imm/validation/r7-upstream-sync.log
+A	docs/r86s-dw5934e-imm/validation/static-check.log
+A	"docs/r86s-dw5934e-imm/\344\270\212\346\270\270\345\220\214\346\255\245\344\270\216\345\210\206\346\224\257\351\232\224\347\246\273.md"
+A	"docs/r86s-dw5934e-imm/\345\217\202\350\200\203\346\235\245\346\272\220\344\270\216\351\200\202\347\224\250\346\200\247.md"
+A	"docs/r86s-dw5934e-imm/\345\256\211\350\243\205\344\270\216\345\233\236\346\273\232.md"
+A	"docs/r86s-dw5934e-imm/\345\256\236\346\234\272\351\252\214\350\257\201\344\270\216r7\350\207\252\345\212\250\346\201\242\345\244\215.md"
+A	"docs/r86s-dw5934e-imm/\346\213\250\345\217\267\350\256\276\347\275\256\344\270\216\345\217\214\346\240\210\350\257\264\346\230\216.md"
+A	"docs/r86s-dw5934e-imm/\346\215\242\345\215\241\351\252\214\346\224\266\346\270\205\345\215\225.md"
+A	"docs/r86s-dw5934e-imm/\346\236\204\345\273\272\344\270\216\351\252\214\350\257\201.md"
+A	"docs/r86s-dw5934e-imm/\351\200\202\351\205\215\346\212\200\346\234\257\346\212\245\345\221\212.md"
+A	package/dw5934e-autonet/LICENSE
+A	package/dw5934e-autonet/Makefile
+A	package/dw5934e-autonet/README.md
+A	package/dw5934e-autonet/files/etc/config/dw5934e-autonet
+A	package/dw5934e-autonet/files/etc/init.d/dw5934e-autonet
+A	package/dw5934e-autonet/files/usr/sbin/dw5934e-autonet
+A	package/dw5934e-autonet/files/usr/sbin/dw5934e-autonet-status
+A	scripts/r86s-dw5934e/build-image.sh
+A	scripts/r86s-dw5934e/check-config.sh
+A	scripts/r86s-dw5934e/check-source.sh
+A	scripts/r86s-dw5934e/check-upstream-sync.sh
+A	scripts/r86s-dw5934e/collect-diag.sh
+A	scripts/r86s-dw5934e/r86s-flash.sh
+A	scripts/r86s-dw5934e/simulate-upstream-sync.sh
+A	target/linux/x86/patches-6.18/950-bus-mhi-host-pci_generic-dw5934e-autosuspend-5000ms.patch
+count A 33
+--- source/config checks ---
+ok: CONFIG_TARGET_x86=y
+ok: CONFIG_TARGET_x86_64=y
+ok: CONFIG_TARGET_x86_64_DEVICE_generic=y
+ok: CONFIG_LINUX_6_18=y
+ok: CONFIG_TARGET_ROOTFS_SQUASHFS=y
+ok: CONFIG_TARGET_ROOTFS_EXT4FS=y
+ok: CONFIG_GRUB_EFI_IMAGES=y
+ok: CONFIG_TARGET_IMAGES_GZIP=y
+ok: CONFIG_USE_APK=y
+ok: CONFIG_PACKAGE_kmod-mhi-bus=y
+ok: CONFIG_PACKAGE_kmod-mhi-pci-generic=y
+ok: CONFIG_PACKAGE_kmod-wwan=y
+ok: CONFIG_PACKAGE_kmod-mhi-wwan-ctrl=y
+ok: CONFIG_PACKAGE_kmod-mhi-wwan-mbim=y
+ok: CONFIG_PACKAGE_modemmanager=y
+ok: CONFIG_PACKAGE_libmbim=y
+ok: CONFIG_PACKAGE_mbim-utils=y
+ok: CONFIG_PACKAGE_libqmi=y
+ok: CONFIG_PACKAGE_qmi-utils=y
+ok: CONFIG_PACKAGE_luci-proto-modemmanager=y
+ok: CONFIG_PACKAGE_dw5934e-autonet=y
+ok: CONFIG_PACKAGE_pciutils=y
+ok: CONFIG_MODEMMANAGER_WITH_NETIFD=y
+ok: CONFIG_MODEMMANAGER_WITH_MBIM=y
+ok: CONFIG_MODEMMANAGER_WITH_QMI=y
+ok: CONFIG_MODEMMANAGER_WITH_QRTR=y
+ok: CONFIG_MODEMMANAGER_WITH_BUILTIN_PLUGINS=y
+ok: CONFIG_PACKAGE_kmod-mtk-t7xx is not set
+ok: CONFIG_PACKAGE_kmod-mhi-net is not set
+ok: no qmodem string in configs/r86s-dw5934e-imm.config
+RESULT: config check PASS (configs/r86s-dw5934e-imm.config)
+check_config_rc=0
+ok: branch-owned feeds template has no qmodem feed
+ok: no divergent local feeds.conf (build-image.sh creates it from the branch template)
+ok: no QModem/T7xx/FM350 files under package/ or target/linux/
+ok: autonet default APN is China Unicom 3gnet
+ok: autonet r4 has mmcli key-padding trim and WAN zone name lookup
+ok: autonet r5 retries WWAN port reports and guards pending netifd setup
+ok: autonet r7 times bounded official MM reset from first observed stall
+ok: CONFIG_TARGET_x86=y
+ok: CONFIG_TARGET_x86_64=y
+ok: CONFIG_TARGET_x86_64_DEVICE_generic=y
+ok: CONFIG_LINUX_6_18=y
+ok: CONFIG_TARGET_ROOTFS_SQUASHFS=y
+ok: CONFIG_TARGET_ROOTFS_EXT4FS=y
+ok: CONFIG_GRUB_EFI_IMAGES=y
+ok: CONFIG_TARGET_IMAGES_GZIP=y
+ok: CONFIG_USE_APK=y
+ok: CONFIG_PACKAGE_kmod-mhi-bus=y
+ok: CONFIG_PACKAGE_kmod-mhi-pci-generic=y
+ok: CONFIG_PACKAGE_kmod-wwan=y
+ok: CONFIG_PACKAGE_kmod-mhi-wwan-ctrl=y
+ok: CONFIG_PACKAGE_kmod-mhi-wwan-mbim=y
+ok: CONFIG_PACKAGE_modemmanager=y
+ok: CONFIG_PACKAGE_libmbim=y
+ok: CONFIG_PACKAGE_mbim-utils=y
+ok: CONFIG_PACKAGE_libqmi=y
+ok: CONFIG_PACKAGE_qmi-utils=y
+ok: CONFIG_PACKAGE_luci-proto-modemmanager=y
+ok: CONFIG_PACKAGE_dw5934e-autonet=y
+ok: CONFIG_PACKAGE_pciutils=y
+ok: CONFIG_MODEMMANAGER_WITH_NETIFD=y
+ok: CONFIG_MODEMMANAGER_WITH_MBIM=y
+ok: CONFIG_MODEMMANAGER_WITH_QMI=y
+ok: CONFIG_MODEMMANAGER_WITH_QRTR=y
+ok: CONFIG_MODEMMANAGER_WITH_BUILTIN_PLUGINS=y
+ok: CONFIG_PACKAGE_kmod-mtk-t7xx is not set
+ok: CONFIG_PACKAGE_kmod-mhi-net is not set
+ok: no qmodem string in configs/r86s-dw5934e-imm.config
+RESULT: config check PASS (configs/r86s-dw5934e-imm.config)
+RESULT: source check PASS
+check_source_rc=0
+sh_syntax_rc=0
+--- runnable source pins ---
+3cb31e65e4a14eaa298c034c18aeb382fac954e642d4b2fb3293fdfb96a75cdd  package/dw5934e-autonet/files/usr/sbin/dw5934e-autonet
+6499bc285159a6da8ee8a54a0ff3750c89fe5016af8ee896c50010706dbb5069  package/dw5934e-autonet/files/etc/config/dw5934e-autonet
+--- upstream sync isolation ---
+upstream/mainline ref: origin/master (14754c2af50acb63e1cc0261aa832fdd0fcfe7b4)
+HEAD: 2bc2187806ae4b6d4b98d30f76ddf1a30d7c0195
+merge base: 14754c2af50acb63e1cc0261aa832fdd0fcfe7b4
+ok: branch differs from upstream/mainline only by added files (33 paths)
+  A	configs/r86s-dw5934e-imm.config
+  A	configs/r86s-dw5934e-imm.feeds.conf
+  A	docs/r86s-dw5934e-imm/README.md
+  A	docs/r86s-dw5934e-imm/validation/build-audit.log
+  A	docs/r86s-dw5934e-imm/validation/final-upstream-sync.log
+  A	docs/r86s-dw5934e-imm/validation/patch-apply.log
+  A	docs/r86s-dw5934e-imm/validation/r7-final-checks.log
+  A	docs/r86s-dw5934e-imm/validation/r7-patch-apply.log
+  A	docs/r86s-dw5934e-imm/validation/r7-upstream-sync.log
+  A	docs/r86s-dw5934e-imm/validation/static-check.log
+  A	docs/r86s-dw5934e-imm/上游同步与分支隔离.md
+  A	docs/r86s-dw5934e-imm/参考来源与适用性.md
+  A	docs/r86s-dw5934e-imm/安装与回滚.md
+  A	docs/r86s-dw5934e-imm/实机验证与r7自动恢复.md
+  A	docs/r86s-dw5934e-imm/拨号设置与双栈说明.md
+  A	docs/r86s-dw5934e-imm/换卡验收清单.md
+  A	docs/r86s-dw5934e-imm/构建与验证.md
+  A	docs/r86s-dw5934e-imm/适配技术报告.md
+  A	package/dw5934e-autonet/LICENSE
+  A	package/dw5934e-autonet/Makefile
+  A	package/dw5934e-autonet/README.md
+  A	package/dw5934e-autonet/files/etc/config/dw5934e-autonet
+  A	package/dw5934e-autonet/files/etc/init.d/dw5934e-autonet
+  A	package/dw5934e-autonet/files/usr/sbin/dw5934e-autonet
+  A	package/dw5934e-autonet/files/usr/sbin/dw5934e-autonet-status
+  A	scripts/r86s-dw5934e/build-image.sh
+  A	scripts/r86s-dw5934e/check-config.sh
+  A	scripts/r86s-dw5934e/check-source.sh
+  A	scripts/r86s-dw5934e/check-upstream-sync.sh
+  A	scripts/r86s-dw5934e/collect-diag.sh
+  A	scripts/r86s-dw5934e/r86s-flash.sh
+  A	scripts/r86s-dw5934e/simulate-upstream-sync.sh
+  A	target/linux/x86/patches-6.18/950-bus-mhi-host-pci_generic-dw5934e-autosuspend-5000ms.patch
+RESULT: upstream-sync isolation PASS
+check_upstream_sync_rc=0
+--- merged mainline feed line ---
+13:src-git turing https://github.com/zhou1407/turing-screen-feed
+--- status ---
+## r86s-dw5934e...origin/r86s-dw5934e [ahead 2]
