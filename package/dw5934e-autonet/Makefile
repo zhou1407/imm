@@ -2,13 +2,17 @@ include $(TOPDIR)/rules.mk
 
 # Derived from Angrtoy/dw5934e-5g-toolkit
 # (3dd53979099c93d18ccc9bb2bfd56fbf2f5acde), openwrt/package/dw5934e-autonet.
-# Local changes: drop the BPI-R4-only ModemManager hotplug gate from postinst
-# and default the APN to 3gnet for China Unicom. IMM's rootfs stage enables
+# Local changes: drop the BPI-R4-only ModemManager hotplug gate from postinst,
+# default the APN to 3gnet for China Unicom, and fix mmcli key and firewall
+# zone discovery validated on R86S, cold-plug WWAN port reporting and netifd
+# pending retry handling, and add bounded recovery for a cold-boot registration
+# stall via ModemManager's official reset, timed from the first observed stall
+# because netifd can autostart cellular without an autonet last_ifup marker. IMM's rootfs stage enables
 # rc.common init scripts in images by default; the postinst handles
 # enable/start for runtime package installation. See docs and README.
 PKG_NAME:=dw5934e-autonet
 PKG_VERSION:=20260830
-PKG_RELEASE:=3
+PKG_RELEASE:=7
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=r86s-dw5934e-imm contributors

@@ -14,3 +14,6 @@ config autonet 'main'
 	option allow_roaming '0'
 	# Minimum seconds between explicit netifd ifup requests while disconnected.
 	option reconnect_interval '60'
+	# Bounded official reset for a cold-boot stall (enabled, no radio/registration).
+	# At most three per boot; set to '0' to disable automatic recovery.
+	option radio_recovery '1'

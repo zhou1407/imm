@@ -59,6 +59,34 @@ else
     note_fail "autonet default APN is not 3gnet: $autonet_conf"
 fi
 
+autonet_script=package/dw5934e-autonet/files/usr/sbin/dw5934e-autonet
+if grep -Fq 'sub(/[[:space:]]+$/, "", key)' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'wan_zone_section()' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'uci add_list "firewall.$section.network=$iface"' "$autonet_script" 2>/dev/null; then
+    echo "ok: autonet r4 has mmcli key-padding trim and WAN zone name lookup"
+else
+    note_fail "autonet missing R86S r4 parser or WAN zone lookup fix: $autonet_script"
+fi
+
+if grep -Fq 'interface_pending()' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'action=add,name=$name,subsystem=wwan' "$autonet_script" 2>/dev/null && \
+   grep -Fq '[ "$failed" = 0 ] && echo 1 > "$STATE_DIR/target-coldplug-reported"' "$autonet_script" 2>/dev/null; then
+    echo 'ok: autonet r5 retries WWAN port reports and guards pending netifd setup'
+else
+    note_fail "autonet missing R86S r5 cold-plug or pending retry fix: $autonet_script"
+fi
+
+if grep -Fq 'radio_recovery()' "$autonet_script" 2>/dev/null && \
+   grep -Fq '"$count" -lt 3 ] || return 1' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'mmcli -m "$modem" --timeout=45 --reset' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'watch="$STATE_DIR/radio-stall-since"' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'echo "$watch_since" > "$watch" || return 1' "$autonet_script" 2>/dev/null && \
+   grep -Fq '[ "$last" -le "$anchor" ] || anchor="$last"' "$autonet_script" 2>/dev/null; then
+    echo 'ok: autonet r7 times bounded official MM reset from first observed stall'
+else
+    note_fail "autonet missing R86S r7 stall timer or bounded cold-boot radio recovery: $autonet_script"
+fi
+
 for f in \
     package/dw5934e-autonet/Makefile \
     package/dw5934e-autonet/files/etc/config/dw5934e-autonet \

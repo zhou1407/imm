@@ -2,7 +2,7 @@
 
 本适配位于 **ImmortalWrt/IMM 原仓库 `zhou1407/imm` 的新分支 `r86s-dw5934e`**，基线是上游 `master` 的提交 `17ab03e3fba56debc927a54911b451a03331c5d9`（ImmortalWrt/IMM 6.18.67，2026-12-15）。相对基线该分支**只新增文件**，不修改 `master` 或 `photonicat2`。适配对象：**R86S（Intel N5105，x86_64）** 与 **Foxconn DW5934E / T99W640 / Qualcomm SDX72**（PCIe MHI，`105b:e11d` eSIM 或 `105b:e11e` 非 eSIM），用于替换原 FM350（MediaTek T7xx）模块。
 
-> **验证状态**：本仓库已完成源码、配置与本地 x86_64 镜像构建验证：最终构建退出码 0，生成 ext4 与 squashfs combined-EFI 镜像并通过静态与产物审计（首轮因构建机 Cargo 源站 DNS 瞬时失败，重试后成功，详见验证文档）。**尚未在 R86S 真机与 DW5934E 实物上启动验证**。本轮没有向设备刷机、没有改模块固件或 FCC/运营商配置。真机步骤请按[换卡验收清单](换卡验收清单.md)执行。构建与静态检查的实测记录见[构建与验证](构建与验证.md)。
+> **当前状态（2026-12-20）**：本仓库已完成源码、静态/补丁检查和本地 x86_64 镜像构建；并已在 R86S + DW5934E 实物上完成真实拨号与 IPv4 数据验证。最初 r3 镜像于 2026-12-19 刷入；12-20 对实机备份后热装迭代的 autonet **r7** 修复并验证冷启动自动拨号，最终镜像 **r7**（ext4/squashfs）已构建审计但未整机重刷入，设备 APK 数据库仍记录 r3、运行脚本为 r7。没有改模块固件、IMEI、NV 或 FCC。详见[实机验证与 r7 自动恢复](实机验证与r7自动恢复.md)；历史构建与静态检查见[构建与验证](构建与验证.md)，真机步骤见[换卡验收清单](换卡验收清单.md)。
 
 ## 交付内容
 
@@ -14,6 +14,7 @@
 | [安装与回滚](安装与回滚.md) | 推荐顺序（先刷系统再换卡）、USB 备份、`r86s-flash.sh install/rollback`、APN 修改 |
 | [换卡验收清单](换卡验收清单.md) | 从 lspci → MHI/wwan 节点 → mmcli → netifd 拨号/DNS 的分层命令与通过标准 |
 | [参考来源与适用性](参考来源与适用性.md) | toolkit、LKML、lukejenkins/cellular、论坛的版本、许可、采纳/未采纳内容 |
+| [实机验证与 r7 自动恢复](实机验证与r7自动恢复.md) | 首次拨号缺陷、冷启动诊断、r5–r7 演进、官方 reset 边界、最终自动拨号/数据证据与 r7 镜像 SHA256 |
 | [上游同步与分支隔离](上游同步与分支隔离.md) | 原仓分支归属、只新增文件的边界、主线/分支同时合并上游的兼容方式、审计与无网络模拟结果 |
 
 ## 适配摘要
@@ -29,7 +30,7 @@
 - **不复用 FM350 栈**：分支自有的 `configs/r86s-dw5934e-imm.feeds.conf` 不含 qmodem，由构建脚本写到本地被忽略的 `feeds.conf`；上游跟踪的 `feeds.conf.default` 不改。配置中 qmodem 包/字符串清零；`kmod-mtk-t7xx` 未选；没有 FM350 专用修改或 QModem 补丁。
 - **不另写驱动**：IMM 6.18.67 的 `pci_generic.c` 已含 `mhi_foxconn_t99w640_info` 与 `mhi_foxconn_dw5934e_info`。原配置把 `kmod-mhi-pci-generic`/`MHI_WWAN_*` 关掉了，适配重点是打开正确的包选择。
 - **x86 专属内核补丁**：`target/linux/x86/patches-6.18/950-bus-mhi-host-pci_generic-dw5934e-autosuspend-5000ms.patch`，移植自 2026-10-16 LKML v2 候补系列（非上游已合入），只把 DW5934E 自动休眠延迟从 2000 ms 改为 5000 ms，可移除重建回退。
-- **架构无关控制面**：`package/dw5934e-autonet` 派生自 Angrtoy/dw5934e-5g-toolkit（MIT，提交 `3dd539...`）；init/主脚本/status 保持上游原样，配置把默认 APN 设为中国联通 `3gnet`（r3），并去掉 BPI-R4 专用的 postinst 门槛。它等待并识别模块，写 `network.cellular`，由 ModemManager/netifd 拨号；不执行 AT/FCC/EDL/reset、不写 `new_id`/bind。默认只请求 IPv4，未自动开启 IPv6，详见[拨号设置与双栈说明](拨号设置与双栈说明.md)。
+- **架构无关控制面**：`package/dw5934e-autonet` 派生自 Angrtoy/dw5934e-5g-toolkit（MIT，提交 `3dd539...`）；init/status 保持上游原样；主脚本在 r4 修复 ModemManager 解析和匿名 WAN zone，r5 补冷启动事件重报与 pending 保护，r6 增加有界自动恢复，r7 从首次观察到停滞计时（不依赖 autonet 写过 `last_ifup`）。配置默认 APN 为中国联通 `3gnet`，r6 新增 `radio_recovery=1`，并去掉 BPI-R4 专用的 postinst 门槛。它等待并识别模块，写 `network.cellular`，由 ModemManager/netifd 拨号；不执行原始 AT/FCC/EDL、不写 sysfs、不改 `new_id`/bind。r7 在接口未 up、modem 已 enabled 但至少 75 秒无制式/注册进展时，才通过官方 ModemManager 接口复位，每启动最多三次且可禁用；实测与边界见[实机验证与 r7 自动恢复](实机验证与r7自动恢复.md)。默认只请求 IPv4，未自动开启 IPv6，详见[拨号设置与双栈说明](拨号设置与双栈说明.md)。
 - **清理范围**：旧 QModem 配置与 overlay 文件需要清配置刷入才能移除；`r86s-flash.sh` 固定 `sysupgrade -n`，会把当前配置备份到独立的 U 盘目录后清配置刷入。不要恢复旧备份到新系统。
 - **唯一构建配置**：`configs/r86s-dw5934e-imm.config`（由原树 2026-12-18 最后构建的 `.config` 规范化，不是旧的 `r86s.config`）。
 - **上游同步隔离**：上游跟踪的 `README.md`、`feeds.conf.default` 等保持基线内容；构建与同步在本地未跟踪文件/临时目录完成。`check-upstream-sync.sh` 审计分支自基线起只新增文件，`simulate-upstream-sync.sh` 在临时仓库验证主线与适配分支同时合并上游后适配文件仍完整；`upstream-merge.yml` 不修改。详见[上游同步与分支隔离](上游同步与分支隔离.md)。
@@ -56,6 +57,6 @@
 
 ## 当前限制
 
-- 真机验证全部待做：PCIe 枚举、MHI READY、wwan 节点、ModemManager 发现、SIM/PIN、APN `3gnet` 注册、bearer/DHCP/路由/DNS、IPv6 实测、吞吐与休眠稳定性。LuCI 状态页/协议表单只做了上游源码核对，未在运行的 LuCI 页面上点击测试；`dw5934e-autonet` 没有专用 LuCI 配置页，IMEI 只读、不可由本包更改。
-- 模块固件/上电状态异常导致的 MHI READY 超时不在 OS 适配能解决的范围内；不要通过刷模块固件、FCC 解锁、EDL 或强制 bind 来试错。
-- `r86s-flash.sh` 与 `collect-diag.sh` 未在目标 OpenWrt 上实测（只有静态/参数/语法检查）；回滚需要用户事先保存的旧镜像。
+- 实机已验证 PCIe/MHI、wwan 节点、ModemManager、联通卡注册、APN `3gnet`、bearer/IPv4 路由/DNS、ping/HTTP/HTTPS 与 r7 冷启动自动恢复。IPv6 双栈、吞吐、休眠、长期稳定性和其它运营商尚未实测。LuCI 状态页/协议表单只做了上游源码核对，未在运行的 LuCI 页面上点击测试；`dw5934e-autonet` 没有专用 LuCI 配置页，IMEI 只读、不可由本包更改。
+- 冷启动首次基带停滞的内部原因未确定；r6 的 `last_ifup` 假设在 netifd autostart 下失效，已由 r7 修复并验证。r7 的自动复位不是固件刷新；不要通过刷模块固件、FCC 解锁、EDL 或强制 bind 来试错。
+- r7 完整镜像已构建审计但未整机刷写；实机运行脚本是 r7、APK 数据库显示 r3。`r86s-flash.sh` 与 `collect-diag.sh` 只在构建/诊断过程使用历史版本，未把尚未执行的 r7 整机安装或自动回滚写成已通过；回滚需要事先保存的备份。

@@ -1,6 +1,6 @@
 #!/bin/sh
 # DW5934e AutoNet: conservative ModemManager/netifd orchestration.
-# No AT, sysfs writes, PCI override/manual driver attach, reset, or network download occurs here.
+# No raw AT, sysfs writes, PCI override/manual driver attach, firmware flashing, or network download occurs here. Only radio_recovery() may request a bounded ModemManager reset for a stalled modem.
 
 NAME='dw5934e-autonet'
 CONFIG='dw5934e-autonet'
@@ -68,21 +68,36 @@ have_mbim_node() {
 }
 
 report_existing_target_wwan() {
-	# Built-in drivers may have created netdevs before MM started.  Report only
-	# a netdev whose resolved device path belongs to this exact PCI endpoint;
-	# never synthesize events for Wi-Fi, virtual devices, or another modem.
-	local bdf="$1" n path reported=0 ifname
+	# MHI can finish creating its WWAN ports after ModemManager's boot-time
+	# hotplug pass.  Re-notify only ports whose resolved sysfs path belongs
+	# to this exact PCI endpoint; never touch Wi-Fi or another modem.  Leave
+	# the marker unset after a transient mmcli failure so a later run retries.
+	local bdf="$1" n path name reported=0 failed=0
 	[ -e "$STATE_DIR/target-coldplug-reported" ] && return 0
 	mmcli --help-all 2>/dev/null | grep -q -- '--report-kernel-event' || return 0
+	for n in /sys/class/wwan/*; do
+		[ -e "$n" ] || continue
+		path="$(readlink -f "$n" 2>/dev/null)"
+		case "$path" in /sys/*"$bdf"*) ;; *) continue;; esac
+		name="$(basename "$n")"
+		if mmcli --report-kernel-event="action=add,name=$name,subsystem=wwan" >/dev/null 2>&1; then
+			reported=1
+		else
+			failed=1
+		fi
+	done
 	for n in /sys/class/net/*; do
 		[ -e "$n" ] || continue
 		path="$(readlink -f "$n/device" 2>/dev/null)"
 		case "$path" in /sys/*"$bdf"*) ;; *) continue;; esac
-		ifname="$(basename "$n")"
-		mmcli --report-kernel-event="action=add,subsystem=net,name=$ifname" >/dev/null 2>&1 || true
-		reported=1
+		name="$(basename "$n")"
+		if mmcli --report-kernel-event="action=add,name=$name,subsystem=net" >/dev/null 2>&1; then
+			reported=1
+		else
+			failed=1
+		fi
 	done
-	[ "$reported" = 1 ] && echo 1 > "$STATE_DIR/target-coldplug-reported"
+	[ "$reported" = 1 ] && [ "$failed" = 0 ] && echo 1 > "$STATE_DIR/target-coldplug-reported"
 }
 
 modem_paths() {
@@ -98,6 +113,7 @@ key_from_facts() {
 		line=$0; sub(/^[[:space:]]*/, "", line)
 		colon=index(line, ":"); if (!colon) next
 		key=substr(line, 1, colon - 1); value=substr(line, colon + 1)
+		sub(/[[:space:]]+$/, "", key)
 		sub(/^[[:space:]]*/, "", value); sub(/[[:space:]]*$/, "", value)
 		if (key == wanted) { print value; exit }
 	}'
@@ -195,14 +211,25 @@ network_delete_if_present() {
 	return 0
 }
 
+wan_zone_section() {
+	local section
+	for section in $(uci show firewall 2>/dev/null | sed -n 's/^firewall\.\([^=]*\)=zone$/\1/p'); do
+		if [ "$(uci -q get "firewall.$section.name" 2>/dev/null)" = 'wan' ]; then
+			printf '%s\n' "$section"
+			return 0
+		fi
+	done
+	return 1
+}
+
 ensure_firewall_wan() {
-	local iface="$1" members
-	[ "$(uci -q get firewall.wan 2>/dev/null)" = 'zone' ] || return 1
-	members=" $(uci -q get firewall.wan.network 2>/dev/null) "
+	local iface="$1" section members
+	section="$(wan_zone_section)" || return 1
+	members=" $(uci -q get "firewall.$section.network" 2>/dev/null) "
 	case "$members" in
 		*" $iface "*) return 0 ;;
 	esac
-	uci add_list firewall.wan.network="$iface" || return 2
+	uci add_list "firewall.$section.network=$iface" || return 2
 	uci commit firewall || return 2
 	/etc/init.d/firewall reload >/dev/null 2>&1 || return 2
 	return 0
@@ -256,12 +283,74 @@ configure_interface() {
 }
 
 interface_up() {
-	ubus call "network.interface.$1" status 2>/dev/null | grep -q '"up": true'
+	ubus call "network.interface.$1" status 2>/dev/null | grep -Eq '"up":[[:space:]]*true'
+}
+
+interface_pending() {
+	ubus call "network.interface.$1" status 2>/dev/null | grep -Eq '"pending":[[:space:]]*true'
+}
+
+radio_recovery() {
+	# R86S/DW5934E cold boot can leave the modem enabled but without a radio
+	# registration (access technology absent, registration idle/unknown).
+	# Netifd may autostart cellular before autonet calls ifup, so last_ifup is
+	# not guaranteed to exist. Track the first contiguous stalled observation.
+	# Once stalled for 75s (or 75s after a newer explicit ifup), request a
+	# bounded official ModemManager reset.  Never reset a modem with a
+	# radio/registration, and never exceed three recovery resets in one boot.
+	# A reset reboots the module firmware; this package never flashes firmware
+	# or touches sysfs/PCI bindings.
+	local iface="$1" modem="$2" facts state reg tech now=0 last=0 anchor=0 age count=0 last_reset=0 watch_since=0
+	local watch="$STATE_DIR/radio-stall-since"
+	[ "$(cfg_get radio_recovery)" = '0' ] && { rm -f "$watch"; return 1; }
+	interface_up "$iface" && { rm -f "$watch"; return 1; }
+	facts="$(modem_facts "$modem")"
+	state="$(key_from_facts "$facts" 'modem.generic.state')"
+	reg="$(key_from_facts "$facts" 'modem.3gpp.registration-state')"
+	tech="$(key_from_facts "$facts" 'modem.generic.access-technologies.value[1]')"
+	[ "$state" = 'enabled' ] || { rm -f "$watch"; return 1; }
+	case "$reg" in idle|unknown|'--'|'') ;; *) rm -f "$watch"; return 1;; esac
+	case "$tech" in ''|'--') ;; *) rm -f "$watch"; return 1;; esac
+	now="$(date +%s 2>/dev/null || echo 0)"
+	case "$now" in ''|*[!0-9]*) return 1;; esac
+	watch_since="$(cat "$watch" 2>/dev/null || echo 0)"
+	case "$watch_since" in ''|*[!0-9]*) watch_since=0;; esac
+	if [ "$watch_since" -le 0 ]; then
+		watch_since="$now"
+		echo "$watch_since" > "$watch" || return 1
+	fi
+	anchor="$watch_since"
+	last="$(cat "$STATE_DIR/last_ifup" 2>/dev/null || echo 0)"
+	case "$last" in ''|*[!0-9]*) last=0;; esac
+	[ "$last" -le "$anchor" ] || anchor="$last"
+	age=$((now - anchor))
+	[ "$age" -ge 75 ] || return 1
+	count="$(cat "$STATE_DIR/radio-reset-count" 2>/dev/null || echo 0)"
+	case "$count" in ''|*[!0-9]*) count=0;; esac
+	[ "$count" -lt 3 ] || return 1
+	last_reset="$(cat "$STATE_DIR/radio-reset-last" 2>/dev/null || echo 0)"
+	case "$last_reset" in ''|*[!0-9]*) last_reset=0;; esac
+	[ $((now - last_reset)) -ge 120 ] || return 1
+	# Count the attempt before blocking on D-Bus so procd restarts/reboots
+	# cannot cause an unbounded reset loop.
+	echo $((count + 1)) > "$STATE_DIR/radio-reset-count"
+	echo "$now" > "$STATE_DIR/radio-reset-last"
+	rm -f "$watch"
+	state_set 'recovering-radio' 'modemmanager-reset-requested'
+	if mmcli -m "$modem" --timeout=45 --reset >/dev/null 2>&1; then
+		state_set 'recovering-radio' 'modemmanager-reset-completed'
+	else
+		state_set 'recovering-radio' 'modemmanager-reset-failed'
+	fi
+	return 0
 }
 
 maybe_ifup() {
 	local iface="$1" interval="$2" now last=0
 	interface_up "$iface" && { state_set 'connected' 'netifd-interface-up'; return 0; }
+	# Netifd can spend up to the protocol timeout waiting for modem registration.
+	# Do not interrupt a pending setup with another ifup just because it is slow.
+	interface_pending "$iface" && { state_set 'connecting' 'netifd-setup-in-progress'; return 0; }
 	now="$(date +%s 2>/dev/null || echo 0)"
 	[ -r "$STATE_DIR/last_ifup" ] && last="$(cat "$STATE_DIR/last_ifup" 2>/dev/null)"
 	case "$last" in *[!0-9]*|'') last=0;; esac
@@ -303,6 +392,8 @@ run_once() {
 	case "$sim" in ''|/|'(null)'|'--') state_set 'waiting-sim' 'no-sim-reported'; return 0;; esac
 	case "$state" in *locked*) [ -n "$pin" ] || { state_set 'waiting-sim-pin' 'pin-required'; return 0; };; esac
 	configure_interface "$iface" "$sysdev" "$apn" "$pin" "$roaming" || return 1
+	# Check for a stalled registration before maybe_ifup refreshes last_ifup.
+	if radio_recovery "$iface" "$modem"; then return 0; fi
 	maybe_ifup "$iface" "$interval"
 }
 
