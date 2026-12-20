@@ -1,0 +1,147 @@
+== r7 final upstream isolation and synthetic dual-branch sync ==
+2026-12-20T12:19:29Z
+head=3aeaebf7c84fcfac012f89afd4a1f0ab1c2e5f80
+--- check-upstream-sync ---
+upstream/mainline ref: origin/master (17ab03e3fba56debc927a54911b451a03331c5d9)
+HEAD: 3aeaebf7c84fcfac012f89afd4a1f0ab1c2e5f80
+merge base: 17ab03e3fba56debc927a54911b451a03331c5d9
+ok: branch differs from upstream/mainline only by added files (30 paths)
+  A	configs/r86s-dw5934e-imm.config
+  A	configs/r86s-dw5934e-imm.feeds.conf
+  A	docs/r86s-dw5934e-imm/README.md
+  A	docs/r86s-dw5934e-imm/validation/build-audit.log
+  A	docs/r86s-dw5934e-imm/validation/final-upstream-sync.log
+  A	docs/r86s-dw5934e-imm/validation/patch-apply.log
+  A	docs/r86s-dw5934e-imm/validation/static-check.log
+  A	docs/r86s-dw5934e-imm/上游同步与分支隔离.md
+  A	docs/r86s-dw5934e-imm/参考来源与适用性.md
+  A	docs/r86s-dw5934e-imm/安装与回滚.md
+  A	docs/r86s-dw5934e-imm/实机验证与r7自动恢复.md
+  A	docs/r86s-dw5934e-imm/拨号设置与双栈说明.md
+  A	docs/r86s-dw5934e-imm/换卡验收清单.md
+  A	docs/r86s-dw5934e-imm/构建与验证.md
+  A	docs/r86s-dw5934e-imm/适配技术报告.md
+  A	package/dw5934e-autonet/LICENSE
+  A	package/dw5934e-autonet/Makefile
+  A	package/dw5934e-autonet/README.md
+  A	package/dw5934e-autonet/files/etc/config/dw5934e-autonet
+  A	package/dw5934e-autonet/files/etc/init.d/dw5934e-autonet
+  A	package/dw5934e-autonet/files/usr/sbin/dw5934e-autonet
+  A	package/dw5934e-autonet/files/usr/sbin/dw5934e-autonet-status
+  A	scripts/r86s-dw5934e/build-image.sh
+  A	scripts/r86s-dw5934e/check-config.sh
+  A	scripts/r86s-dw5934e/check-source.sh
+  A	scripts/r86s-dw5934e/check-upstream-sync.sh
+  A	scripts/r86s-dw5934e/collect-diag.sh
+  A	scripts/r86s-dw5934e/r86s-flash.sh
+  A	scripts/r86s-dw5934e/simulate-upstream-sync.sh
+  A	target/linux/x86/patches-6.18/950-bus-mhi-host-pci_generic-dw5934e-autosuspend-5000ms.patch
+RESULT: upstream-sync isolation PASS
+check_upstream_rc=0
+--- simulate-upstream-sync ---
+== r86s upstream-sync simulation (temporary local repositories) ==
+real checkout: /home/ubuntu/work/r86s-dw5934e-imm
+real HEAD (read-only input): 3aeaebf7c84fcfac012f89afd4a1f0ab1c2e5f80
+upstream/mainline input: origin/master (17ab03e3fba56debc927a54911b451a03331c5d9)
+initial merge base: 17ab03e3fba56debc927a54911b451a03331c5d9
+synthetic upstream commit: 49f6aacb8dd8eee95d6ce9dc0a067bf6daac875f
+Updating 17ab03e3fb..49f6aacb8d
+Fast-forward
+ README.md          | 2 ++
+ feeds.conf.default | 2 ++
+ 2 files changed, 4 insertions(+)
+ok: mainline master fast-forwarded to the synthetic upstream commit
+Merge made by the 'ort' strategy.
+ README.md          | 2 ++
+ feeds.conf.default | 2 ++
+ 2 files changed, 4 insertions(+)
+ok: master-to-feature merge retained 30 branch-owned paths identical to the original branch tip
+feature merge commit: ce66e35a140211eb94600c4a5248eb98e71122f7 (parents: 3aeaebf7c84fcfac012f89afd4a1f0ab1c2e5f80 + 49f6aacb8dd8eee95d6ce9dc0a067bf6daac875f)
+upstream/mainline ref: origin/master (49f6aacb8dd8eee95d6ce9dc0a067bf6daac875f)
+HEAD: ce66e35a140211eb94600c4a5248eb98e71122f7
+merge base: 49f6aacb8dd8eee95d6ce9dc0a067bf6daac875f
+ok: branch differs from upstream/mainline only by added files (30 paths)
+  A	configs/r86s-dw5934e-imm.config
+  A	configs/r86s-dw5934e-imm.feeds.conf
+  A	docs/r86s-dw5934e-imm/README.md
+  A	docs/r86s-dw5934e-imm/validation/build-audit.log
+  A	docs/r86s-dw5934e-imm/validation/final-upstream-sync.log
+  A	docs/r86s-dw5934e-imm/validation/patch-apply.log
+  A	docs/r86s-dw5934e-imm/validation/static-check.log
+  A	docs/r86s-dw5934e-imm/上游同步与分支隔离.md
+  A	docs/r86s-dw5934e-imm/参考来源与适用性.md
+  A	docs/r86s-dw5934e-imm/安装与回滚.md
+  A	docs/r86s-dw5934e-imm/实机验证与r7自动恢复.md
+  A	docs/r86s-dw5934e-imm/拨号设置与双栈说明.md
+  A	docs/r86s-dw5934e-imm/换卡验收清单.md
+  A	docs/r86s-dw5934e-imm/构建与验证.md
+  A	docs/r86s-dw5934e-imm/适配技术报告.md
+  A	package/dw5934e-autonet/LICENSE
+  A	package/dw5934e-autonet/Makefile
+  A	package/dw5934e-autonet/README.md
+  A	package/dw5934e-autonet/files/etc/config/dw5934e-autonet
+  A	package/dw5934e-autonet/files/etc/init.d/dw5934e-autonet
+  A	package/dw5934e-autonet/files/usr/sbin/dw5934e-autonet
+  A	package/dw5934e-autonet/files/usr/sbin/dw5934e-autonet-status
+  A	scripts/r86s-dw5934e/build-image.sh
+  A	scripts/r86s-dw5934e/check-config.sh
+  A	scripts/r86s-dw5934e/check-source.sh
+  A	scripts/r86s-dw5934e/check-upstream-sync.sh
+  A	scripts/r86s-dw5934e/collect-diag.sh
+  A	scripts/r86s-dw5934e/r86s-flash.sh
+  A	scripts/r86s-dw5934e/simulate-upstream-sync.sh
+  A	target/linux/x86/patches-6.18/950-bus-mhi-host-pci_generic-dw5934e-autosuspend-5000ms.patch
+RESULT: upstream-sync isolation PASS
+ok: branch-owned feeds template has no qmodem feed
+ok: no divergent local feeds.conf (build-image.sh creates it from the branch template)
+ok: no QModem/T7xx/FM350 files under package/ or target/linux/
+ok: autonet default APN is China Unicom 3gnet
+ok: autonet r4 has mmcli key-padding trim and WAN zone name lookup
+ok: autonet r5 retries WWAN port reports and guards pending netifd setup
+ok: autonet r7 times bounded official MM reset from first observed stall
+ok: CONFIG_TARGET_x86=y
+ok: CONFIG_TARGET_x86_64=y
+ok: CONFIG_TARGET_x86_64_DEVICE_generic=y
+ok: CONFIG_LINUX_6_18=y
+ok: CONFIG_TARGET_ROOTFS_SQUASHFS=y
+ok: CONFIG_TARGET_ROOTFS_EXT4FS=y
+ok: CONFIG_GRUB_EFI_IMAGES=y
+ok: CONFIG_TARGET_IMAGES_GZIP=y
+ok: CONFIG_USE_APK=y
+ok: CONFIG_PACKAGE_kmod-mhi-bus=y
+ok: CONFIG_PACKAGE_kmod-mhi-pci-generic=y
+ok: CONFIG_PACKAGE_kmod-wwan=y
+ok: CONFIG_PACKAGE_kmod-mhi-wwan-ctrl=y
+ok: CONFIG_PACKAGE_kmod-mhi-wwan-mbim=y
+ok: CONFIG_PACKAGE_modemmanager=y
+ok: CONFIG_PACKAGE_libmbim=y
+ok: CONFIG_PACKAGE_mbim-utils=y
+ok: CONFIG_PACKAGE_libqmi=y
+ok: CONFIG_PACKAGE_qmi-utils=y
+ok: CONFIG_PACKAGE_luci-proto-modemmanager=y
+ok: CONFIG_PACKAGE_dw5934e-autonet=y
+ok: CONFIG_PACKAGE_pciutils=y
+ok: CONFIG_MODEMMANAGER_WITH_NETIFD=y
+ok: CONFIG_MODEMMANAGER_WITH_MBIM=y
+ok: CONFIG_MODEMMANAGER_WITH_QMI=y
+ok: CONFIG_MODEMMANAGER_WITH_QRTR=y
+ok: CONFIG_MODEMMANAGER_WITH_BUILTIN_PLUGINS=y
+ok: CONFIG_PACKAGE_kmod-mtk-t7xx is not set
+ok: CONFIG_PACKAGE_kmod-mhi-net is not set
+ok: no qmodem string in configs/r86s-dw5934e-imm.config
+RESULT: config check PASS (configs/r86s-dw5934e-imm.config)
+RESULT: source check PASS
+ok: static checks and the upstream-sync audit pass on the merged feature tree
+ok: isolated origin master and r86s-dw5934e (updated together) match their expected tips
+Merge made by the 'ort' strategy.
+ README.md          | 2 ++
+ feeds.conf.default | 2 ++
+ 2 files changed, 4 insertions(+)
+ok: direct upstream-to-feature merge retained 30 branch-owned paths identical to the original branch tip
+ok: alternative direct upstream-to-feature merge also succeeds
+ok: negative control rejected the synthetic non-additive change
+ok: real checkout HEAD, tracked worktree and index remain unchanged
+RESULT: mainline + feature upstream-sync simulation PASS
+simulate_rc=0
+--- clean state after simulation ---
+## r86s-dw5934e...origin/r86s-dw5934e [ahead 1]
