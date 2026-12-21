@@ -1,0 +1,3 @@
+32c64c44286d5758d7a46be7c98cdbbd8d465b7169e29648bc9807ef36a003b4  package/dw5934e-autonet/files/usr/sbin/dw5934e-pm-guard
+e5db16846c0607795e3139fec2c6b9d2a4c6a05e2b5ae902d6758f191dd0111a  package/dw5934e-autonet/files/etc/config/dw5934e-pm-guard
+2c0aafeb283d185dd5c76ee685108ca9ad580842ce1e5dadd650f1ce36562465  package/dw5934e-autonet/files/etc/init.d/dw5934e-pm-guard

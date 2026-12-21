@@ -1,0 +1,294 @@
+{
+  "source": "sanitized local watcher log; read-only SSH snapshots",
+  "sampling_interval_approx_s": 4,
+  "sample_count": 105,
+  "first_sample_utc": "2026-12-21T03:22:15Z",
+  "last_sample_utc": "2026-12-21T03:29:30Z",
+  "first_sample_local": "2026-12-21T11:22:15+08:00",
+  "last_sample_local": "2026-12-21T11:29:30+08:00",
+  "observed_span_s": 435,
+  "uptime_s": {
+    "first": 7878,
+    "last": 8312,
+    "span": 434
+  },
+  "host_boot_token_count": 1,
+  "host_boot_token_changes": 0,
+  "running_script_sha256_values": [
+    "7e4941203b10f691592c33181650bf5b02b91a4fbe78a7ee907f6e7d3a4ed640"
+  ],
+  "power_control": {
+    "on": 105
+  },
+  "runtime_status": {
+    "active": 105
+  },
+  "guard_state": {
+    "protecting": 105
+  },
+  "guard_mode": {
+    "protect": 105
+  },
+  "guard_detail": {
+    "host-runtime-pm-disabled": 105
+  },
+  "guard_temp_c": {
+    "min": 25.0,
+    "max": 29.0
+  },
+  "guard_high_count_max": 0,
+  "guard_trips_max": 0,
+  "guard_reapply_counts": {
+    "3": 5,
+    "4": 100
+  },
+  "guard_reapply_transitions": [
+    {
+      "epoch": 1797823335,
+      "uptime_s": 7878,
+      "value": 3
+    },
+    {
+      "epoch": 1797823356,
+      "uptime_s": 7899,
+      "value": 4
+    }
+  ],
+  "mhi": {
+    "m0_values": [
+      4,
+      5
+    ],
+    "m2_values": [
+      0
+    ],
+    "m3_values": [
+      1
+    ],
+    "pending_min": 0,
+    "pending_max": 19,
+    "pending_values": {
+      "0": 91,
+      "1": 9,
+      "3": 1,
+      "5": 1,
+      "8": 1,
+      "10": 1,
+      "19": 1
+    },
+    "pending_transitions": [
+      {
+        "epoch": 1797823335,
+        "uptime_s": 7878,
+        "value": 0
+      },
+      {
+        "epoch": 1797823348,
+        "uptime_s": 7890,
+        "value": 1
+      },
+      {
+        "epoch": 1797823360,
+        "uptime_s": 7903,
+        "value": 3
+      },
+      {
+        "epoch": 1797823365,
+        "uptime_s": 7907,
+        "value": 5
+      },
+      {
+        "epoch": 1797823369,
+        "uptime_s": 7911,
+        "value": 8
+      },
+      {
+        "epoch": 1797823373,
+        "uptime_s": 7915,
+        "value": 10
+      },
+      {
+        "epoch": 1797823377,
+        "uptime_s": 7920,
+        "value": 0
+      },
+      {
+        "epoch": 1797823398,
+        "uptime_s": 7941,
+        "value": 19
+      },
+      {
+        "epoch": 1797823402,
+        "uptime_s": 7945,
+        "value": 0
+      },
+      {
+        "epoch": 1797823452,
+        "uptime_s": 7995,
+        "value": 1
+      },
+      {
+        "epoch": 1797823457,
+        "uptime_s": 7999,
+        "value": 0
+      },
+      {
+        "epoch": 1797823469,
+        "uptime_s": 8012,
+        "value": 1
+      },
+      {
+        "epoch": 1797823473,
+        "uptime_s": 8016,
+        "value": 0
+      },
+      {
+        "epoch": 1797823536,
+        "uptime_s": 8078,
+        "value": 1
+      },
+      {
+        "epoch": 1797823540,
+        "uptime_s": 8083,
+        "value": 0
+      },
+      {
+        "epoch": 1797823569,
+        "uptime_s": 8112,
+        "value": 1
+      },
+      {
+        "epoch": 1797823573,
+        "uptime_s": 8116,
+        "value": 0
+      },
+      {
+        "epoch": 1797823657,
+        "uptime_s": 8200,
+        "value": 1
+      },
+      {
+        "epoch": 1797823661,
+        "uptime_s": 8204,
+        "value": 0
+      },
+      {
+        "epoch": 1797823741,
+        "uptime_s": 8283,
+        "value": 1
+      },
+      {
+        "epoch": 1797823745,
+        "uptime_s": 8287,
+        "value": 0
+      }
+    ]
+  },
+  "autonet_states": {
+    "recovering-radio": 5,
+    "waiting-modemmanager": 7,
+    "connecting": 3,
+    "connected": 90
+  },
+  "autonet_details": {
+    "modemmanager-reset-requested": 3,
+    "modemmanager-reset-completed": 2,
+    "pci-0000:04:00.0-not-managed-or-device-physdev-mismatch": 7,
+    "netifd-setup-in-progress": 3,
+    "netifd-interface-up": 90
+  },
+  "autonet_state_transitions": [
+    {
+      "epoch": 1797823335,
+      "uptime_s": 7878,
+      "value": "recovering-radio"
+    },
+    {
+      "epoch": 1797823356,
+      "uptime_s": 7899,
+      "value": "waiting-modemmanager"
+    },
+    {
+      "epoch": 1797823385,
+      "uptime_s": 7928,
+      "value": "connecting"
+    },
+    {
+      "epoch": 1797823398,
+      "uptime_s": 7941,
+      "value": "connected"
+    }
+  ],
+  "connected_samples": 90,
+  "connected_suffix_contiguous": true,
+  "connected_first_utc": "2026-12-21T03:23:18Z",
+  "connected_first_local": "2026-12-21T11:23:18+08:00",
+  "connected_first_uptime_s": 7941,
+  "connected_last_utc": "2026-12-21T03:29:30Z",
+  "connected_last_local": "2026-12-21T11:29:30+08:00",
+  "connected_last_uptime_s": 8312,
+  "connected_observed_span_s": 371,
+  "connected_sample_epoch_span_s": 372,
+  "reset_count_values": [
+    1
+  ],
+  "reset_count_transitions": [
+    {
+      "epoch": 1797823335,
+      "uptime_s": 7878,
+      "value": 1
+    }
+  ],
+  "reset_last_epoch_values": [
+    1797823335
+  ],
+  "fw_crash_lines": {
+    "4": 5,
+    "6": 100
+  },
+  "fw_crash_line_transitions": [
+    {
+      "epoch": 1797823335,
+      "uptime_s": 7878,
+      "value": 4
+    },
+    {
+      "epoch": 1797823356,
+      "uptime_s": 7899,
+      "value": 6
+    }
+  ],
+  "poweron_lines_values": [
+    1
+  ],
+  "cell_up_samples": 92,
+  "cell_up_false_samples": 13,
+  "cell_pending_false_after_connected": 90,
+  "final_sample": {
+    "epoch": 1797823770,
+    "uptime_s": 8312,
+    "power_control": "on",
+    "runtime_status": "active",
+    "guard_state": "protecting",
+    "guard_detail": "host-runtime-pm-disabled",
+    "guard_temp": 27000,
+    "guard_mode": "protect",
+    "guard_trips": 0,
+    "guard_high_count": 0,
+    "guard_reapply": 4,
+    "mhi_m0": 5,
+    "mhi_m2": 0,
+    "mhi_m3": 1,
+    "mhi_pending": 0,
+    "autonet_state": "connected",
+    "autonet_detail": "netifd-interface-up",
+    "reset_count": 1,
+    "reset_last_epoch": 1797823335,
+    "stall_since_epoch": null,
+    "last_ifup_epoch": 1797823334,
+    "fw_crash_lines": 6,
+    "poweron_lines": 1,
+    "cell_up": true,
+    "cell_pending": false
+  }
+}

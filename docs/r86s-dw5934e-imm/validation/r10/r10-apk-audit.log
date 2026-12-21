@@ -1,0 +1,43 @@
+# Sanitized excerpt of local APK extraction/equality log; local absolute paths elided.
+==== EXTRACT ====
+Extracting <local-evidence-dir>/build/dw5934e-autonet-20260830-r10.apk...
+EXTRACT_RC=0
+1364 <apk-extract>/etc/config/dw5934e-autonet
+16730 <apk-extract>/usr/sbin/dw5934e-autonet
+187 <apk-extract>/lib/apk/packages/dw5934e-autonet.conffiles_static
+200 <apk-extract>/lib/apk/packages/dw5934e-autonet.list
+470 <apk-extract>/etc/init.d/dw5934e-autonet
+474 <apk-extract>/etc/init.d/dw5934e-pm-guard
+48 <apk-extract>/usr/sbin/dw5934e-autonet-status
+57 <apk-extract>/lib/apk/packages/dw5934e-autonet.conffiles
+589 <apk-extract>/etc/config/dw5934e-pm-guard
+9824 <apk-extract>/usr/sbin/dw5934e-pm-guard
+==== CHECKSUM ====
+7e4941203b10f691592c33181650bf5b02b91a4fbe78a7ee907f6e7d3a4ed640  <apk-extract>/usr/sbin/dw5934e-autonet
+32c64c44286d5758d7a46be7c98cdbbd8d465b7169e29648bc9807ef36a003b4  <apk-extract>/usr/sbin/dw5934e-pm-guard
+4035bc1253fba56d8397398fde63eb3349982d8b43ab8b5f5bffb901c537057b  <apk-extract>/usr/sbin/dw5934e-autonet-status
+81d37a0d41fe8cfb6caf20c8ea73f524acb98785461acbee2518ed833c3c637f  <apk-extract>/etc/config/dw5934e-autonet
+e5db16846c0607795e3139fec2c6b9d2a4c6a05e2b5ae902d6758f191dd0111a  <apk-extract>/etc/config/dw5934e-pm-guard
+2c0aafeb283d185dd5c76ee685108ca9ad580842ce1e5dadd650f1ce36562465  <apk-extract>/etc/init.d/dw5934e-pm-guard
+201892933996f249a97b0a479c5939006841263661c15c399ab779bd30405545  <apk-extract>/etc/init.d/dw5934e-autonet
+==== COMPARE ====
+MATCH usr/sbin/dw5934e-autonet
+MATCH usr/sbin/dw5934e-pm-guard
+MATCH usr/sbin/dw5934e-autonet-status
+MATCH etc/config/dw5934e-autonet
+MATCH etc/config/dw5934e-pm-guard
+MATCH etc/init.d/dw5934e-pm-guard
+MATCH etc/init.d/dw5934e-autonet
+<apk-extract>/usr/sbin/dw5934e-autonet:239:	local iface="$1" sysdev="$2" apn="$3" pin="$4" roaming="$5" iptype="${6:-}" force="${7:-1}"
+<apk-extract>/usr/sbin/dw5934e-autonet:259:	network_set_if_changed "$iface.force_connection" "$force"; rc=$?
+<apk-extract>/usr/sbin/dw5934e-autonet:265:	# without this optional setting keeps any network iptype set by the user.
+<apk-extract>/usr/sbin/dw5934e-autonet:266:	case "$iptype" in
+<apk-extract>/usr/sbin/dw5934e-autonet:269:			network_set_if_changed "$iface.iptype" "$iptype"; rc=$?
+<apk-extract>/usr/sbin/dw5934e-autonet:272:		*) state_set 'configuration-error' 'invalid-iptype'; return 1 ;;
+<apk-extract>/usr/sbin/dw5934e-autonet:373:	local enabled iface apn pin roaming iptype force interval bdf driver pair modem sysdev state sim
+<apk-extract>/usr/sbin/dw5934e-autonet:379:	iptype="$(cfg_get iptype)"
+<apk-extract>/usr/sbin/dw5934e-autonet:380:	force="$(cfg_get force_connection)"
+<apk-extract>/usr/sbin/dw5934e-autonet:406:	configure_interface "$iface" "$sysdev" "$apn" "$pin" "$roaming" "$iptype" "$force" || return 1
+<apk-extract>/etc/config/dw5934e-autonet:9:	option iptype 'ipv4v6'
+<apk-extract>/etc/config/dw5934e-autonet:13:	option force_connection '0'
+==== END

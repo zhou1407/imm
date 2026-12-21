@@ -9,12 +9,13 @@
 相对上游的本地改动
 
 - 所属：适配位于 ImmortalWrt 原仓 `zhou1407/imm` 的 `r86s-dw5934e` 分支。
-- `Makefile`：`PKG_RELEASE` 由上游的 1 升为 9（r2 为去掉 BPI-R4 门槛的首个派生构建，
+- `Makefile`：`PKG_RELEASE` 由上游的 1 升为 10（r2 为去掉 BPI-R4 门槛的首个派生构建，
   r3 加入默认 APN，r4 修复 R86S 实机拨号中暴露的 `mmcli -K` 键解析和 WAN 防区查找缺陷，
   r5 补齐冷启动 WWAN 端口重报和 netifd pending 重试保护，r6 加入有上限的冷启动基带恢复，
    r7 改为从首次观察到停滞或较新的显式 `last_ifup` 计时，不依赖 autonet 先发起过拨号；
    r8 在同一 IPK 内增加独立的 R86S 主机侧 runtime-PM 守护、配置与 procd 服务；
-   r9 令 netifd 的 force_connection 可配置、默认关闭紧循环重试，并将请求双栈及守护设为默认），
+   r9 令 netifd 的 force_connection 可配置、默认关闭紧循环重试，并将请求双栈及守护设为默认；
+   r10 修正连续停滞恢复的计时，75 秒门槛不再被周期性 ifup 重试推迟）；
   `PKG_MAINTAINER` 改为本分支适配维护者。
 - `Makefile` 的 `postinst`：删除要求 ModemManager 热插拔脚本含 BPI-R4
   `dw5934e-autonet: skip wireless interfaces` 标记的门槛，其余 enable/start 保留。
@@ -64,6 +65,24 @@
     较新的显式 `last_ifup` 的较大值。至少 75 秒才考虑复位；一旦状态不满足
     或 up 就清除该标记。每启动三次上限、120 秒冷却、`radio_recovery=0` 禁用
     与已有连接的复位保护不变。
+- `files/usr/sbin/dw5934e-autonet`（r10，2026-12-21 连续停滞计时修正）：
+  - r9 的 `maybe_ifup()` 每 60 秒可在未连接时刷新 `last_ifup`，而 r7 的恢复函数把
+    首次停滞时间与较新的 `last_ifup` 取较大值；于是每次重试都把 75 秒门槛推后，
+    停滞可无限持续却不发官方 reset。r10 只从首次连续停滞的 `radio-stall-since`
+    计算 75 秒，显式 ifup 重试不再刷新恢复计时。
+  - 每启动最多三次、120 秒冷却、调用前先记录尝试、官方 `mmcli --reset`、
+    已注册/有接入制式/接口 up 不复位、`radio_recovery=0` 禁用及失败后不紧重试均保留。
+    本次不改变 r8/r9 的电源守护、温控回退、双栈或 force_connection 默认。
+  - `scripts/r86s-dw5934e/test-autonet-recovery.sh` 是隔离回归测试，替换时间、
+    ModemManager、ifup、UCI 和状态目录，不会操作设备；固定了零次复位/无限重试、
+    接口 up 后重新计时、已有射频保护、120 秒间隔、三次上限及阻塞失败边界。
+    这是函数级模拟证据，不代替真机冷启动或长期稳定性验证。
+  - 2026-12-21 在运行 r9 的 R86S 上先备份再热替换本脚本，只重启 autonet 服务。旧的持续停滞标记
+    触发一次有界的官方 reset，`reset_last` 到服务更新为 connected 为 60 秒；重枚举后 guard
+    重新施加 `power/control=on`。随后 105 条遥测样本中连续 90 条 connected（约 6 分 11 秒），
+    两族实际 ICMP/HTTPS 经 wwan 通过，初始 IPv4 一次瞬态丢包和官方 reset 本身的固件重启列表
+    保留在报告中。没有整机重启、冷启动、最终镜像刷写或长期稳定证明；详见
+    [r10 连续停滞恢复实测](../../docs/r86s-dw5934e-imm/r10连续停滞恢复实测.md)。
 - `files/etc/init.d/dw5934e-autonet`、`files/usr/sbin/dw5934e-autonet-status`
   仍逐字节保持上游原样。
 - r8 新增 `files/usr/sbin/dw5934e-pm-guard`、`files/etc/init.d/dw5934e-pm-guard`、

@@ -1,0 +1,292 @@
+# Sanitized copy of local build audit log; absolute paths elided.
+===== build host =====
+2026-12-21T03:20:38Z
+Linux 6.18.58.1-microsoft-standard-WSL2 x86_64 GNU/Linux
+nproc=12 mem_mib=15994 disk_avail=755201712 KiB
+gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+GNU Make 4.4.1
+toolchain-x86_64_gcc-15.3.0_musl
+===== build exit =====
+build_rc=0
+-rw-r--r-- 1 ubuntu ubuntu 13544 Dec 21 10:24 <build-tree>/bin/r86s-dw5934e-build.log
+-rw-r--r-- 1 ubuntu ubuntu 20631 Dec 21 10:24 <build-tree>/build-run.log
+53db1ad8540ab6431e28b69a2b0ce2319510fecfb5f94dea70e4da0a383a84a8  <build-tree>/bin/r86s-dw5934e-build.log
+----- last 35 lines of build-run.log -----
+ok: CONFIG_PACKAGE_kmod-mhi-wwan-ctrl=y
+ok: CONFIG_PACKAGE_kmod-mhi-wwan-mbim=y
+ok: CONFIG_PACKAGE_modemmanager=y
+ok: CONFIG_PACKAGE_libmbim=y
+ok: CONFIG_PACKAGE_mbim-utils=y
+ok: CONFIG_PACKAGE_libqmi=y
+ok: CONFIG_PACKAGE_qmi-utils=y
+ok: CONFIG_PACKAGE_luci-proto-modemmanager=y
+ok: CONFIG_PACKAGE_dw5934e-autonet=y
+ok: CONFIG_PACKAGE_pciutils=y
+ok: CONFIG_MODEMMANAGER_WITH_NETIFD=y
+ok: CONFIG_MODEMMANAGER_WITH_MBIM=y
+ok: CONFIG_MODEMMANAGER_WITH_QMI=y
+ok: CONFIG_MODEMMANAGER_WITH_QRTR=y
+ok: CONFIG_MODEMMANAGER_WITH_BUILTIN_PLUGINS=y
+ok: CONFIG_PACKAGE_kmod-mtk-t7xx is not set
+ok: CONFIG_PACKAGE_kmod-mhi-net is not set
+ok: no qmodem string in .config
+RESULT: config check PASS (.config)
+[r86s] build command finished. Image directory listing:
+total 773M
+-rw-r--r-- 1 ubuntu ubuntu  13K Dec 21 10:22 config.buildinfo
+-rw-r--r-- 1 ubuntu ubuntu  844 Dec 19 13:59 feeds.buildinfo
+-rw-r--r-- 1 ubuntu ubuntu 141M Dec 21 10:24 immortalwrt-x86-64-generic-ext4-combined-efi.img.gz
+-rw-r--r-- 1 ubuntu ubuntu 133M Dec 21 10:24 immortalwrt-x86-64-generic-ext4-rootfs.img.gz
+-rw-r--r-- 1 ubuntu ubuntu 6.6M Dec 21 10:23 immortalwrt-x86-64-generic-kernel.bin
+-rw-r--r-- 1 ubuntu ubuntu 133M Dec 21 10:23 immortalwrt-x86-64-generic-rootfs.tar.gz
+-rw-r--r-- 1 ubuntu ubuntu 118M Dec 21 10:24 immortalwrt-x86-64-generic-squashfs-combined-efi.img.gz
+-rw-r--r-- 1 ubuntu ubuntu 111M Dec 21 10:24 immortalwrt-x86-64-generic-squashfs-rootfs.img.gz
+-rw-r--r-- 1 ubuntu ubuntu 133M Dec 21 10:24 immortalwrt-x86-64-generic-targz-rootfs.tar.gz
+-rw-r--r-- 1 ubuntu ubuntu  12K Dec 21 10:24 immortalwrt-x86-64-generic.manifest
+drwxr-xr-x 2 ubuntu ubuntu  12K Dec 19 17:48 packages
+-rw-r--r-- 1 ubuntu ubuntu 2.8K Dec 21 10:24 profiles.json
+-rw-r--r-- 1 ubuntu ubuntu 1.2K Dec 21 10:24 sha256sums
+-rw-r--r-- 1 ubuntu ubuntu   12 Dec 19 13:59 version.buildinfo
+----- fatal pattern scan of full build log -----
+no fatal-pattern lines matched
+===== image files =====
+12640	config.buildinfo
+844	feeds.buildinfo
+146930421	immortalwrt-x86-64-generic-ext4-combined-efi.img.gz
+139337539	immortalwrt-x86-64-generic-ext4-rootfs.img.gz
+6886912	immortalwrt-x86-64-generic-kernel.bin
+138834703	immortalwrt-x86-64-generic-rootfs.tar.gz
+123566648	immortalwrt-x86-64-generic-squashfs-combined-efi.img.gz
+115973490	immortalwrt-x86-64-generic-squashfs-rootfs.img.gz
+138834703	immortalwrt-x86-64-generic-targz-rootfs.tar.gz
+11502	immortalwrt-x86-64-generic.manifest
+2804	profiles.json
+1223	sha256sums
+12	version.buildinfo
+----- image checksums -----
+380c9c05055ad30c34acf62d17a3977267a22f7697b888e61f9a3f88de0107b9  <build-tree>/bin/targets/x86/64/immortalwrt-x86-64-generic-ext4-combined-efi.img.gz
+625e1aa94c26f68afb5b096158f6a31f418d6a03c5e380c2bca05f478f3bc480  <build-tree>/bin/targets/x86/64/immortalwrt-x86-64-generic-squashfs-combined-efi.img.gz
+8cdd477a682de7c1e432443b4ce4da1df84dff7492ea80ae3e84530f19f46247  <build-tree>/bin/targets/x86/64/immortalwrt-x86-64-generic-kernel.bin
+----- sha256sums important entries -----
+380c9c05055ad30c34acf62d17a3977267a22f7697b888e61f9a3f88de0107b9 *immortalwrt-x86-64-generic-ext4-combined-efi.img.gz
+8cdd477a682de7c1e432443b4ce4da1df84dff7492ea80ae3e84530f19f46247 *immortalwrt-x86-64-generic-kernel.bin
+625e1aa94c26f68afb5b096158f6a31f418d6a03c5e380c2bca05f478f3bc480 *immortalwrt-x86-64-generic-squashfs-combined-efi.img.gz
+===== kernel build .config relevant symbols =====
+CONFIG_PCI=y
+CONFIG_MHI_BUS=m
+CONFIG_MHI_BUS_PCI_GENERIC=m
+CONFIG_USB_NET_CDC_MBIM=m
+CONFIG_WWAN=m
+CONFIG_WWAN_DEBUGFS=y
+CONFIG_MHI_WWAN_CTRL=m
+CONFIG_MHI_WWAN_MBIM=m
+CONFIG_USB_SERIAL_WWAN=m
+# CONFIG_MHI_NET is not set
+# CONFIG_MTK_T7XX is not set
+===== patched kernel source in build tree =====
+345d5158c5f399acf5e63dd1fd7539ade47afcb11adfe66eed6d75dac58f97ff  <build-tree>/build_dir/target-x86_64_musl/linux-x86_64/linux-6.18.67/drivers/bus/mhi/host/pci_generic.c
+26:#define AUTOSUSPEND_DELAY_MS 2000
+47: * @autosuspend_delay: customized autosuspend_delay_ms value for specific mhi device
+64:	unsigned int autosuspend_delay;
+679:	.name = "foxconn-t99w640",
+690:	.name = "foxconn-dw5934e",
+698:	.autosuspend_delay = 5000,
+1371:	unsigned int autosuspend_delay;
+1397:	autosuspend_delay = info->autosuspend_delay ? info->autosuspend_delay :
+1398:			  AUTOSUSPEND_DELAY_MS;
+1470:		pm_runtime_set_autosuspend_delay(&pdev->dev, autosuspend_delay);
+===== built .ko files (in build tree) =====
+149024	<build-tree>/build_dir/target-x86_64_musl/root-x86/lib/modules/6.18.67/mhi.ko
+149024	<build-tree>/build_dir/target-x86_64_musl/root.orig-x86/lib/modules/6.18.67/mhi.ko
+149024	<build-tree>/build_dir/target-x86_64_musl/rootfs-cache-x86/root/lib/modules/6.18.67/mhi.ko
+149024	<build-tree>/build_dir/target-x86_64_musl/rootfs-cache-x86/root.orig/lib/modules/6.18.67/mhi.ko
+47936	<build-tree>/build_dir/target-x86_64_musl/root-x86/lib/modules/6.18.67/mhi_pci_generic.ko
+47936	<build-tree>/build_dir/target-x86_64_musl/root.orig-x86/lib/modules/6.18.67/mhi_pci_generic.ko
+47936	<build-tree>/build_dir/target-x86_64_musl/rootfs-cache-x86/root/lib/modules/6.18.67/mhi_pci_generic.ko
+47936	<build-tree>/build_dir/target-x86_64_musl/rootfs-cache-x86/root.orig/lib/modules/6.18.67/mhi_pci_generic.ko
+37032	<build-tree>/build_dir/target-x86_64_musl/root-x86/lib/modules/6.18.67/wwan.ko
+37032	<build-tree>/build_dir/target-x86_64_musl/root.orig-x86/lib/modules/6.18.67/wwan.ko
+37032	<build-tree>/build_dir/target-x86_64_musl/rootfs-cache-x86/root/lib/modules/6.18.67/wwan.ko
+37032	<build-tree>/build_dir/target-x86_64_musl/rootfs-cache-x86/root.orig/lib/modules/6.18.67/wwan.ko
+11648	<build-tree>/build_dir/target-x86_64_musl/root-x86/lib/modules/6.18.67/mhi_wwan_ctrl.ko
+11648	<build-tree>/build_dir/target-x86_64_musl/root.orig-x86/lib/modules/6.18.67/mhi_wwan_ctrl.ko
+11648	<build-tree>/build_dir/target-x86_64_musl/rootfs-cache-x86/root/lib/modules/6.18.67/mhi_wwan_ctrl.ko
+11648	<build-tree>/build_dir/target-x86_64_musl/rootfs-cache-x86/root.orig/lib/modules/6.18.67/mhi_wwan_ctrl.ko
+18200	<build-tree>/build_dir/target-x86_64_musl/root-x86/lib/modules/6.18.67/mhi_wwan_mbim.ko
+18200	<build-tree>/build_dir/target-x86_64_musl/root.orig-x86/lib/modules/6.18.67/mhi_wwan_mbim.ko
+18200	<build-tree>/build_dir/target-x86_64_musl/rootfs-cache-x86/root/lib/modules/6.18.67/mhi_wwan_mbim.ko
+18200	<build-tree>/build_dir/target-x86_64_musl/rootfs-cache-x86/root.orig/lib/modules/6.18.67/mhi_wwan_mbim.ko
+t7xx/qmodem/pcie_mhi .ko hits: 0
+----- compiled mhi_pci_generic.ko metadata -----
+pci:v0000105Bd0000E11Esv*sd*bc*sc*i*
+pci:v0000105Bd0000E11Dsv*sd*bc*sc*i*
+mhi
+6.18.67 SMP mod_unload 
+mhi,wwan
+foxconn-dw5934e
+foxconn-t99w640
+===== staged rootfs key files =====
+present -rwxr-xr-x 1407 <build-tree>/build_dir/target-x86_64_musl/root-x86/etc/init.d/modemmanager
+present -rwxr-xr-x 470 <build-tree>/build_dir/target-x86_64_musl/root-x86/etc/init.d/dw5934e-autonet
+present -rw------- 1364 <build-tree>/build_dir/target-x86_64_musl/root-x86/etc/config/dw5934e-autonet
+present -rwxr-xr-x 16730 <build-tree>/build_dir/target-x86_64_musl/root-x86/usr/sbin/dw5934e-autonet
+present -rwxr-xr-x 48 <build-tree>/build_dir/target-x86_64_musl/root-x86/usr/sbin/dw5934e-autonet-status
+present -rwxr-xr-x 2457348 <build-tree>/build_dir/target-x86_64_musl/root-x86/usr/sbin/ModemManager
+present -rwxr-xr-x 216945 <build-tree>/build_dir/target-x86_64_musl/root-x86/usr/bin/mmcli
+present -rwxr-xr-x 26441 <build-tree>/build_dir/target-x86_64_musl/root-x86/lib/netifd/proto/modemmanager.sh
+present -rw-r--r-- 149024 <build-tree>/build_dir/target-x86_64_musl/root-x86/lib/modules/6.18.67/mhi.ko
+present -rw-r--r-- 47936 <build-tree>/build_dir/target-x86_64_musl/root-x86/lib/modules/6.18.67/mhi_pci_generic.ko
+present -rw-r--r-- 37032 <build-tree>/build_dir/target-x86_64_musl/root-x86/lib/modules/6.18.67/wwan.ko
+present -rw-r--r-- 11648 <build-tree>/build_dir/target-x86_64_musl/root-x86/lib/modules/6.18.67/mhi_wwan_ctrl.ko
+present -rw-r--r-- 18200 <build-tree>/build_dir/target-x86_64_musl/root-x86/lib/modules/6.18.67/mhi_wwan_mbim.ko
+----- resolved mmcli/lspci/mbimcli/qmicli paths -----
+f <build-tree>/build_dir/target-x86_64_musl/root-x86/usr/bin/mbim-network
+f <build-tree>/build_dir/target-x86_64_musl/root-x86/usr/bin/mbimcli
+f <build-tree>/build_dir/target-x86_64_musl/root-x86/usr/bin/mmcli
+f <build-tree>/build_dir/target-x86_64_musl/root-x86/usr/bin/qmi-network
+f <build-tree>/build_dir/target-x86_64_musl/root-x86/usr/bin/qmicli
+l <build-tree>/build_dir/target-x86_64_musl/root-x86/usr/bin/lspci
+----- pciutils alternatives target -----
+lrwxrwxrwx 1 ubuntu ubuntu     27 Dec 15 20:29 <build-tree>/build_dir/target-x86_64_musl/root-x86/usr/bin/lspci -> /usr/libexec/lspci-pciutils
+-rwxr-xr-x 1 ubuntu ubuntu 104192 Dec 15 20:29 <build-tree>/build_dir/target-x86_64_musl/root-x86/usr/libexec/lspci-pciutils
+<build-tree>/build_dir/target-x86_64_musl/root-x86/usr/libexec/lspci-pciutils: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-musl-x86_64.so.1, no section header
+----- rc.d service links -----
+lrwxrwxrwx 1 ubuntu ubuntu 25 Dec 15 20:29 K10dw5934e-autonet -> ../init.d/dw5934e-autonet
+lrwxrwxrwx 1 ubuntu ubuntu 26 Dec 15 20:29 K10dw5934e-pm-guard -> ../init.d/dw5934e-pm-guard
+lrwxrwxrwx 1 ubuntu ubuntu 26 Dec 15 20:29 S65dw5934e-pm-guard -> ../init.d/dw5934e-pm-guard
+lrwxrwxrwx 1 ubuntu ubuntu 22 Dec 15 20:29 S70modemmanager -> ../init.d/modemmanager
+lrwxrwxrwx 1 ubuntu ubuntu 25 Dec 15 20:29 S96dw5934e-autonet -> ../init.d/dw5934e-autonet
+----- netifd proto check -----
+#!/bin/sh
+902:	add_protocol modemmanager
+----- autonet config in rootfs -----
+config autonet 'main'
+	option enabled '1'
+	option interface 'cellular'
+	# China Unicom default. Set another APN for other carriers; set blank to
+	# leave APN unset and let ModemManager apply its automatic configuration.
+	option apn '3gnet'
+	# Request IPv4 and IPv6; the network still needs the operator to assign
+	# both families in the bearer. Accepted values: ipv4, ipv6, ipv4v6.
+	option iptype 'ipv4v6'
+	# 0 stops a tight netifd restart loop after a failed simple-connect.
+	# Set to 1 only if immediate restarts are wanted; an older config with
+	# this option absent keeps the legacy value 1.
+	option force_connection '0'
+	# Set only when the SIM actually reports a PIN lock.
+	option pincode ''
+	# Switch only from a definitely empty active slot to one definitely present slot.
+	option auto_sim_slot '1'
+	# No DW5934e/X72 FOX magic parameter is publicly verified; never guess it.
+	option fcc_authentication '0'
+	# Safe default: never enable roaming implicitly.
+	option allow_roaming '0'
+	# Minimum seconds between explicit netifd ifup requests while disconnected.
+	option reconnect_interval '60'
+	# Bounded official reset for a cold-boot stall (enabled, no radio/registration).
+	# The 75s clock follows the contiguous stalled observation; retrying ifup
+	# does not reset it. At most three per boot, 120s apart; '0' disables recovery.
+	option radio_recovery '1'
+----- autonet default APN and release assertions -----
+6:	option apn '3gnet'
+ok: staged rootfs autonet default APN is 3gnet
+ok: staged rootfs autonet config equals tracked r10 default config
+r10 apk present (freshly rebuilt): 2026-12-21 10:22:43.483212464 +0800 11031 <build-tree>/bin/packages/x86_64/base/dw5934e-autonet-20260830-r10.apk
+351163db6d8d54ea2d0a604e50b8fb4c2153809129deea187ad35e7e7a3d2b05  <build-tree>/bin/packages/x86_64/base/dw5934e-autonet-20260830-r10.apk
+----- forbidden-path scan in rootfs -----
+no qmodem/t7xx/fm350 path in staged rootfs
+----- installed apk db entries -----
+db=<build-tree>/build_dir/target-x86_64_musl/root-x86/lib/apk/db/installed
+P:dw5934e-autonet
+P:kmod-mhi-bus
+P:kmod-mhi-pci-generic
+P:kmod-mhi-wwan-ctrl
+P:kmod-mhi-wwan-mbim
+P:kmod-wwan
+P:libmbim
+P:libqmi
+P:luci-proto-modemmanager
+P:mbim-utils
+P:modemmanager
+P:pciutils
+P:qmi-utils
+forbidden installed entries:
+none
+installed packages: 401
+===== built apk files (selected) =====
+dw5934e-autonet-20260830-r10.apk	<build-tree>/bin/packages/x86_64/base/dw5934e-autonet-20260830-r10.apk
+kmod-mhi-bus-6.18.67-r1.apk	<build-tree>/bin/targets/x86/64/packages/kmod-mhi-bus-6.18.67-r1.apk
+kmod-mhi-pci-generic-6.18.67-r1.apk	<build-tree>/bin/targets/x86/64/packages/kmod-mhi-pci-generic-6.18.67-r1.apk
+kmod-mhi-wwan-ctrl-6.18.67-r1.apk	<build-tree>/bin/targets/x86/64/packages/kmod-mhi-wwan-ctrl-6.18.67-r1.apk
+kmod-mhi-wwan-mbim-6.18.67-r1.apk	<build-tree>/bin/targets/x86/64/packages/kmod-mhi-wwan-mbim-6.18.67-r1.apk
+kmod-wwan-6.18.67-r1.apk	<build-tree>/bin/targets/x86/64/packages/kmod-wwan-6.18.67-r1.apk
+libmbim-1.32.0-r1.apk	<build-tree>/bin/packages/x86_64/packages/libmbim-1.32.0-r1.apk
+libqmi-1.38.0-r1.apk	<build-tree>/bin/packages/x86_64/packages/libqmi-1.38.0-r1.apk
+luci-proto-modemmanager-26.349.10252~5ee584a.apk	<build-tree>/bin/packages/x86_64/luci/luci-proto-modemmanager-26.349.10252~5ee584a.apk
+mbim-utils-1.32.0-r1.apk	<build-tree>/bin/packages/x86_64/packages/mbim-utils-1.32.0-r1.apk
+modemmanager-1.24.0-r16.apk	<build-tree>/bin/packages/x86_64/packages/modemmanager-1.24.0-r16.apk
+pciutils-3.14.0-r2.apk	<build-tree>/bin/packages/x86_64/packages/pciutils-3.14.0-r2.apk
+qmi-utils-1.38.0-r1.apk	<build-tree>/bin/packages/x86_64/packages/qmi-utils-1.38.0-r1.apk
+----- r10 rootfs vs tracked runtime file equality -----
+ok: rootfs usr/sbin/dw5934e-autonet equals tracked source
+7e4941203b10f691592c33181650bf5b02b91a4fbe78a7ee907f6e7d3a4ed640  <build-tree>/build_dir/target-x86_64_musl/root-x86/usr/sbin/dw5934e-autonet
+ok: rootfs usr/sbin/dw5934e-autonet-status equals tracked source
+4035bc1253fba56d8397398fde63eb3349982d8b43ab8b5f5bffb901c537057b  <build-tree>/build_dir/target-x86_64_musl/root-x86/usr/sbin/dw5934e-autonet-status
+ok: rootfs etc/config/dw5934e-autonet equals tracked source
+81d37a0d41fe8cfb6caf20c8ea73f524acb98785461acbee2518ed833c3c637f  <build-tree>/build_dir/target-x86_64_musl/root-x86/etc/config/dw5934e-autonet
+ok: rootfs etc/init.d/dw5934e-autonet equals tracked source
+201892933996f249a97b0a479c5939006841263661c15c399ab779bd30405545  <build-tree>/build_dir/target-x86_64_musl/root-x86/etc/init.d/dw5934e-autonet
+116:		sub(/[[:space:]]+$/, "", key)
+214:wan_zone_section() {
+----- r10 bounded radio recovery assertions -----
+3:# No raw AT, sysfs writes, PCI override/manual driver attach, firmware flashing, or network download occurs here. Only radio_recovery() may request a bounded ModemManager reset for a stalled modem.
+305:radio_recovery() {
+337:	count="$(cat "$STATE_DIR/radio-reset-count" 2>/dev/null || echo 0)"
+340:	last_reset="$(cat "$STATE_DIR/radio-reset-last" 2>/dev/null || echo 0)"
+345:	echo $((count + 1)) > "$STATE_DIR/radio-reset-count"
+346:	echo "$now" > "$STATE_DIR/radio-reset-last"
+349:	if mmcli -m "$modem" --timeout=45 --reset >/dev/null 2>&1; then
+ok: staged r10 autonet equals tracked source and contains bounded official reset on contiguous-stall timer
+----- r10 package extraction equality (host apk-tools 3.0.5) -----
+ok: extracted r10 apk usr/sbin/dw5934e-autonet equals tracked source
+ok: extracted r10 apk usr/sbin/dw5934e-autonet-status equals tracked source
+ok: extracted r10 apk usr/sbin/dw5934e-pm-guard equals tracked source
+ok: extracted r10 apk etc/config/dw5934e-autonet equals tracked source
+ok: extracted r10 apk etc/config/dw5934e-pm-guard equals tracked source
+ok: extracted r10 apk etc/init.d/dw5934e-pm-guard equals tracked source
+ok: extracted r10 apk etc/init.d/dw5934e-autonet equals tracked source
+----- r10 guard and dual-stack propagation assertions -----
+ok: rootfs usr/sbin/dw5934e-pm-guard equals tracked source
+32c64c44286d5758d7a46be7c98cdbbd8d465b7169e29648bc9807ef36a003b4  <build-tree>/build_dir/target-x86_64_musl/root-x86/usr/sbin/dw5934e-pm-guard
+ok: rootfs etc/config/dw5934e-pm-guard equals tracked source
+e5db16846c0607795e3139fec2c6b9d2a4c6a05e2b5ae902d6758f191dd0111a  <build-tree>/build_dir/target-x86_64_musl/root-x86/etc/config/dw5934e-pm-guard
+ok: rootfs etc/init.d/dw5934e-pm-guard equals tracked source
+2c0aafeb283d185dd5c76ee685108ca9ad580842ce1e5dadd650f1ce36562465  <build-tree>/build_dir/target-x86_64_musl/root-x86/etc/init.d/dw5934e-pm-guard
+<build-tree>/build_dir/target-x86_64_musl/root-x86/usr/sbin/dw5934e-autonet:239:	local iface="$1" sysdev="$2" apn="$3" pin="$4" roaming="$5" iptype="${6:-}" force="${7:-1}"
+<build-tree>/build_dir/target-x86_64_musl/root-x86/usr/sbin/dw5934e-autonet:259:	network_set_if_changed "$iface.force_connection" "$force"; rc=$?
+<build-tree>/build_dir/target-x86_64_musl/root-x86/usr/sbin/dw5934e-autonet:265:	# without this optional setting keeps any network iptype set by the user.
+<build-tree>/build_dir/target-x86_64_musl/root-x86/usr/sbin/dw5934e-autonet:266:	case "$iptype" in
+<build-tree>/build_dir/target-x86_64_musl/root-x86/usr/sbin/dw5934e-autonet:269:			network_set_if_changed "$iface.iptype" "$iptype"; rc=$?
+<build-tree>/build_dir/target-x86_64_musl/root-x86/usr/sbin/dw5934e-autonet:272:		*) state_set 'configuration-error' 'invalid-iptype'; return 1 ;;
+<build-tree>/build_dir/target-x86_64_musl/root-x86/usr/sbin/dw5934e-autonet:373:	local enabled iface apn pin roaming iptype force interval bdf driver pair modem sysdev state sim
+<build-tree>/build_dir/target-x86_64_musl/root-x86/usr/sbin/dw5934e-autonet:379:	iptype="$(cfg_get iptype)"
+<build-tree>/build_dir/target-x86_64_musl/root-x86/usr/sbin/dw5934e-autonet:380:	force="$(cfg_get force_connection)"
+<build-tree>/build_dir/target-x86_64_musl/root-x86/usr/sbin/dw5934e-autonet:406:	configure_interface "$iface" "$sysdev" "$apn" "$pin" "$roaming" "$iptype" "$force" || return 1
+<build-tree>/build_dir/target-x86_64_musl/root-x86/etc/config/dw5934e-autonet:9:	option iptype 'ipv4v6'
+<build-tree>/build_dir/target-x86_64_musl/root-x86/etc/config/dw5934e-autonet:13:	option force_connection '0'
+ok: staged r10 defaults dual-stack and propagates validated iptype/force_connection
+30:validate_target() {
+101:		echo "max_temp_mc=$MAX_TEMP_MC"
+105:		echo "max_trips=$MAX_TRIPS"
+133:			write_state stopped-restored "$FINAL_REASON"
+159:MAX_TEMP_MC=$(cfg_get max_temp_mc 80000)
+162:MAX_TRIPS=$(cfg_get max_trips 3)
+175:trap 'stopping=1' TERM INT HUP
+194:log_msg "starting target=$DEVICE_PATH policy=on max_temp_mc=$MAX_TEMP_MC resume_temp_mc=$RESUME_TEMP_MC cooldown=$COOLDOWN_SEC max_trips=$MAX_TRIPS uptime=$(read_uptime)"
+207:			write_state safety-stopped temp-sensor-lost
+220:			write_state safety-stopped invalid-temp-reading
+234:		write_state safety-stopped "manual-service-restart-required-after-thermal-limit mode=safety"
+265:			log_msg 'thermal trip limit reached; latched safety-stopped until manual service restart'
+266:			write_state safety-stopped thermal-trip-limit-auto-restored
+ok: guard targets runtime PM only, restores auto on exit, starts before ModemManager
+===== end of audit =====

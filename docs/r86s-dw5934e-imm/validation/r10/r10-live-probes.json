@@ -1,0 +1,102 @@
+{
+  "observed_timezone": "UTC device clock; local timezone UTC+08:00",
+  "addresses_and_identifiers": "withheld",
+  "interface": "wwan0 / cellular",
+  "initial_probe": {
+    "utc": "2026-12-21T03:24:16Z",
+    "uptime_s": 7998,
+    "wwan0_ipv4_global": true,
+    "wwan0_ipv6_global": true,
+    "default_route_v4_count": 1,
+    "default_route_v6_count": 1,
+    "ipv4_icmp": {
+      "sent": 3,
+      "received": 2,
+      "loss_pct": 33,
+      "min_ms": 356,
+      "avg_ms": 397,
+      "max_ms": 397,
+      "note": "first just-after-recovery probe had transient loss and high latency"
+    },
+    "ipv4_https": {
+      "http_code": 200,
+      "total_s": 2.578088,
+      "bytes": 229
+    },
+    "ipv6_default_interface_ping_rc": 1,
+    "ipv6_default_interface_https_rc": 7,
+    "ipv6_default_interface_note": "selecting link-local source via -I wwan0/--interface wwan0 does not match source-specific default route"
+  },
+  "explicit_wwan_source_probe": {
+    "utc": "2026-12-21T03:24:54Z",
+    "uptime_s": 8036,
+    "wwan0_global_v6_prefix_length": 128,
+    "ipv6_source_address": "withheld",
+    "ipv4_icmp": {
+      "sent": 5,
+      "received": 5,
+      "loss_pct": 0,
+      "rc": 0,
+      "min_ms": 234.787,
+      "avg_ms": 281.765,
+      "max_ms": 304.29
+    },
+    "ipv4_https": {
+      "rc": 0,
+      "http_code": 200,
+      "total_s": 0.764318,
+      "bytes": 224
+    },
+    "ipv6_icmp": {
+      "sent": 3,
+      "received": 3,
+      "loss_pct": 0,
+      "rc": 0,
+      "min_ms": 260.388,
+      "avg_ms": 285.428,
+      "max_ms": 313.188
+    },
+    "ipv6_https": {
+      "rc": 0,
+      "http_code": 200,
+      "total_s": 0.854565,
+      "bytes": 252
+    }
+  },
+  "sustained_probe": {
+    "utc": "2026-12-21T03:29:11Z",
+    "uptime_s": 8293,
+    "wwan0_global_v6_prefix_length": 128,
+    "ipv4_icmp": {
+      "sent": 5,
+      "received": 5,
+      "loss_pct": 0,
+      "rc": 0,
+      "min_ms": 254.162,
+      "avg_ms": 318.973,
+      "max_ms": 469.775
+    },
+    "ipv4_https": {
+      "rc": 0,
+      "http_code": 200,
+      "total_s": 0.962352,
+      "bytes": 224
+    },
+    "ipv6_icmp": {
+      "sent": 3,
+      "received": 3,
+      "loss_pct": 0,
+      "rc": 0,
+      "min_ms": 216.362,
+      "avg_ms": 258.383,
+      "max_ms": 305.59
+    },
+    "ipv6_https": {
+      "rc": 0,
+      "http_code": 200,
+      "total_s": 0.819784,
+      "bytes": 255
+    },
+    "raw_aggregate_output": "r10-live-probes-round2.txt"
+  }
+}

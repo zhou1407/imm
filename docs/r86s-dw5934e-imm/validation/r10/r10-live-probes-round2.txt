@@ -1,0 +1,12 @@
+date_utc=2026-12-21T03:29:11Z uptime=8293 global_v6_present=yes prefix_len=128
+--- explicit source ping6 ---
+ping6_source_rc=0
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 216.362/258.383/305.590 ms
+--- explicit source curl6 ---
+https6_source_rc=0 code=200 total_s=0.819784 bytes=255
+--- HTTP v4 repeat ---
+ping4_repeat_rc=0
+5 packets transmitted, 5 packets received, 0% packet loss
+round-trip min/avg/max = 254.162/318.973/469.775 ms
+https4_repeat code=200 total_s=0.962352 bytes=224

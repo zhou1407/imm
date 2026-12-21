@@ -307,12 +307,13 @@ radio_recovery() {
 	# registration (access technology absent, registration idle/unknown).
 	# Netifd may autostart cellular before autonet calls ifup, so last_ifup is
 	# not guaranteed to exist. Track the first contiguous stalled observation.
-	# Once stalled for 75s (or 75s after a newer explicit ifup), request a
-	# bounded official ModemManager reset.  Never reset a modem with a
-	# radio/registration, and never exceed three recovery resets in one boot.
+	# Explicit ifup retries are not a new faulty observation: they must not move
+	# this timer. Once stalled for 75s, request a bounded official ModemManager
+	# reset. Never reset a modem with a radio/registration, and never exceed
+	# three recovery resets in one boot.
 	# A reset reboots the module firmware; this package never flashes firmware
 	# or touches sysfs/PCI bindings.
-	local iface="$1" modem="$2" facts state reg tech now=0 last=0 anchor=0 age count=0 last_reset=0 watch_since=0
+	local iface="$1" modem="$2" facts state reg tech now=0 age count=0 last_reset=0 watch_since=0
 	local watch="$STATE_DIR/radio-stall-since"
 	[ "$(cfg_get radio_recovery)" = '0' ] && { rm -f "$watch"; return 1; }
 	interface_up "$iface" && { rm -f "$watch"; return 1; }
@@ -331,11 +332,7 @@ radio_recovery() {
 		watch_since="$now"
 		echo "$watch_since" > "$watch" || return 1
 	fi
-	anchor="$watch_since"
-	last="$(cat "$STATE_DIR/last_ifup" 2>/dev/null || echo 0)"
-	case "$last" in ''|*[!0-9]*) last=0;; esac
-	[ "$last" -le "$anchor" ] || anchor="$last"
-	age=$((now - anchor))
+	age=$((now - watch_since))
 	[ "$age" -ge 75 ] || return 1
 	count="$(cat "$STATE_DIR/radio-reset-count" 2>/dev/null || echo 0)"
 	case "$count" in ''|*[!0-9]*) count=0;; esac

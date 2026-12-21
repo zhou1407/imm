@@ -22,5 +22,6 @@ config autonet 'main'
 	# Minimum seconds between explicit netifd ifup requests while disconnected.
 	option reconnect_interval '60'
 	# Bounded official reset for a cold-boot stall (enabled, no radio/registration).
-	# At most three per boot; set to '0' to disable automatic recovery.
+	# The 75s clock follows the contiguous stalled observation; retrying ifup
+	# does not reset it. At most three per boot, 120s apart; '0' disables recovery.
 	option radio_recovery '1'

@@ -1,0 +1,16 @@
+{
+  "apk": {
+    "bytes": 11031,
+    "sha256": "351163db6d8d54ea2d0a604e50b8fb4c2153809129deea187ad35e7e7a3d2b05"
+  },
+  "ext4_combined_efi_img_gz": {
+    "bytes": 146930421,
+    "sha256": "380c9c05055ad30c34acf62d17a3977267a22f7697b888e61f9a3f88de0107b9"
+  },
+  "ext4_rootfs_img_gz": {
+    "bytes": 139337539,
+    "sha256": "3a68616ef33cf71482a2a7eda8667efaa442eeaf8cc23e9c47060381c8cae6bb"
+  },
+  "build_exit_code": 0,
+  "build_end_local": "2026-12-21T10:24:51+08:00"
+}

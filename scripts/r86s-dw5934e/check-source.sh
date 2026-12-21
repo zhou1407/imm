@@ -98,10 +98,12 @@ if grep -Fq 'radio_recovery()' "$autonet_script" 2>/dev/null && \
    grep -Fq 'mmcli -m "$modem" --timeout=45 --reset' "$autonet_script" 2>/dev/null && \
    grep -Fq 'watch="$STATE_DIR/radio-stall-since"' "$autonet_script" 2>/dev/null && \
    grep -Fq 'echo "$watch_since" > "$watch" || return 1' "$autonet_script" 2>/dev/null && \
-   grep -Fq '[ "$last" -le "$anchor" ] || anchor="$last"' "$autonet_script" 2>/dev/null; then
-    echo 'ok: autonet r7 times bounded official MM reset from first observed stall'
+   grep -Fq 'age=$((now - watch_since))' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'local iface="$1" modem="$2" facts state reg tech now=0 age count=0 last_reset=0 watch_since=0' "$autonet_script" 2>/dev/null && \
+   ! grep -Fq 'anchor="$last"' "$autonet_script" 2>/dev/null; then
+    echo 'ok: autonet r10 times bounded official MM reset from contiguous stall, independent of ifup retries'
 else
-    note_fail "autonet missing R86S r7 stall timer or bounded cold-boot radio recovery: $autonet_script"
+    note_fail "autonet missing R86S r10 stall timer or bounded cold-boot radio recovery: $autonet_script"
 fi
 
 guard_script=package/dw5934e-autonet/files/usr/sbin/dw5934e-pm-guard

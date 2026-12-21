@@ -2,7 +2,7 @@
 
 本适配位于 **ImmortalWrt/IMM 原仓库 `zhou1407/imm` 的新分支 `r86s-dw5934e`**，基线是上游 `master` 的提交 `17ab03e3fba56debc927a54911b451a03331c5d9`（ImmortalWrt/IMM 6.18.67，2026-12-15）。相对基线该分支**只新增文件**，不修改 `master` 或 `photonicat2`。适配对象：**R86S（Intel N5105，x86_64）** 与 **Foxconn DW5934E / T99W640 / Qualcomm SDX72**（PCIe MHI，`105b:e11d` eSIM 或 `105b:e11e` 非 eSIM），用于替换原 FM350（MediaTek T7xx）模块。
 
-> **当前状态（2026-12-21）**：适配源码演进到 autonet 包 **r9**：在原有 MHI/ModemManager/netifd 自动拨号上，r8 增加只针对 R86S+DW5934E 的主机侧 runtime-PM 守护和可回退温控；r9 默认请求 `iptype=ipv4v6`、默认 `force_connection=0` 禁止 simple-connect 失败后的紧循环重启，联通默认 APN `3gnet` 沿用前序 r3。2026-12-20/21 的实机观察记录了冷启自动保护、真实 IPv4/IPv6 公网地址、ICMP 与 HTTPS 成功、一次 600 秒官方插件的 125.95 Mbit/s IPv4 下载及约 21.6 分钟连续观察，也保留了早期 MBIM/注册层失联、固件崩溃计数已达上限与原因未明的主机整体重启等边界；不能把限定观察窗写成无条件长期稳定。设备通过备份后热装运行 r9 源码/配置，APK 数据库仍显示早期镜像的 r3；最终 r9 镜像在独立构建树生成与审计，未重新整机刷写。没有改模块固件、IMEI、NV 或 FCC。详见 [r8/r9 稳定性与双栈实测](r8-r9稳定性与双栈实测.md)，早期证据见 [实机验证与 r7 自动恢复](实机验证与r7自动恢复.md)。
+> **当前状态（2026-12-21）**：适配源码演进到 autonet 包 **r10**。r8 增加只针对 R86S+DW5934E 的主机侧 runtime-PM 守护和可回退温控；r9 默认请求 `iptype=ipv4v6`、默认 `force_connection=0` 禁止 simple-connect 失败后的紧循环重启；r10 修正 r9 的连续停滞计时——恢复 75 秒门槛只从 `radio-stall-since` 计算，每约 60 秒的 ifup 重试不再把它无限推迟，同时保留同启动最多三次、120 秒冷却、已有射频/接口 up 不复位和官方 `mmcli --reset`。联通默认 APN `3gnet` 沿用前序 r3。2026-12-21 在已运行 r9 的 R86S 上备份后热装 r10，旧的连续停滞标记触发了一次有界官方 reset，随后自动恢复连接并实测 IPv4/IPv6 两族 ICMP、HTTPS。此前 r8/r9 的冷启保护、两族公网、一次 600 秒官方插件 125.95 Mbit/s IPv4 下载及约 21.6 分钟连续观察仍是独立历史证据；全程未改模组固件、IMEI、NV 或 FCC。设备为热装运行文件，APK 数据库仍显示早期镜像的 r3；r10 APK/镜像已独立构建审计但未再整机刷写。限定观察窗不能写成无条件长期稳定。详见 [r10 连续停滞恢复实测](r10连续停滞恢复实测.md)、[r8/r9 稳定性与双栈实测](r8-r9稳定性与双栈实测.md)，早期证据见 [实机验证与 r7 自动恢复](实机验证与r7自动恢复.md)。
 
 ## 交付内容
 
@@ -16,6 +16,7 @@
 | [参考来源与适用性](参考来源与适用性.md) | toolkit、LKML、lukejenkins/cellular、论坛的版本、许可、采纳/未采纳内容 |
 | [实机验证与 r7 自动恢复](实机验证与r7自动恢复.md) | 首次拨号缺陷、冷启动诊断、r5–r7 演进、官方 reset 边界、最终自动拨号/数据证据与 r7 镜像 SHA256 |
 | [r8/r9 稳定性与双栈实测](r8-r9稳定性与双栈实测.md) | 主机 runtime-PM 守护设计与温控回退、默认双栈与退避、冷启/长时空闲流量数据、重启限制及真机回退 |
+| [r10 连续停滞恢复实测](r10连续停滞恢复实测.md) | ifup 重试推迟恢复门槛的缺陷、最小计时修正、隔离回归/构建/真机官方 reset 恢复、双栈实测与备份回退 |
 | [上游同步与分支隔离](上游同步与分支隔离.md) | 原仓分支归属、只新增文件的边界、主线/分支同时合并上游的兼容方式、审计与无网络模拟结果 |
 
 ## 适配摘要
@@ -31,7 +32,7 @@
 - **不复用 FM350 栈**：分支自有的 `configs/r86s-dw5934e-imm.feeds.conf` 不含 qmodem，由构建脚本写到本地被忽略的 `feeds.conf`；上游跟踪的 `feeds.conf.default` 不改。配置中 qmodem 包/字符串清零；`kmod-mtk-t7xx` 未选；没有 FM350 专用修改或 QModem 补丁。
 - **不另写驱动**：IMM 6.18.67 的 `pci_generic.c` 已含 `mhi_foxconn_t99w640_info` 与 `mhi_foxconn_dw5934e_info`。原配置把 `kmod-mhi-pci-generic`/`MHI_WWAN_*` 关掉了，适配重点是打开正确的包选择。
 - **x86 专属内核补丁**：`target/linux/x86/patches-6.18/950-bus-mhi-host-pci_generic-dw5934e-autosuspend-5000ms.patch`，移植自 2026-10-16 LKML v2 候补系列（非上游已合入），只把 DW5934E 自动休眠延迟从 2000 ms 改为 5000 ms，可移除重建回退。
-- **架构无关控制面**：`package/dw5934e-autonet` 派生自 Angrtoy/dw5934e-5g-toolkit（MIT，提交 `3dd539...`）；init/status 保持上游原样。r4 修复 ModemManager `mmcli -K` 键尾空格与匿名 WAN 防火墙区查找，r5 补冷启 WWAN 端口重报与 netifd pending 保护，r6/r7 增加有界官方复位并修正停滞计时；r8 同包增加独立的 `dw5934e-pm-guard`，只对校验过 VID/PID/驱动的目标 PCI function 复施加 `power/control=on`，跨重枚举保持，CPU 包温连续两次 ≥80 °C、冷却不足或传感器异常/目标丢失时有界恢复 `auto`，停止服务也恢复 `auto`。r9 默认 APN `3gnet`、`iptype=ipv4v6`、`force_connection=0`，autonet 校验并传播合法的 iptype/退避值。它不写模块固件、NV/FCC/RF 或原始 AT/EDL，也不改其他 PCI 设备；设计、实测与回退见[稳定性与双栈实测](r8-r9稳定性与双栈实测.md)。
+- **架构无关控制面**：`package/dw5934e-autonet` 派生自 Angrtoy/dw5934e-5g-toolkit（MIT，提交 `3dd539...`）；init/status 保持上游原样。r4 修复 ModemManager `mmcli -K` 键尾空格与匿名 WAN 防火墙区查找，r5 补冷启 WWAN 端口重报与 netifd pending 保护，r6/r7 增加有界官方复位；r10 修正连续停滞计时；r8 同包增加独立的 `dw5934e-pm-guard`，只对校验过 VID/PID/驱动的目标 PCI function 复施加 `power/control=on`，跨重枚举保持，CPU 包温连续两次 ≥80 °C、冷却不足或传感器异常/目标丢失时有界恢复 `auto`，停止服务也恢复 `auto`。r9 默认 APN `3gnet`、`iptype=ipv4v6`、`force_connection=0`，autonet 校验并传播合法的 iptype/退避值。它不写模块固件、NV/FCC/RF 或原始 AT/EDL，也不改其他 PCI 设备；设计、实测与回退见[稳定性与双栈实测](r8-r9稳定性与双栈实测.md)。
 - **清理范围**：旧 QModem 配置与 overlay 文件需要清配置刷入才能移除；`r86s-flash.sh` 固定 `sysupgrade -n`，会把当前配置备份到独立的 U 盘目录后清配置刷入。不要恢复旧备份到新系统。
 - **唯一构建配置**：`configs/r86s-dw5934e-imm.config`（由原树 2026-12-18 最后构建的 `.config` 规范化，不是旧的 `r86s.config`）。
 - **上游同步隔离**：上游跟踪的 `README.md`、`feeds.conf.default` 等保持基线内容；构建与同步在本地未跟踪文件/临时目录完成。`check-upstream-sync.sh` 审计分支自基线起只新增文件，`simulate-upstream-sync.sh` 在临时仓库验证主线与适配分支同时合并上游后适配文件仍完整；`upstream-merge.yml` 不修改。详见[上游同步与分支隔离](上游同步与分支隔离.md)。
@@ -59,5 +60,5 @@
 ## 当前限制
 
 - 实机兼容性边界：已验证 ImmortalWrt SNAPSHOT r0-17ab03e3、Linux 6.18.67 x86_64、GoWin R86S/N5105、DW5934E `105b:e11d`（eSIM 变体）及一张中国联通卡/APN `3gnet`。实测过真实 IPv4 与 IPv6 地址、两族 ICMP 与 HTTPS；不同运营商/卡、e11e、其它固件版本和长期运行未验证。没有专用 signal-monitor LuCI 应用，IMEI 只读。
-- r8/r9 的主机侧策略显著改变了调度与连接表现，但冷启仍需一次有界官方复位、某次连接几分钟后仍可能被 detach；后续又出现未定位原因的主机整体重启。观察窗内没有新增自然 MHI crash，不等于已经证明模组固件、电源、热或硬件完全无问题，不要将 `force_connection=0` 或 guard 当作根治所有掉线。
-- 实机运行的是分支 r9 的持久热装文件/配置，APK 数据库仍记录 r3；最终 r9 镜像已构建审计但未再次整机刷写。改动前备份、私有原始日志与脱敏交付清单见稳定性报告；不要公开含 IMEI/ICCID/地址等原始诊断日志。
+- r8/r9/r10 的主机侧策略改善了调度与恢复，但底层固件/MHI 仍脆弱：2026-12-21 重新上线后的只读诊断记录到两轮自发 `firmware crashed (7)/(6)` 后重枚举；r10 本次官方 reset 本身也按 ModemManager 语义重启模组固件，日志 crash 行数从 4 增至 6。观察窗内没有继续增长，不等于已经证明模组固件、电源、热或硬件完全无问题；`force_connection=0`、guard 或 r10 reset 都不是根治所有掉线。
+- 实机运行的是分支 r10 的持久热装文件/配置，APK 数据库仍记录 r3；最终 r10 镜像已构建审计但未再次整机刷写。本次只重启 autonet 守护并由其执行一次官方 reset，未使用整机重启，也未证明冷启动或长期稳定。改动前备份、私有原始日志与脱敏交付清单见 r10 报告；不要公开含 IMEI/ICCID/地址等原始诊断日志。
