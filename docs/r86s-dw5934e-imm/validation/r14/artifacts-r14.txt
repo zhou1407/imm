@@ -1,0 +1,9 @@
+r14 incremental build final artifacts
+APK dw5934e-autonet-20260830-r14.apk 13540 bytes
+e717cb3cc52f2a7f9bf908b7612379cef7e5cbb8a7f7d48eaaaa4413779f9dcf  dw5934e-autonet-20260830-r14.apk
+rootfs.tar.gz 138850615 bytes
+f8ed3b02fe4c8a7ed2ee2c80c4af2a83814871e2c2a0e692f1343955cd7af0ed  immortalwrt-x86-64-generic-rootfs.tar.gz
+ext4-combined-efi.img.gz 146948124 bytes (built locally, NOT flashed)
+9dad10b213c2e7dd8c2c0ad6263290ac1c06fe4a861ff70d9a11a68897f36d23  immortalwrt-x86-64-generic-ext4-combined-efi.img.gz
+LuCI minified staged/rootfs JS 25e4a03aeec9595f04c57aabd06e935bf9110f7e921a0d82b5b5ee480ccb2c1e
+LuCI r3 source JS 106f72e9169a93cbb69bd6e060038ac821fd168ab98ba47234da94b6d2ea8f06

@@ -41,7 +41,7 @@ function setText(node, value) { node.textContent = value; }
 function ratLabel(r) { return ({ '5g': '5G', '4g': '4G', '3g': '3G', '2g': '2G' })[r] || txt(r, '—'); }
 function stateLabel(s, running) {
     if (!running) return '已停止';
-    return ({ connected: '已连接', connecting: '正在连接', 'netifd-setup-in-progress': '正在连接', 'recovering-radio': '正在恢复', 'radio-stall-since': '等待恢复', 'waiting-reconnect': '等待重连', 'retry-throttled': '等待下次重试', 'waiting-modemmanager': '等待模组', 'waiting-modem': '等待模组', disabled: '已停用', 'waiting-sim-pin': '等待 SIM PIN' })[s] || txt(s, '运行中');
+    return ({ connected: '已连接', connecting: '正在连接', 'netifd-setup-in-progress': '正在连接', 'recovering-radio': '正在恢复', 'radio-stall-since': '等待恢复', 'waiting-reconnect': '等待重连', 'retry-throttled': '等待下次重试', 'waiting-modemmanager': '等待模组', 'waiting-modem': '等待模组', 'recovering-modemmanager': '正在重启模组服务', 'waiting-mhi-init': '等待 MHI 初始化', 'recovering-mhi-init': '正在恢复 MHI 启动', disabled: '已停用', 'waiting-sim-pin': '等待 SIM PIN' })[s] || txt(s, '运行中');
 }
 function guardLabel(s) {
     return ({ protecting: '温控保护生效', 'temp-cooldown': '温控冷却中', 'safety-stopped': '温控已停止保护', 'waiting-sensor': '等待温度传感器', 'waiting-device': '等待目标设备', 'not-running': '温控守护未运行' })[s] || txt(s, '温控状态未知');

@@ -1,0 +1,33 @@
+ok: 60s retry still reaches one bounded reset by 80s (1)
+ok: reset is requested at the 75s threshold (10075)
+ok: ifup actually retried before reset (2 calls)
+ok: interface up: recovery declines (1)
+ok: interface up clears stall marker
+ok: interface up: no reset (0)
+ok: new stall after up uses fresh anchor (not stale) (0)
+ok: fresh stall resets after its own 75 seconds (20176)
+ok: registered modem declines reset (1)
+ok: registration clears marker and sends no reset
+ok: radio technology declines reset (1)
+ok: radio technology clears marker and sends no reset
+ok: radio_recovery=0 declines reset (1)
+ok: disabled recovery clears marker and sends no reset
+ok: three-reset ceiling per boot (3)
+ok: attempt times follow age/cooldown (60075 60195 60315)
+ok: every cooldown at least 120s
+ok: count marker persisted (3)
+ok: last attempt marker persisted (60315)
+ok: failed blocking resets remain capped at three (3)
+ok: failure attempts are counted before returning (70080 70215 70350)
+ok: all three recorded calls exercised the failing path
+ok: failed reset still leaves bounded persisted count (3)
+ok: recovery stops once radio returns (1)
+ok: recovered radio clears stall marker
+ok: pending setup is not interrupted by ifup (0)
+ok: pending state/detail preserved (state=connecting detail=netifd-setup-in-progress)
+ok: pending cleared: first retry allowed by interval (1)
+ok: sub-interval retry remains throttled (1)
+ok: retry resumes after 60s (2)
+ok: ifup helper reports connected (0)
+ok: connected state/detail preserved (state=connected detail=netifd-interface-up)
+RESULT: 32 passed, 0 failed

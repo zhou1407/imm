@@ -27,7 +27,9 @@ config autonet 'main'
 	# three resets per boot, 120s apart. Settled disabled for 30s: at most three
 	# enables per boot, 120s apart (a separate budget). Missing enumeration on
 	# native MHI for 90s: at most two ModemManager service restarts per boot,
-	# 180s apart (a third separate budget). '0' disables enable/reset requests
-	# and the service-restart recovery;
+	# 180s apart (a third separate budget). A native-bound DW5934E stuck in
+	# MHI READY/INVALID_EE with no MBIM node for 180s gets at most one standard
+	# PCI function reset per boot (a fourth separate budget). '0' disables
+	# enable/reset, service-restart and MHI-initialization recovery;
 	# it does not bypass the r8/r9 host runtime-PM guard or change the APN.
 	option radio_recovery '1'

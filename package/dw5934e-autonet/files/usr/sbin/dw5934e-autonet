@@ -1,6 +1,6 @@
 #!/bin/sh
 # DW5934e AutoNet: conservative ModemManager/netifd orchestration.
-# No raw AT, sysfs writes, PCI override/manual driver attach, firmware flashing, or network download occurs here. With radio_recovery enabled, the recoverers may request a bounded official ModemManager enable for a settled disabled modem, a bounded official reset for an enabled/searching modem stalled without a usable radio, or restart only the ModemManager service when an already-present native MHI stack is not enumerated.
+# No raw AT, PCI driver override/manual rebind, firmware flashing, or network download occurs here. With radio_recovery enabled, the recoverers may request a bounded official ModemManager enable for a settled disabled modem, a bounded official reset for an enabled/searching modem stalled without a usable radio, restart only the ModemManager service when an already-present native MHI stack is not enumerated, or perform one bounded standard PCI function reset when the supported native driver is bound but MHI stays before mission mode.
 
 NAME='dw5934e-autonet'
 CONFIG='dw5934e-autonet'
@@ -9,6 +9,8 @@ STATE_FILE="$STATE_DIR/state"
 PCI_VENDOR='0x105b'
 PCI_DEVICE_ESIM='0xe11d'
 PCI_DEVICE_NON_ESIM='0xe11e'
+SYS_PCI='/sys/bus/pci/devices'
+MHI_DEBUGFS='/sys/kernel/debug/mhi'
 
 log() { logger -t "$NAME" -- "$*"; }
 
@@ -56,7 +58,36 @@ load_matching_modules() {
 }
 
 pci_driver_for() {
-	readlink -f "/sys/bus/pci/devices/$1/driver" 2>/dev/null || true
+	readlink -f "$SYS_PCI/$1/driver" 2>/dev/null || true
+}
+
+valid_target_pci() {
+	# Never expand a path or write a reset file for an unvalidated BDF.
+	local bdf="$1" vendor device
+	case "$bdf" in
+		[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]:[0-9a-fA-F][0-9a-fA-F]:[0-9a-fA-F][0-9a-fA-F].[0-7]) ;;
+		*) return 1 ;;
+	esac
+	[ -r "$SYS_PCI/$bdf/vendor" ] && [ -r "$SYS_PCI/$bdf/device" ] || return 1
+	vendor="$(cat "$SYS_PCI/$bdf/vendor" 2>/dev/null)"
+	device="$(cat "$SYS_PCI/$bdf/device" 2>/dev/null)"
+	[ "$vendor" = "$PCI_VENDOR" ] || return 1
+	case "$device" in "$PCI_DEVICE_ESIM"|"$PCI_DEVICE_NON_ESIM") return 0;; *) return 1;; esac
+}
+
+mhi_ready_stall() {
+	# Require the exact native controller under this endpoint and the stalled
+	# pre-mission states observed after cold boot.  A missing link/debugfs file,
+	# another driver, or any other MHI state is never a reason to reset.
+	local bdf="$1" link instance state
+	[ -e "$SYS_PCI/$bdf/mhi0" ] || return 1
+	link="$(readlink -f "$SYS_PCI/$bdf/mhi0" 2>/dev/null)" || return 1
+	instance="${link##*/}"
+	case "$instance" in mhi[0-9]*) ;; *) return 1;; esac
+	case "${instance#mhi}" in ''|*[!0-9]*) return 1;; esac
+	state="$(cat "$MHI_DEBUGFS/$instance/state" 2>/dev/null)" || return 1
+	case "$state" in *'MHI state: READY'*) ;; *) return 1;; esac
+	case "$state" in *'EE: INVALID_EE'*) return 0;; *) return 1;; esac
 }
 
 have_mbim_node() {
@@ -481,6 +512,60 @@ modemmanager_service_recovery() {
 	return 0
 }
 
+mhi_initialization_recovery() {
+	# R86S/DW5934E native cold boot can bind mhi-pci-generic, create only
+	# debugfs, and stay in READY/INVALID_EE before mission mode.  r13 waits
+	# forever in that case because there is no MBIM node yet.  For this exact
+	# supported endpoint, with the native driver still bound and the observed
+	# ready-but-invalid state contiguous for 180s, issue one standard PCI
+	# function reset per boot.  Count it before the blocking sysfs write.  The
+	# normal kernel probe then creates the WWAN ports and r13 handles them.
+	# This is not a driver override/rebind and does not touch firmware/NV/EFS.
+	local bdf="$1" driver="$2" now=0 watch_since=0 age=0 count=0
+	local watch="$STATE_DIR/mhi-init-stall-since"
+	local reset="$SYS_PCI/$bdf/reset"
+	[ "$(cfg_get radio_recovery)" = '0' ] && { rm -f "$watch"; return 1; }
+	[ "${driver##*/}" = 'mhi-pci-generic' ] || { rm -f "$watch"; return 1; }
+	valid_target_pci "$bdf" || { rm -f "$watch"; return 1; }
+	[ -w "$reset" ] || { rm -f "$watch"; return 1; }
+	mhi_ready_stall "$bdf" || { rm -f "$watch"; return 1; }
+	now="$(date +%s 2>/dev/null || echo 0)"
+	case "$now" in ''|*[!0-9]*) return 1;; esac
+	# A corrupt or already-spent counter fails closed: never create a second
+	# reset opportunity by discarding an unreadable persistent marker.
+	count="$(cat "$STATE_DIR/mhi-init-reset-count" 2>/dev/null || echo 0)"
+	case "$count" in ''|*[!0-9]*) count=1;; esac
+	if [ "$count" -ge 1 ]; then
+		state_set 'waiting-mhi-init' 'native-mhi-reset-exhausted'
+		return 0
+	fi
+	watch_since="$(cat "$watch" 2>/dev/null || echo 0)"
+	case "$watch_since" in ''|*[!0-9]*) watch_since=0;; esac
+	if [ "$watch_since" -le 0 ]; then
+		watch_since="$now"
+		echo "$watch_since" > "$watch" || return 1
+	fi
+	age=$((now - watch_since))
+	if [ "$age" -lt 180 ]; then
+		state_set 'waiting-mhi-init' 'native-mhi-init-grace'
+		return 0
+	fi
+	# Recheck both conditions after waiting, then persist the only attempt
+	# before the sysfs write can block for tens of seconds.
+	mhi_ready_stall "$bdf" || { rm -f "$watch"; return 1; }
+	[ "$(basename "$(pci_driver_for "$bdf")")" = 'mhi-pci-generic' ] || { rm -f "$watch"; return 1; }
+	echo $((count + 1)) > "$STATE_DIR/mhi-init-reset-count" || { rm -f "$watch"; return 1; }
+	echo "$now" > "$STATE_DIR/mhi-init-reset-last" || { rm -f "$watch"; return 1; }
+	rm -f "$watch"
+	state_set 'recovering-mhi-init' 'native-pci-function-reset-requested'
+	if printf '1\n' 2>/dev/null > "$reset"; then
+		state_set 'recovering-mhi-init' 'native-pci-function-reset-completed'
+	else
+		state_set 'recovering-mhi-init' 'native-pci-function-reset-failed'
+	fi
+	return 0
+}
+
 maybe_ifup() {
 	local iface="$1" interval="$2" now last=0
 	interface_up "$iface" && { state_set 'connected' 'netifd-interface-up'; return 0; }
@@ -499,7 +584,7 @@ maybe_ifup() {
 run_once() {
 	local enabled iface apn pin roaming iptype force interval bdf driver pair modem sysdev state sim
 	enabled="$(cfg_get enabled)"; [ -n "$enabled" ] || enabled=1
-	[ "$enabled" = '1' ] || { rm -f "$STATE_DIR/mm-missing-since"; state_set 'disabled' 'uci-disabled'; return 0; }
+	[ "$enabled" = '1' ] || { rm -f "$STATE_DIR/mm-missing-since" "$STATE_DIR/mhi-init-stall-since"; state_set 'disabled' 'uci-disabled'; return 0; }
 	iface="$(cfg_get interface)"; [ -n "$iface" ] || iface='cellular'
 	apn="$(cfg_get apn)"; pin="$(cfg_get pincode)"
 	roaming="$(cfg_get allow_roaming)"; [ "$roaming" = '1' ] || roaming='0'
@@ -517,11 +602,17 @@ run_once() {
 	}
 	/etc/init.d/modemmanager start >/dev/null 2>&1 || true
 	load_matching_modules
-	bdf="$(find_dw_bdf)" || { rm -f "$STATE_DIR/mm-missing-since"; state_set 'waiting-pci' '105b:e11d-or-e11e-not-enumerated'; return 0; }
+	bdf="$(find_dw_bdf)" || { rm -f "$STATE_DIR/mm-missing-since" "$STATE_DIR/mhi-init-stall-since"; state_set 'waiting-pci' '105b:e11d-or-e11e-not-enumerated'; return 0; }
 	driver="$(pci_driver_for "$bdf")"
-	[ -n "$driver" ] || { rm -f "$STATE_DIR/mm-missing-since"; state_set 'waiting-mhi-driver' "pci-$bdf-unbound"; return 0; }
+	[ -n "$driver" ] || { rm -f "$STATE_DIR/mm-missing-since" "$STATE_DIR/mhi-init-stall-since"; state_set 'waiting-mhi-driver' "pci-$bdf-unbound"; return 0; }
 	report_existing_target_wwan "$bdf"
-	have_mbim_node || { rm -f "$STATE_DIR/mm-missing-since"; state_set 'waiting-mbim-node' "pci-$bdf-driver-bound"; return 0; }
+	if ! have_mbim_node; then
+		rm -f "$STATE_DIR/mm-missing-since"
+		if mhi_initialization_recovery "$bdf" "$driver"; then return 0; fi
+		state_set 'waiting-mbim-node' "pci-$bdf-driver-bound"
+		return 0
+	fi
+	rm -f "$STATE_DIR/mhi-init-stall-since"
 	if ! pair="$(find_dw_modem "$bdf")"; then
 		modemmanager_service_recovery "$bdf" "$driver" || state_set 'waiting-modemmanager' "pci-$bdf-not-managed-or-device-physdev-mismatch"
 		return 0

@@ -1,0 +1,207 @@
+{
+  "schema": "r86s-dw5934e-stability-summary-v1",
+  "source_basis": "sanitized periodic device telemetry; no IP addresses or subscriber identifiers",
+  "sample_count": 191,
+  "first_sample_utc": "2026-12-22T10:19:49Z",
+  "last_sample_utc": "2026-12-22T10:54:39Z",
+  "first_sample_local": "2026-12-22 18:19:49 +0800",
+  "last_sample_local": "2026-12-22 18:54:39 +0800",
+  "window_seconds": 2090,
+  "uptime_first": 501.0,
+  "uptime_last": 2589.0,
+  "boot_prefixes": [
+    "2395f85f"
+  ],
+  "sampling": {
+    "interval_target_s": 10,
+    "median_observed_gap_s": 10.0,
+    "min_gap_s": 10,
+    "max_gap_s": 17,
+    "gaps_gt_13s": 6
+  },
+  "healthy_interval_stats": {
+    "count": 1,
+    "combined_observed_span_seconds": 2090,
+    "percent_of_sample_window": 100.0,
+    "longest_observed_span_seconds": 2090
+  },
+  "health_definition": "connected autonet + connected ModemManager + if_up=true + IPv4 count > 0 + IPv6 count > 0 + enabled=1",
+  "healthy_samples": 191,
+  "unhealthy_samples": 0,
+  "healthy_sample_percent": 100.0,
+  "healthy_intervals": [
+    {
+      "first": "2026-12-22T10:19:49Z",
+      "last": "2026-12-22T10:54:39Z",
+      "first_epoch": 1797934789,
+      "last_epoch": 1797936879,
+      "observed_span_seconds": 2090,
+      "samples": 191,
+      "open_ended_at_window_end": true
+    }
+  ],
+  "unhealthy_rows": [],
+  "counts": {
+    "autonet_state": {
+      "connected": 191
+    },
+    "mm_state": {
+      "connected": 191
+    },
+    "mm_reg": {
+      "home": 191
+    },
+    "mm_tech": {
+      "5gnr": 191
+    },
+    "pci_driver": {
+      "mhi-pci-generic": 191
+    },
+    "pm_control": {
+      "on": 191
+    },
+    "pm_status": {
+      "active": 191
+    },
+    "guard_status": {
+      "protecting": 191
+    },
+    "guard_mode": {
+      "protect": 191
+    },
+    "enabled": {
+      "1": 191
+    },
+    "main_apn": {
+      "3gnet": 191
+    },
+    "main_iptype": {
+      "ipv4v6": 191
+    },
+    "net_apn": {
+      "3gnet": 191
+    },
+    "net_iptype": {
+      "ipv4v6": 191
+    },
+    "net_proto": {
+      "modemmanager": 191
+    }
+  },
+  "numeric": {
+    "guard_temp_c_min": 34.0,
+    "guard_temp_c_max": 39.0,
+    "guard_trips_values": [
+      "0"
+    ],
+    "guard_reapply_values": [
+      2
+    ],
+    "crash_lines_values": [
+      2
+    ],
+    "reset_count_values": [
+      "1"
+    ],
+    "enable_count_values": [
+      "-"
+    ],
+    "service_restart_count_values": [
+      "-"
+    ],
+    "mhi_pm_values": [
+      "M0__2_M2__0_M3__0_device_wake__0_pending_packets__0",
+      "M0__2_M2__0_M3__0_device_wake__0_pending_packets__1",
+      "M0__2_M2__0_M3__0_device_wake__0_pending_packets__4",
+      "M0__2_M2__0_M3__0_device_wake__0_pending_packets__8",
+      "M0__2_M2__0_M3__0_device_wake__0_pending_packets__88",
+      "M0__2_M2__0_M3__0_device_wake__0_pending_packets__9"
+    ],
+    "ipv4_count_values": [
+      "1"
+    ],
+    "ipv6_count_values": [
+      "1"
+    ]
+  },
+  "probes": {
+    "total_rounds": 64,
+    "all_four_ok_rounds": 61,
+    "all_four_ok_percent": 95.31,
+    "p4_ok": 64,
+    "p6_ok": 64,
+    "http4_200": 64,
+    "http6_200": 61,
+    "failed_probe_utc": [
+      "2026-12-22T10:22:03Z",
+      "2026-12-22T10:46:38Z",
+      "2026-12-22T10:47:15Z"
+    ],
+    "failed_probe_details": [
+      {
+        "utc": "2026-12-22T10:22:03Z",
+        "local": "2026-12-22 18:22:03 +0800",
+        "epoch": 1797934923,
+        "uptime": 633.0,
+        "p4": "OK",
+        "p6": "OK",
+        "h4": "200/0",
+        "h6": "000/28"
+      },
+      {
+        "utc": "2026-12-22T10:46:38Z",
+        "local": "2026-12-22 18:46:38 +0800",
+        "epoch": 1797936398,
+        "uptime": 2109.0,
+        "p4": "OK",
+        "p6": "OK",
+        "h4": "200/0",
+        "h6": "000/28"
+      },
+      {
+        "utc": "2026-12-22T10:47:15Z",
+        "local": "2026-12-22 18:47:15 +0800",
+        "epoch": 1797936435,
+        "uptime": 2146.0,
+        "p4": "OK",
+        "p6": "OK",
+        "h4": "200/0",
+        "h6": "000/28"
+      }
+    ]
+  },
+  "state_transitions": [
+    {
+      "epoch": "1797934789",
+      "uptime": "501",
+      "autonet_state": "connected",
+      "autonet_detail": "netifd-interface-up",
+      "autonet_updated": "1797934783",
+      "enabled": "1",
+      "mm_state": "connected",
+      "mm_reg": "home",
+      "mm_tech": "5gnr",
+      "if_up": "true",
+      "if_pending": "false",
+      "ipv4_count": "1",
+      "ipv6_count": "1",
+      "pci_driver": "mhi-pci-generic",
+      "pm_control": "on",
+      "pm_status": "active",
+      "guard_status": "protecting",
+      "guard_mode": "protect",
+      "temp_mc": "35000",
+      "guard_trips": "0",
+      "guard_reapply": "2",
+      "guard_mhi_pm": "M0__2_M2__0_M3__0_device_wake__0_pending_packets__0",
+      "crash_lines": "2",
+      "reset_count": "1",
+      "reset_last": "1797934672",
+      "enable_count": "-",
+      "enable_last": "-",
+      "service_restart_count": "-",
+      "service_restart_last": "-",
+      "utc": "2026-12-22T10:19:49Z"
+    }
+  ]
+}

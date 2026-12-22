@@ -1,0 +1,68 @@
+Derived from the final r14 build audit log; only assertion results, no private paths.
+
+NO_FATAL_PATTERN_CURRENT_BUILD
+EXTRACT_RC=0
+MATCH_APK etc/init.d/dw5934e-pm-guard 2c0aafeb283d185dd5c76ee685108ca9ad580842ce1e5dadd650f1ce36562465
+MATCH_APK etc/init.d/dw5934e-autonet 201892933996f249a97b0a479c5939006841263661c15c399ab779bd30405545
+MATCH_APK etc/config/dw5934e-pm-guard e5db16846c0607795e3139fec2c6b9d2a4c6a05e2b5ae902d6758f191dd0111a
+MATCH_APK etc/config/dw5934e-autonet 01b9afe75e4839d091b97986581ce898142d2faa77bc1b89f8ce3bc5fd44123e
+MATCH_APK usr/sbin/dw5934e-autonet-status 4035bc1253fba56d8397398fde63eb3349982d8b43ab8b5f5bffb901c537057b
+MATCH_APK usr/sbin/dw5934e-pm-guard 32c64c44286d5758d7a46be7c98cdbbd8d465b7169e29648bc9807ef36a003b4
+MATCH_APK usr/sbin/dw5934e-autonet 89b37592eca5c154f83d361d83226418c0b60ff44a2a3ec216e4ec05a45f3dec
+GUARD_RUNTIME_UNCHANGED
+MM_ENABLE_HELPER_PRESENT
+OFFICIAL_ENABLE_CALL_PRESENT
+DISABLED_GRACE_30_PRESENT
+RADIO_RECOVERY_DEFAULT_1
+MM_SERVICE_RECOVERY_HELPER_PRESENT
+ONE_BOUNDED_MM_SERVICE_RESTART_CALL
+ONE_RESET_CALL
+ONE_ENABLE_CALL
+SEARCHING_STALL_INCLUDED
+R14_FEATURE [ "$age" -lt 90 ]
+R14_FEATURE [ "$count" -ge 2 ]
+R14_FEATURE [ $((now - last_restart)) -lt 180 ]
+R14_FEATURE mm-service-restart-count
+R14_FEATURE mm-service-restart-last
+R14_FEATURE modemmanager-service-restart-completed
+R14_FEATURE modemmanager-service-restart-failed
+PACKAGE_RELEASE_14_SOURCE
+ONE_BOUNDED_PCI_RESET_WRITE
+R14_FEATURE mhi_initialization_recovery()
+R14_FEATURE mhi_ready_stall()
+R14_FEATURE valid_target_pci()
+R14_FEATURE MHI state: READY
+R14_FEATURE EE: INVALID_EE
+R14_FEATURE [ "$age" -lt 180 ]
+R14_FEATURE if [ "$count" -ge 1 ]; then
+R14_FEATURE mhi-init-stall-since
+R14_FEATURE mhi-init-reset-count
+R14_FEATURE mhi-init-reset-last
+R14_FEATURE native-pci-function-reset-completed
+R14_FEATURE native-pci-function-reset-failed
+R14_FEATURE native-mhi-reset-exhausted
+R14_FEATURE if mhi_initialization_recovery "$bdf" "$driver"; then return 0; fi
+R14_LUCI_ROOTFS_MATCHES_STAGED 25e4a03aeec9595f04c57aabd06e935bf9110f7e921a0d82b5b5ee480ccb2c1e
+MATCH_SOURCE usr/sbin/dw5934e-autonet
+MATCH_STAGED usr/sbin/dw5934e-autonet
+MATCH_ROOTFS usr/sbin/dw5934e-autonet 89b37592eca5c154f83d361d83226418c0b60ff44a2a3ec216e4ec05a45f3dec
+MATCH_SOURCE usr/sbin/dw5934e-pm-guard
+MATCH_STAGED usr/sbin/dw5934e-pm-guard
+MATCH_ROOTFS usr/sbin/dw5934e-pm-guard 32c64c44286d5758d7a46be7c98cdbbd8d465b7169e29648bc9807ef36a003b4
+MATCH_SOURCE usr/sbin/dw5934e-autonet-status
+MATCH_STAGED usr/sbin/dw5934e-autonet-status
+MATCH_ROOTFS usr/sbin/dw5934e-autonet-status 4035bc1253fba56d8397398fde63eb3349982d8b43ab8b5f5bffb901c537057b
+MATCH_SOURCE etc/config/dw5934e-autonet
+MATCH_STAGED etc/config/dw5934e-autonet
+MATCH_ROOTFS etc/config/dw5934e-autonet 01b9afe75e4839d091b97986581ce898142d2faa77bc1b89f8ce3bc5fd44123e
+MATCH_SOURCE etc/config/dw5934e-pm-guard
+MATCH_STAGED etc/config/dw5934e-pm-guard
+MATCH_ROOTFS etc/config/dw5934e-pm-guard e5db16846c0607795e3139fec2c6b9d2a4c6a05e2b5ae902d6758f191dd0111a
+MATCH_SOURCE etc/init.d/dw5934e-autonet
+MATCH_STAGED etc/init.d/dw5934e-autonet
+MATCH_ROOTFS etc/init.d/dw5934e-autonet 201892933996f249a97b0a479c5939006841263661c15c399ab779bd30405545
+MATCH_SOURCE etc/init.d/dw5934e-pm-guard
+MATCH_STAGED etc/init.d/dw5934e-pm-guard
+MATCH_ROOTFS etc/init.d/dw5934e-pm-guard 2c0aafeb283d185dd5c76ee685108ca9ad580842ce1e5dadd650f1ce36562465
+NO_ALT_STACK_PATH_IN_ROOTFS
+FINAL_AUDIT_FAIL=0

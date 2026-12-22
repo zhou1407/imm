@@ -360,5 +360,173 @@ assert_eq 'out-of-tree mhi_q is outside service recovery scope' '1' "$rc"
 assert_eq 'out-of-tree mhi_q never restarts MM service' '0' "$(restart_count)"
 if [ ! -e "$STATE_DIR/mm-missing-since" ]; then pass 'out-of-tree driver clears stale missing-MM anchor'; else fail 'out-of-tree driver retained missing-MM anchor'; fi
 
+# ---- r14: native MHI pre-mission initialization stall recovery. ----
+# All PCI/MHI files below are synthetic regular files below TMP.  No real
+# sysfs path, reset attribute, device node or driver binding is used.
+SYS_PCI="$TMP/sys-pci"
+MHI_DEBUGFS="$TMP/mhi-debug"
+FAKE_BDF='0000:04:00.0'
+NATIVE_DRIVER='/sys/bus/pci/drivers/mhi-pci-generic'
+RESET_FILE="$SYS_PCI/$FAKE_BDF/reset"
+fake_native_stall() {
+	rm -rf "$SYS_PCI" "$MHI_DEBUGFS" "$TMP/fake-drivers"
+	mkdir -p "$SYS_PCI/$FAKE_BDF/mhi0" "$MHI_DEBUGFS/mhi0" "$TMP/fake-drivers/mhi-pci-generic" "$TMP/fake-drivers/mhi_q"
+	printf '0x105b\n' > "$SYS_PCI/$FAKE_BDF/vendor"
+	printf '0xe11d\n' > "$SYS_PCI/$FAKE_BDF/device"
+	ln -s "$TMP/fake-drivers/mhi-pci-generic" "$SYS_PCI/$FAKE_BDF/driver"
+	printf 'PM state: POWER ON RESET Device: Inactive MHI state: READY EE: INVALID_EE wake: false\n' > "$MHI_DEBUGFS/mhi0/state"
+	: > "$RESET_FILE"
+}
+assert_no_reset_action() {
+	[ ! -s "$RESET_FILE" ] && pass "$1 reset attribute untouched" || fail "$1 wrote reset attribute"
+	[ ! -e "$STATE_DIR/mhi-init-reset-count" ] && pass "$1 did not spend reset budget" || fail "$1 counted a reset attempt"
+}
+
+# 19. Exact stall is observed, then one standard reset after a fresh 180s grace.
+reset_world 1000000
+fake_native_stall
+mhi_initialization_recovery "$FAKE_BDF" "$NATIVE_DRIVER"
+assert_eq 'MHI ready/invalid first observation is visible grace' 'state=waiting-mhi-init detail=native-mhi-init-grace' "$(state_summary)"
+assert_eq 'MHI initialization grace starts at first observation' '1000000' "$(cat "$STATE_DIR/mhi-init-stall-since" 2>/dev/null)"
+assert_no_reset_action 'first stall observation'
+FAKE_NOW=1000179; mhi_initialization_recovery "$FAKE_BDF" "$NATIVE_DRIVER"
+assert_eq 'MHI reset still quiet at 179s' 'state=waiting-mhi-init detail=native-mhi-init-grace' "$(state_summary)"
+assert_no_reset_action '179s observation'
+FAKE_NOW=1000180; mhi_initialization_recovery "$FAKE_BDF" "$NATIVE_DRIVER"
+assert_eq 'standard PCI function reset completes at 180s' 'state=recovering-mhi-init detail=native-pci-function-reset-completed' "$(state_summary)"
+assert_eq 'only value 1 is written to PCI reset attribute' '1' "$(cat "$RESET_FILE")"
+assert_eq 'MHI reset attempt counted before return' '1' "$(cat "$STATE_DIR/mhi-init-reset-count" 2>/dev/null)"
+assert_eq 'MHI reset timestamp persisted' '1000180' "$(cat "$STATE_DIR/mhi-init-reset-last" 2>/dev/null)"
+assert_eq 'MHI recovery issues no MM enable/reset command' '0' "$(mm_count)"
+assert_eq 'MHI recovery issues no ifup or MM service restart' '0 0' "$(restart_count) $IFUP_COUNT"
+[ ! -e "$STATE_DIR/mhi-init-stall-since" ] && pass 'attempt consumption clears MHI initialization anchor' || fail 'consumed MHI anchor survived'
+[ ! -e "$STATE_DIR/radio-reset-count" ] && [ ! -e "$STATE_DIR/mm-enable-count" ] && [ ! -e "$STATE_DIR/mm-service-restart-count" ] && pass 'MHI initialization budget is separate from all MM budgets' || fail 'MHI initialization reset charged another budget'
+
+# 20. Once spent in this boot, it stays quiet even on the same stalled input.
+printf 'UNTOUCHED\n' > "$RESET_FILE"
+FAKE_NOW=1000200; mhi_initialization_recovery "$FAKE_BDF" "$NATIVE_DRIVER"
+assert_eq 'spent MHI initialization budget is explicit and quiet' 'state=waiting-mhi-init detail=native-mhi-reset-exhausted' "$(state_summary)"
+assert_eq 'spent budget writes nothing to reset attribute' 'UNTOUCHED' "$(cat "$RESET_FILE")"
+assert_eq 'budget stays one after another stalled observation' '1' "$(cat "$STATE_DIR/mhi-init-reset-count" 2>/dev/null)"
+
+# 21. Both exact supported DW5934E IDs qualify, but only when MHI is truly ready/invalid.
+reset_world 1010000
+fake_native_stall
+printf '0xe11e\n' > "$SYS_PCI/$FAKE_BDF/device"
+mhi_initialization_recovery "$FAKE_BDF" "$NATIVE_DRIVER"
+FAKE_NOW=1010180; mhi_initialization_recovery "$FAKE_BDF" "$NATIVE_DRIVER"
+assert_eq 'e11e variant accepts the same exact stalled endpoint' '1' "$(cat "$STATE_DIR/mhi-init-reset-count" 2>/dev/null)"
+assert_eq 'e11e variant writes only bounded reset value' '1' "$(cat "$RESET_FILE")"
+reset_world 1020000
+fake_native_stall
+printf '0x9999\n' > "$SYS_PCI/$FAKE_BDF/device"
+printf '1090000\n' > "$STATE_DIR/mhi-init-stall-since"
+FAKE_NOW=1020000
+if mhi_initialization_recovery "$FAKE_BDF" "$NATIVE_DRIVER"; then rc=0; else rc=$?; fi
+assert_eq 'unknown device ID declines MHI reset' '1' "$rc"
+assert_no_reset_action 'unknown device ID'
+[ ! -e "$STATE_DIR/mhi-init-stall-since" ] && pass 'unknown device ID clears stale MHI anchor' || fail 'unknown device ID kept anchor'
+reset_world 1030000
+fake_native_stall
+printf 'PM state: M0 Device: Active MHI state: M0 EE: MISSION MODE wake: false\n' > "$MHI_DEBUGFS/mhi0/state"
+printf '1020000\n' > "$STATE_DIR/mhi-init-stall-since"
+FAKE_NOW=1030000
+if mhi_initialization_recovery "$FAKE_BDF" "$NATIVE_DRIVER"; then rc=0; else rc=$?; fi
+assert_eq 'active mission-mode MHI is outside initialization recovery scope' '1' "$rc"
+assert_no_reset_action 'active mission-mode MHI'
+[ ! -e "$STATE_DIR/mhi-init-stall-since" ] && pass 'healthy mission-mode observation clears stale MHI anchor' || fail 'healthy MHI observation kept anchor'
+reset_world 1040000
+fake_native_stall
+printf 'PM state: READY Device: Inactive MHI state: READY EE: SBL MODE wake: false\n' > "$MHI_DEBUGFS/mhi0/state"
+printf '1030000\n' > "$STATE_DIR/mhi-init-stall-since"
+FAKE_NOW=1040000
+if mhi_initialization_recovery "$FAKE_BDF" "$NATIVE_DRIVER"; then rc=0; else rc=$?; fi
+assert_eq 'READY with another execution environment is never reset' '1' "$rc"
+assert_no_reset_action 'READY/SBL MHI'
+
+# 22. Driver, switch, debugfs availability and malformed BDF are strict vetoes.
+reset_world 1050000
+fake_native_stall
+printf '1040000\n' > "$STATE_DIR/mhi-init-stall-since"
+FAKE_NOW=1050000
+if mhi_initialization_recovery "$FAKE_BDF" /sys/bus/pci/drivers/mhi_q; then rc=0; else rc=$?; fi
+assert_eq 'out-of-tree driver argument is outside MHI initialization recovery' '1' "$rc"
+assert_no_reset_action 'mhi_q driver argument'
+reset_world 1051000
+fake_native_stall
+printf '1040000\n' > "$STATE_DIR/mhi-init-stall-since"
+rm -f "$SYS_PCI/$FAKE_BDF/driver"
+ln -s "$TMP/fake-drivers/mhi_q" "$SYS_PCI/$FAKE_BDF/driver"
+FAKE_NOW=1051000
+if mhi_initialization_recovery "$FAKE_BDF" "$NATIVE_DRIVER"; then rc=0; else rc=$?; fi
+assert_eq 'changed driver is rechecked before reset and vetoed' '1' "$rc"
+assert_no_reset_action 'driver changed during grace'
+reset_world 1060000
+fake_native_stall
+printf '1050000\n' > "$STATE_DIR/mhi-init-stall-since"
+FAKE_NOW=1060000; RADIO_RECOVERY=0
+if mhi_initialization_recovery "$FAKE_BDF" "$NATIVE_DRIVER"; then rc=0; else rc=$?; fi
+assert_eq 'radio_recovery=0 disables native MHI initialization reset' '1' "$rc"
+assert_no_reset_action 'disabled recovery master switch'
+[ ! -e "$STATE_DIR/mhi-init-stall-since" ] && pass 'disabled master switch clears MHI anchor' || fail 'disabled master switch kept MHI anchor'
+reset_world 1070000
+fake_native_stall
+rm -rf "$MHI_DEBUGFS/mhi0"
+printf '1060000\n' > "$STATE_DIR/mhi-init-stall-since"
+FAKE_NOW=1070000
+if mhi_initialization_recovery "$FAKE_BDF" "$NATIVE_DRIVER"; then rc=0; else rc=$?; fi
+assert_eq 'missing MHI debugfs evidence is not a reset reason' '1' "$rc"
+assert_no_reset_action 'missing debugfs evidence'
+reset_world 1080000
+fake_native_stall
+printf '1070000\n' > "$STATE_DIR/mhi-init-stall-since"
+FAKE_NOW=1080000
+if mhi_initialization_recovery '../../etc' "$NATIVE_DRIVER"; then rc=0; else rc=$?; fi
+assert_eq 'malformed BDF path is rejected' '1' "$rc"
+assert_no_reset_action 'malformed BDF'
+
+# 23. A stale anchor is discarded when the condition breaks; later recovery restarts grace.
+reset_world 1090000
+fake_native_stall
+mhi_initialization_recovery "$FAKE_BDF" "$NATIVE_DRIVER"
+FAKE_NOW=1090179
+printf 'PM state: M0 Device: Active MHI state: M0 EE: MISSION MODE wake: false\n' > "$MHI_DEBUGFS/mhi0/state"
+mhi_initialization_recovery "$FAKE_BDF" "$NATIVE_DRIVER" || true
+assert_no_reset_action 'transient recovery before threshold'
+printf 'PM state: POWER ON RESET Device: Inactive MHI state: READY EE: INVALID_EE wake: false\n' > "$MHI_DEBUGFS/mhi0/state"
+FAKE_NOW=1090180; mhi_initialization_recovery "$FAKE_BDF" "$NATIVE_DRIVER"
+assert_eq 'stall returning after healthy observation needs fresh 180s grace' 'state=waiting-mhi-init detail=native-mhi-init-grace' "$(state_summary)"
+assert_eq 'fresh MHI grace anchor is the later observation' '1090180' "$(cat "$STATE_DIR/mhi-init-stall-since" 2>/dev/null)"
+assert_no_reset_action 'interrupted grace total age'
+FAKE_NOW=1090359; mhi_initialization_recovery "$FAKE_BDF" "$NATIVE_DRIVER"
+assert_no_reset_action 'fresh grace at 179s'
+FAKE_NOW=1090360; mhi_initialization_recovery "$FAKE_BDF" "$NATIVE_DRIVER"
+assert_eq 'contiguous fresh grace performs one reset at its own threshold' '1' "$(cat "$STATE_DIR/mhi-init-reset-count" 2>/dev/null)"
+
+# 24. Corrupt markers fail closed or restart a safe numeric grace; failed reset still spends the budget.
+reset_world 1100000
+fake_native_stall
+printf 'bad-time\n' > "$STATE_DIR/mhi-init-stall-since"
+mhi_initialization_recovery "$FAKE_BDF" "$NATIVE_DRIVER"
+assert_eq 'corrupt MHI grace is replaced by first numeric observation' '1100000' "$(cat "$STATE_DIR/mhi-init-stall-since" 2>/dev/null)"
+assert_no_reset_action 'corrupt grace marker'
+reset_world 1101000
+fake_native_stall
+printf 'not-a-count\n' > "$STATE_DIR/mhi-init-reset-count"
+printf '1100000\n' > "$STATE_DIR/mhi-init-stall-since"
+FAKE_NOW=1101000; mhi_initialization_recovery "$FAKE_BDF" "$NATIVE_DRIVER"
+assert_eq 'corrupt MHI reset counter fails closed as exhausted' 'state=waiting-mhi-init detail=native-mhi-reset-exhausted' "$(state_summary)"
+[ ! -s "$RESET_FILE" ] && pass 'corrupt MHI counter never permits reset' || fail 'corrupt MHI counter reset device'
+reset_world 1102000
+fake_native_stall
+rm -f "$RESET_FILE"; mkdir "$RESET_FILE"
+printf '1100000\n' > "$STATE_DIR/mhi-init-stall-since"
+FAKE_NOW=1102000; mhi_initialization_recovery "$FAKE_BDF" "$NATIVE_DRIVER"
+assert_eq 'failed sysfs reset is reported explicitly' 'state=recovering-mhi-init detail=native-pci-function-reset-failed' "$(state_summary)"
+assert_eq 'failed reset is still charged before returning' '1' "$(cat "$STATE_DIR/mhi-init-reset-count" 2>/dev/null)"
+assert_eq 'failed reset timestamp persisted' '1102000' "$(cat "$STATE_DIR/mhi-init-reset-last" 2>/dev/null)"
+FAKE_NOW=1102300; mhi_initialization_recovery "$FAKE_BDF" "$NATIVE_DRIVER"
+assert_eq 'failed MHI reset is never retried in the same boot' 'state=waiting-mhi-init detail=native-mhi-reset-exhausted' "$(state_summary)"
+
 echo "RESULT: $PASS_COUNT passed, $FAIL_COUNT failed"
 [ "$FAIL_COUNT" -eq 0 ]

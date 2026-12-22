@@ -9,13 +9,15 @@
 相对上游的本地改动
 
 - 所属：适配位于 ImmortalWrt 原仓 `zhou1407/imm` 的 `r86s-dw5934e` 分支。
-- `Makefile`：`PKG_RELEASE` 由上游的 1 升为 13（r2 为去掉 BPI-R4 门槛的首个派生构建，
+- `Makefile`：`PKG_RELEASE` 由上游的 1 升为 14（r2 为去掉 BPI-R4 门槛的首个派生构建，
   r3 加入默认 APN，r4 修复 R86S 实机拨号中暴露的 `mmcli -K` 键解析和 WAN 防区查找缺陷，
   r5 补齐冷启动 WWAN 端口重报和 netifd pending 重试保护，r6 加入有上限的冷启动基带恢复，
    r7 改为从首次观察到停滞或较新的显式 `last_ifup` 计时，不依赖 autonet 先发起过拨号；
    r8 在同一 IPK 内增加独立的 R86S 主机侧 runtime-PM 守护、配置与 procd 服务；
    r9 令 netifd 的 force_connection 可配置、默认关闭紧循环重试，并将请求双栈及守护设为默认；
-   r10 修正连续停滞恢复的计时，75 秒门槛不再被周期性 ifup 重试推迟）；
+   r10 修正连续停滞恢复的计时，75 秒门槛不再被周期性 ifup 重试推迟；
+   r11 增加可选只读 AT 信号与 LuCI 启停/APN/IP 协议控制，r12/r13 增加混合恢复状态机；
+   r14 增加仅针对原生驱动冷启时 MHI 滞留 READY/INVALID_EE 的一次标准 PCI function reset）；
   `PKG_MAINTAINER` 改为本分支适配维护者。
 - `Makefile` 的 `postinst`：删除要求 ModemManager 热插拔脚本含 BPI-R4
   `dw5934e-autonet: skip wireless interfaces` 标记的门槛，其余 enable/start 保留。
@@ -123,3 +125,6 @@
   - r12 在 ModemManager `initializing/enabling/disabling/disconnecting/connecting` 时只等待并清陈旧计时锚点，不 ifup/enable/reset；对稳定 `disabled` 等 30 秒，之后最多 3 次 `mmcli --enable`、每次至少间隔 120 秒，计数与 reset 预算分开。
   - r13 把无注册、无接入制式且接口不 up 的 `enabled/searching` 纳入原有 75 秒连续停滞计时（每 boot 最多 3 次官方 reset、120 秒冷却，失败也先计数）。另在原生 `mhi-pci-generic` 下已有 WWAN/MBIM 节点但 MM 缺失或配对失败时，连续 90 秒后只重启 ModemManager 服务，独立每 boot 最多 2 次、180 秒冷却；不改驱动绑定或固件。`radio_recovery=0` 关闭这些恢复动作，r8/r9 守护、LuCI r3 与默认 APN/双栈不变。
   - 隔离测试 `scripts/r86s-dw5934e/test-autonet-hybrid.sh` 118 项通过，旧 `test-autonet-recovery.sh` 回归 32 项通过；最终 r13 APK 审计逐文件匹配源码/staging/rootfs。现场热装 r13 只重启 autonet，两次尝试（reset_count 1→2→3）均因 MM 返回 `Core.Unsupported` 失败，未恢复数据，也不能证明 enable 或服务重启分支在真机成功。观察期 guard 持续保护、无新增 crash 行；人工诊断后已恢复原 `mhi_q` 运行时绑定。详见[混合恢复实测报告](../../docs/r86s-dw5934e-imm/r13混合恢复状态机实测.md)。
+
+- r14（2026-12-22，原生 MHI 启动停滞的有界恢复）：`radio_recovery=0` 时不执行以下动作。只对本适配目标 BDF、`vendor=0x105b`、`device=0xe11d/e11e`、实际绑定 `mhi-pci-generic`、无 MBIM 节点且 sysfs 下确属该 BDF 的唯一 `mhi0` 生效；必须连续 180 秒观察到 debugfs `MHI state: READY` 且 `EE: INVALID_EE` 才触发。计数、时间戳与停滞锚点分别保存；先写计数再经标准 `/sys/bus/pci/devices/<BDF>/reset` 触发一次 function reset，同一 boot 最多一次，失败也消耗预算。它不加载外树驱动，不写 `driver_override`，不重绑驱动，不写固件/NV/EFS/FCC/RF/IMEI，也不改 ModemManager 或 guard；正常 MISSION/M0、SBL 或端口已出现的枚举过程不触发。单独的内部预算不与 r10/r12/r13 的计数混用。LuCI 对等待与恢复中的新状态显示中文。隔离测试 183 项与旧 32 项回归通过，APK/rootfs 审计通过；实机结果、人工动作与限制见 [r14 原生 MHI 冷启恢复实测](../../docs/r86s-dw5934e-imm/r14原生MHI冷启恢复实测.md)。
+  - 实机核验：首个装包后 boot 的三次官方 reset 都只短暂恢复，最终预算耗尽；之后按授权冷启原生栈，当前 boot 通过一次既有官方 reset 路径自动恢复双栈，2090 秒正式窗 191/191 样本保持地址、接口、MM 与 guard 健康，64 轮探测中 61 轮四项全过、3 次 IPv6 HTTPS `curl rc28` 超时而同轮两族 ping 及 IPv4 HTTPS 成功。r14 新增的冷启 PCI function reset 与 r13 的 MM 服务重启分支本轮未在现场命中，只有离线测试覆盖；官方 reset 仍会增加 crash 日志并造成短暂失联，不能据此保证长期稳定或零异常。

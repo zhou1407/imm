@@ -16,6 +16,9 @@ include $(TOPDIR)/rules.mk
 # r13 also treats enabled/searching with no registration or radio as a stalled
 # radio for the same reset budget, and recovers missing ModemManager enumera-
 # tion on the native MHI stack with at most two service-only restarts.
+# r14 adds a separate once-per-boot standard PCI function reset for the exact
+# supported native-bound endpoint only when MHI stays pre-mission READY /
+# INVALID_EE without ports for 180s; it never overrides or rebinds a driver.
 # r9 makes netifd force_connection configurable (new default 0 to avoid a tight
 # restart loop after connect failure) and adds the optional R86S-only host
 # runtime-PM guard (separate service/config): it validates the target PCI
@@ -25,7 +28,7 @@ include $(TOPDIR)/rules.mk
 # enable/start for runtime package installation. See docs and README.
 PKG_NAME:=dw5934e-autonet
 PKG_VERSION:=20260830
-PKG_RELEASE:=13
+PKG_RELEASE:=14
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=r86s-dw5934e-imm contributors

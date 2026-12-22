@@ -1,0 +1,15 @@
+89b37592eca5c154f83d361d83226418c0b60ff44a2a3ec216e4ec05a45f3dec  package/dw5934e-autonet/files/usr/sbin/dw5934e-autonet
+7dae11ec5d9a1bbcc2bdda3fd6d4e607ea7266d77439ee35b3b9d31af088ac67  package/dw5934e-autonet/Makefile
+01b9afe75e4839d091b97986581ce898142d2faa77bc1b89f8ce3bc5fd44123e  package/dw5934e-autonet/files/etc/config/dw5934e-autonet
+2c67c5bf1954266352ab2403e3190e3ff7290510bda9235f3e95909f86dee6b5  scripts/r86s-dw5934e/test-autonet-hybrid.sh
+2e2dc7d901040c88b0382eef54027096ac33436640115d74399e9e81642cb4e2  scripts/r86s-dw5934e/test-autonet-recovery.sh
+09924cbfca5b1dd4058f3d94f8d83fc71f83f4f88e1a01489e22cd8fef075d08  scripts/r86s-dw5934e/check-source.sh
+106f72e9169a93cbb69bd6e060038ac821fd168ab98ba47234da94b6d2ea8f06  package/luci-app-dw5934e/htdocs/luci-static/resources/view/dw5934e.js
+cd92f51bb48a6632d2032929048b1a9cb87193bbd2e9b8e7d667fade59b17bf4  package/luci-app-dw5934e/root/usr/sbin/dw5934e-ctl
+e45a184f21c47dd64137cd417abc9224d3422f2084d58898885866a8b0c97ace  package/luci-app-dw5934e/root/usr/libexec/rpcd/dw5934e
+32c64c44286d5758d7a46be7c98cdbbd8d465b7169e29648bc9807ef36a003b4  package/dw5934e-autonet/files/usr/sbin/dw5934e-pm-guard
+2c0aafeb283d185dd5c76ee685108ca9ad580842ce1e5dadd650f1ce36562465  package/dw5934e-autonet/files/etc/init.d/dw5934e-pm-guard
+e5db16846c0607795e3139fec2c6b9d2a4c6a05e2b5ae902d6758f191dd0111a  package/dw5934e-autonet/files/etc/config/dw5934e-pm-guard
+644 configs/r86s-dw5934e-imm.config
+755 package/dw5934e-autonet/files/usr/sbin/dw5934e-autonet
+755 scripts/r86s-dw5934e/test-autonet-hybrid.sh

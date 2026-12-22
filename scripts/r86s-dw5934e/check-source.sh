@@ -156,6 +156,35 @@ else
     note_fail "autonet missing R86S r13 searching stall or bounded missing-enumeration recovery: $autonet_script"
 fi
 
+if grep -Fq 'mhi_initialization_recovery() {' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'valid_target_pci() {' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'mhi_ready_stall() {' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'local reset="$SYS_PCI/$bdf/reset"' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'valid_target_pci "$bdf" || { rm -f "$watch"; return 1; }' "$autonet_script" 2>/dev/null && \
+   grep -Fq '[ -w "$reset" ] || { rm -f "$watch"; return 1; }' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'mhi_ready_stall "$bdf" || { rm -f "$watch"; return 1; }' "$autonet_script" 2>/dev/null && \
+   grep -Fq "MHI state: READY" "$autonet_script" 2>/dev/null && \
+   grep -Fq "EE: INVALID_EE" "$autonet_script" 2>/dev/null && \
+   grep -Fq '[ "$age" -lt 180 ]' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'if [ "$count" -ge 1 ]; then' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'echo $((count + 1)) > "$STATE_DIR/mhi-init-reset-count" || { rm -f "$watch"; return 1; }' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'echo "$now" > "$STATE_DIR/mhi-init-reset-last" || { rm -f "$watch"; return 1; }' "$autonet_script" 2>/dev/null && \
+   grep -Fq "state_set 'waiting-mhi-init' 'native-mhi-init-grace'" "$autonet_script" 2>/dev/null && \
+   grep -Fq "state_set 'waiting-mhi-init' 'native-mhi-reset-exhausted'" "$autonet_script" 2>/dev/null && \
+   grep -Fq "state_set 'recovering-mhi-init' 'native-pci-function-reset-requested'" "$autonet_script" 2>/dev/null && \
+   grep -Fq "state_set 'recovering-mhi-init' 'native-pci-function-reset-completed'" "$autonet_script" 2>/dev/null && \
+   grep -Fq "state_set 'recovering-mhi-init' 'native-pci-function-reset-failed'" "$autonet_script" 2>/dev/null && \
+   grep -Fq 'if mhi_initialization_recovery "$bdf" "$driver"; then return 0; fi' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'rm -f "$STATE_DIR/mhi-init-stall-since"' "$autonet_script" 2>/dev/null && \
+   grep -Fq "'waiting-mhi-init': '等待 MHI 初始化'" package/luci-app-dw5934e/htdocs/luci-static/resources/view/dw5934e.js 2>/dev/null && \
+   grep -Fq "'recovering-mhi-init': '正在恢复 MHI 启动'" package/luci-app-dw5934e/htdocs/luci-static/resources/view/dw5934e.js 2>/dev/null && \
+   [ "$(grep -Fc '> "$reset"' "$autonet_script" 2>/dev/null)" -eq 1 ] && \
+   ! grep -Ev '^[[:space:]]*#' "$autonet_script" 2>/dev/null | grep -Eq 'driver_override|/drivers/[^ ]*/(un)?bind|firmware[[:space:]]+flash'; then
+    echo 'ok: autonet r14 handles native MHI pre-mission READY/INVALID_EE once per boot only after exact endpoint, driver, debugfs and duration checks'
+else
+    note_fail "autonet missing R86S r14 bounded native MHI initialization recovery or exact endpoint guards: $autonet_script"
+fi
+
 luci_pkg=package/luci-app-dw5934e
 luci_ctl=$luci_pkg/root/usr/sbin/dw5934e-ctl
 luci_rpcd=$luci_pkg/root/usr/libexec/rpcd/dw5934e
