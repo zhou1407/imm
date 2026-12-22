@@ -1,6 +1,9 @@
 #!/bin/sh
 # DW5934e AutoNet: conservative ModemManager/netifd orchestration.
 # No raw AT, PCI driver override/manual rebind, firmware flashing, or network download occurs here. With radio_recovery enabled, the recoverers may request a bounded official ModemManager enable for a settled disabled modem, a bounded official reset for an enabled/searching modem stalled without a usable radio, restart only the ModemManager service when an already-present native MHI stack is not enumerated, or perform one bounded standard PCI function reset when the supported native driver is bound but MHI stays before mission mode.
+# r15 also restarts only ModemManager, under the same per-boot service-restart budget, when a paired DW5934E omits its kernel-present AT port after a reset. It never re-probes by talking to the AT port itself.
+# r16 allows that service-only re-enumeration while the data interface is up but the AT port is still absent; it may briefly interrupt traffic and does not reset the radio.
+# r17 shortens only the paired missing-AT service-observation grace to 30s while the interface is up; natural disconnects observed during r16 occurred before its former 90s guard. Radio enable/reset paths and service budget/cooldown are unchanged.
 
 NAME='dw5934e-autonet'
 CONFIG='dw5934e-autonet'
@@ -10,6 +13,7 @@ PCI_VENDOR='0x105b'
 PCI_DEVICE_ESIM='0xe11d'
 PCI_DEVICE_NON_ESIM='0xe11e'
 SYS_PCI='/sys/bus/pci/devices'
+SYS_WWAN='/sys/class/wwan'
 MHI_DEBUGFS='/sys/kernel/debug/mhi'
 
 log() { logger -t "$NAME" -- "$*"; }
@@ -98,6 +102,20 @@ have_mbim_node() {
 	return 1
 }
 
+target_has_wwan_at() {
+	# Match only an AT-class WWAN port whose resolved sysfs path belongs to the
+	# validated target endpoint. Other modems and unrelated WWAN devices are
+	# never evidence for restarting this modem's ModemManager instance.
+	local bdf="$1" n path
+	for n in "$SYS_WWAN"/*; do
+		[ -e "$n" ] || continue
+		[ "$(cat "$n/type" 2>/dev/null)" = 'AT' ] || continue
+		path="$(readlink -f "$n" 2>/dev/null)"
+		case "$path" in */sys/devices/*"$bdf"*) return 0;; esac
+	done
+	return 1
+}
+
 report_existing_target_wwan() {
 	# MHI can finish creating its WWAN ports after ModemManager's boot-time
 	# hotplug pass.  Re-notify only ports whose resolved sysfs path belongs
@@ -152,6 +170,32 @@ key_from_facts() {
 
 modem_facts() { mmcli -m "$1" -K 2>/dev/null; }
 key_value() { key_from_facts "$(modem_facts "$1")" "$2"; }
+
+modem_port_list_present() {
+	# A partial or empty mmcli reply is not evidence that a paired modem lost a
+	# port. Require at least one serialized port entry before starting a grace.
+	printf '%s\n' "$1" | awk '
+	{
+		line=$0; sub(/^[[:space:]]*/, "", line)
+		if (match(line, /^modem\.generic\.ports\.value\[[0-9]+\][[:space:]]*:/)) found=1
+	}
+	END { exit found ? 0 : 1 }'
+}
+
+modem_has_at_port() {
+	# ModemManager 1.24 serializes generic ports as "wwan0at0 (at)". Do not
+	# treat an MBIM/net/QCDM/ignored port or a similar device name as AT.
+	printf '%s\n' "$1" | awk '
+	{
+		line=$0; sub(/^[[:space:]]*/, "", line)
+		colon=index(line, ":"); if (!colon) next
+		key=substr(line, 1, colon - 1); sub(/[[:space:]]+$/, "", key)
+		if (key !~ /^modem\.generic\.ports\.value\[[0-9]+\]$/) next
+		value=substr(line, colon + 1); sub(/^[[:space:]]*/, "", value); sub(/[[:space:]]*$/, "", value)
+		if (value ~ /[[:space:]]\(at\)$/) found=1
+	}
+	END { exit found ? 0 : 1 }'
+}
 
 find_dw_modem() {
 	local bdf="$1" modem sysdev physdev facts
@@ -512,6 +556,66 @@ modemmanager_service_recovery() {
 	return 0
 }
 
+modemmanager_at_port_recovery() {
+	# r15-r17: after a firmware reset, ModemManager can enumerate the paired
+	# modem and even keep its data bearer up while omitting the re-created AT
+	# port. Its probe classifies that port UNKNOWN when the modem is briefly
+	# silent. r13/r14 only recover a wholly missing modem, so this state left
+	# LuCI without signal telemetry. Intercept only a paired DW5934E on the
+	# native driver when the target kernel AT port exists but MM's complete
+	# port list lacks (at), including while the data interface is up. Wait a
+	# contiguous 30s, skip MM transitions, and share the existing two-per-boot
+	# / 180s service-restart budget. Restarting MM may briefly interrupt data.
+	local iface="$1" modem="$2" bdf="$3" driver="$4" facts state now=0 age count=0 last_restart=0
+	local watch_since=0 watch="$STATE_DIR/mm-at-port-missing-since"
+	[ "$(cfg_get radio_recovery)" = '0' ] && { rm -f "$watch"; return 1; }
+	[ "${driver##*/}" = 'mhi-pci-generic' ] || { rm -f "$watch"; return 1; }
+	target_has_wwan_at "$bdf" || { rm -f "$watch"; return 1; }
+	facts="$(modem_facts "$modem")"
+	modem_has_at_port "$facts" && { rm -f "$watch"; return 1; }
+	modem_port_list_present "$facts" || { rm -f "$watch"; return 1; }
+	state="$(key_from_facts "$facts" 'modem.generic.state')"
+	case "$state" in
+		enabled|searching|registered|connected) : ;;
+		*) rm -f "$watch"; return 1 ;;
+	esac
+	now="$(date +%s 2>/dev/null || echo 0)"
+	case "$now" in ''|*[!0-9]*) return 1;; esac
+	watch_since="$(cat "$watch" 2>/dev/null || echo 0)"
+	case "$watch_since" in ''|*[!0-9]*) watch_since=0;; esac
+	if [ "$watch_since" -le 0 ]; then
+		echo "$now" > "$watch" || return 1
+		watch_since="$now"
+	fi
+	age=$((now - watch_since))
+	if [ "$age" -lt 30 ]; then
+		state_set 'waiting-modemmanager' 'modemmanager-at-port-grace'
+		return 0
+	fi
+	count="$(cat "$STATE_DIR/mm-service-restart-count" 2>/dev/null || echo 0)"
+	case "$count" in ''|*[!0-9]*) count=0;; esac
+	if [ "$count" -ge 2 ]; then
+		state_set 'waiting-modemmanager' 'modemmanager-at-port-restart-exhausted'
+		return 0
+	fi
+	last_restart="$(cat "$STATE_DIR/mm-service-restart-last" 2>/dev/null || echo 0)"
+	case "$last_restart" in ''|*[!0-9]*) last_restart=0;; esac
+	if [ $((now - last_restart)) -lt 180 ]; then
+		state_set 'waiting-modemmanager' 'modemmanager-at-port-restart-cooldown'
+		return 0
+	fi
+	# Persist the shared attempt and cooldown before a restart can block.
+	echo $((count + 1)) > "$STATE_DIR/mm-service-restart-count" || return 1
+	echo "$now" > "$STATE_DIR/mm-service-restart-last" || return 1
+	rm -f "$watch"
+	state_set 'recovering-modemmanager' 'modemmanager-at-port-restart-requested'
+	if mm_service_restart; then
+		state_set 'recovering-modemmanager' 'modemmanager-at-port-restart-completed'
+	else
+		state_set 'recovering-modemmanager' 'modemmanager-at-port-restart-failed'
+	fi
+	return 0
+}
 mhi_initialization_recovery() {
 	# R86S/DW5934E native cold boot can bind mhi-pci-generic, create only
 	# debugfs, and stay in READY/INVALID_EE before mission mode.  r13 waits
@@ -584,7 +688,7 @@ maybe_ifup() {
 run_once() {
 	local enabled iface apn pin roaming iptype force interval bdf driver pair modem sysdev state sim
 	enabled="$(cfg_get enabled)"; [ -n "$enabled" ] || enabled=1
-	[ "$enabled" = '1' ] || { rm -f "$STATE_DIR/mm-missing-since" "$STATE_DIR/mhi-init-stall-since"; state_set 'disabled' 'uci-disabled'; return 0; }
+	[ "$enabled" = '1' ] || { rm -f "$STATE_DIR/mm-missing-since" "$STATE_DIR/mhi-init-stall-since" "$STATE_DIR/mm-at-port-missing-since"; state_set 'disabled' 'uci-disabled'; return 0; }
 	iface="$(cfg_get interface)"; [ -n "$iface" ] || iface='cellular'
 	apn="$(cfg_get apn)"; pin="$(cfg_get pincode)"
 	roaming="$(cfg_get allow_roaming)"; [ "$roaming" = '1' ] || roaming='0'
@@ -602,18 +706,20 @@ run_once() {
 	}
 	/etc/init.d/modemmanager start >/dev/null 2>&1 || true
 	load_matching_modules
-	bdf="$(find_dw_bdf)" || { rm -f "$STATE_DIR/mm-missing-since" "$STATE_DIR/mhi-init-stall-since"; state_set 'waiting-pci' '105b:e11d-or-e11e-not-enumerated'; return 0; }
+	bdf="$(find_dw_bdf)" || { rm -f "$STATE_DIR/mm-missing-since" "$STATE_DIR/mhi-init-stall-since" "$STATE_DIR/mm-at-port-missing-since"; state_set 'waiting-pci' '105b:e11d-or-e11e-not-enumerated'; return 0; }
 	driver="$(pci_driver_for "$bdf")"
-	[ -n "$driver" ] || { rm -f "$STATE_DIR/mm-missing-since" "$STATE_DIR/mhi-init-stall-since"; state_set 'waiting-mhi-driver' "pci-$bdf-unbound"; return 0; }
+	[ -n "$driver" ] || { rm -f "$STATE_DIR/mm-missing-since" "$STATE_DIR/mhi-init-stall-since" "$STATE_DIR/mm-at-port-missing-since"; state_set 'waiting-mhi-driver' "pci-$bdf-unbound"; return 0; }
 	report_existing_target_wwan "$bdf"
 	if ! have_mbim_node; then
 		rm -f "$STATE_DIR/mm-missing-since"
+		rm -f "$STATE_DIR/mm-at-port-missing-since"
 		if mhi_initialization_recovery "$bdf" "$driver"; then return 0; fi
 		state_set 'waiting-mbim-node' "pci-$bdf-driver-bound"
 		return 0
 	fi
 	rm -f "$STATE_DIR/mhi-init-stall-since"
 	if ! pair="$(find_dw_modem "$bdf")"; then
+		rm -f "$STATE_DIR/mm-at-port-missing-since"
 		modemmanager_service_recovery "$bdf" "$driver" || state_set 'waiting-modemmanager' "pci-$bdf-not-managed-or-device-physdev-mismatch"
 		return 0
 	fi
@@ -626,6 +732,10 @@ run_once() {
 	case "$sim" in ''|/|'(null)'|'--') state_set 'waiting-sim' 'no-sim-reported'; return 0;; esac
 	case "$state" in *locked*) [ -n "$pin" ] || { state_set 'waiting-sim-pin' 'pin-required'; return 0; };; esac
 	configure_interface "$iface" "$sysdev" "$apn" "$pin" "$roaming" "$iptype" "$force" || return 1
+	# Missing AT telemetry after reset is a service re-enumeration problem, not
+	# a reason to reset the radio firmware. Handle it before the other recovery
+	# layers so they cannot consume their budgets or interrupt MM mid-probe.
+	if modemmanager_at_port_recovery "$iface" "$modem" "$bdf" "$driver"; then return 0; fi
 	# Respect MM transitional states and recover a settled disabled modem
 	# before checking the separate enabled-without-radio reset stall.
 	if modemmanager_recovery "$iface" "$modem"; then return 0; fi

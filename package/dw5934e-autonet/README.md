@@ -9,7 +9,7 @@
 相对上游的本地改动
 
 - 所属：适配位于 ImmortalWrt 原仓 `zhou1407/imm` 的 `r86s-dw5934e` 分支。
-- `Makefile`：`PKG_RELEASE` 由上游的 1 升为 14（r2 为去掉 BPI-R4 门槛的首个派生构建，
+- `Makefile`：`PKG_RELEASE` 由上游的 1 升为 17（r2 为去掉 BPI-R4 门槛的首个派生构建，
   r3 加入默认 APN，r4 修复 R86S 实机拨号中暴露的 `mmcli -K` 键解析和 WAN 防区查找缺陷，
   r5 补齐冷启动 WWAN 端口重报和 netifd pending 重试保护，r6 加入有上限的冷启动基带恢复，
    r7 改为从首次观察到停滞或较新的显式 `last_ifup` 计时，不依赖 autonet 先发起过拨号；
@@ -17,7 +17,8 @@
    r9 令 netifd 的 force_connection 可配置、默认关闭紧循环重试，并将请求双栈及守护设为默认；
    r10 修正连续停滞恢复的计时，75 秒门槛不再被周期性 ifup 重试推迟；
    r11 增加可选只读 AT 信号与 LuCI 启停/APN/IP 协议控制，r12/r13 增加混合恢复状态机；
-   r14 增加仅针对原生驱动冷启时 MHI 滞留 READY/INVALID_EE 的一次标准 PCI function reset）；
+   r14 增加仅针对原生驱动冷启时 MHI 滞留 READY/INVALID_EE 的一次标准 PCI function reset；
+   r15–r17 增加目标内核 AT 节点仍在、MM 完整端口表漏 AT 时的有界 MM 服务重启，r16 纳入已 connected/接口 up，最终 r17 宽限 30 秒）；
   `PKG_MAINTAINER` 改为本分支适配维护者。
 - `Makefile` 的 `postinst`：删除要求 ModemManager 热插拔脚本含 BPI-R4
   `dw5934e-autonet: skip wireless interfaces` 标记的门槛，其余 enable/start 保留。
@@ -128,3 +129,9 @@
 
 - r14（2026-12-22，原生 MHI 启动停滞的有界恢复）：`radio_recovery=0` 时不执行以下动作。只对本适配目标 BDF、`vendor=0x105b`、`device=0xe11d/e11e`、实际绑定 `mhi-pci-generic`、无 MBIM 节点且 sysfs 下确属该 BDF 的唯一 `mhi0` 生效；必须连续 180 秒观察到 debugfs `MHI state: READY` 且 `EE: INVALID_EE` 才触发。计数、时间戳与停滞锚点分别保存；先写计数再经标准 `/sys/bus/pci/devices/<BDF>/reset` 触发一次 function reset，同一 boot 最多一次，失败也消耗预算。它不加载外树驱动，不写 `driver_override`，不重绑驱动，不写固件/NV/EFS/FCC/RF/IMEI，也不改 ModemManager 或 guard；正常 MISSION/M0、SBL 或端口已出现的枚举过程不触发。单独的内部预算不与 r10/r12/r13 的计数混用。LuCI 对等待与恢复中的新状态显示中文。隔离测试 183 项与旧 32 项回归通过，APK/rootfs 审计通过；实机结果、人工动作与限制见 [r14 原生 MHI 冷启恢复实测](../../docs/r86s-dw5934e-imm/r14原生MHI冷启恢复实测.md)。
   - 实机核验：首个装包后 boot 的三次官方 reset 都只短暂恢复，最终预算耗尽；之后按授权冷启原生栈，当前 boot 通过一次既有官方 reset 路径自动恢复双栈，2090 秒正式窗 191/191 样本保持地址、接口、MM 与 guard 健康，64 轮探测中 61 轮四项全过、3 次 IPv6 HTTPS `curl rc28` 超时而同轮两族 ping 及 IPv4 HTTPS 成功。r14 新增的冷启 PCI function reset 与 r13 的 MM 服务重启分支本轮未在现场命中，只有离线测试覆盖；官方 reset 仍会增加 crash 日志并造成短暂失联，不能据此保证长期稳定或零异常。
+
+- r15–r17（2026-12-22，漏枚举 AT 端口的主机侧有界恢复；实机部分验证，未根治）：
+  - 触发需要目标 BDF 下内核 `wwan*at*` 的 `type=AT` 仍在、实际驱动为原生 `mhi-pci-generic`、MM 有完整端口列表但事实不含 AT（值尾部为 `(at)`）。r15 仅处理未连接的 enabled/searching/registered；r16 扩展到 connected 且接口 up 的真实缺口；r17 将连续缺口的宽限缩至 30 秒。不同时直接读 AT 口，不写射频、固件、NV/EFS、驱动绑定或网络配置。
+  - 连续 30 秒后先持久 `mm-service-restart-count`/`last`、清观察锚点，再调用官方 `/etc/init.d/modemmanager restart`，记 completed 或 failed；与“MM 完全缺失”路径共享每 boot 最多 2 次、冷却 180 秒，失败也耗预算。正常重枚举、AT 已识别、MM 不可用/过渡态、错误驱动/目标或关闭恢复会清锚点。其他 r10 reset 3 次/75 秒、r13 enable 3 次/30 秒、r14 MHI 初始化 180 秒不变。
+  - 隔离混合测试最终 **264/0**、旧回归 **32/0**；APK/rootfs/源码逐文件审计通过，guard/ModemManager/LuCI 二进制或源码未改。最终 r17 APK 14854 字节，SHA256 `713ed81604d271ec590c41f1703394cd2790b213b67415b11c2f142e566880a1`。
+  - 实机 warm 自动服务重启一次 completed（预算 1→2），后两次缺口到 exhausted 保持 2；人工三次官方 reset 才把 crash 行 6→8→10→12，不计自动预算。冷启同一 boot 自动 completed 两次（0→1→2），既有 r10 三次自动 reset 把 crash 行 0→2→4→6；即使已 connected、IPv4/IPv6 各 1，新缺 AT 仍到 exhausted，无第三次服务重启。自动动作没有自动恢复联网/AT。之后人工 restart 曾短暂恢复双栈并让页面显示 5G、来源和部分频点字段，但真实 r17 的 RSRP/RSRQ/SINR 数值检查仍失败、未留 PASS 截图，随后又 MM disabled/接口 down；r15 历史完整显示不能当作 r17 稳定通过。终态原生与 guard protecting 保住，默认配置未改，但正常拨号未恢复、任务未标完整成功。详见 [r17 漏枚举 AT 端口恢复实测](../../docs/r86s-dw5934e-imm/r17漏枚举AT端口恢复实测.md)。

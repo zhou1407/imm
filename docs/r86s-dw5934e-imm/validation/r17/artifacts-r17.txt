@@ -1,0 +1,22 @@
+R86S + DW5934E | dw5934e-autonet r17 | build evidence
+Source repository: zhou1407/imm branch r86s-dw5934e (r17 changes)
+Runtime source: package/dw5934e-autonet/files/usr/sbin/dw5934e-autonet
+713ed81604d271ec590c41f1703394cd2790b213b67415b11c2f142e566880a1  14854  dw5934e-autonet-20260830-r17.apk
+ddc0fec99edb0dfdddba64d57d67dc3d86269ebc1160e136cb27c4dc8e2c7af7  138851921  immortalwrt-x86-64-generic-rootfs.tar.gz
+84c1255b2154f8e8456eb148d7c817d4b32f26089b434aa0fcd2f2bf8f42c69d  146949384  immortalwrt-x86-64-generic-ext4-combined-efi.img.gz (built only; NOT flashed)
+Source SHA256:
+f07bc6beba7330bff826373afc02d6102ad600993a205892edbc107b8ae98ed3  package/dw5934e-autonet/files/usr/sbin/dw5934e-autonet
+d2d2a65bda3e646c7d6ce7211386d7c94d85be94c189ee28ce6195f37a1a1444  package/dw5934e-autonet/Makefile
+40ba60bd9f868288136776f24dfb3c3f0ba053aeb07ee861439de6b929a992ea  package/dw5934e-autonet/files/etc/config/dw5934e-autonet
+b0a19a293c446fc808342ae362c125d8bbe60ff53b108ae7f6bf7224f4e9f067  scripts/r86s-dw5934e/test-autonet-hybrid.sh
+2e2dc7d901040c88b0382eef54027096ac33436640115d74399e9e81642cb4e2  scripts/r86s-dw5934e/test-autonet-recovery.sh
+10944560792e47d2fb6b722b13262a6a3308bcd65f434df5d575c625edae6f84  scripts/r86s-dw5934e/check-source.sh
+106f72e9169a93cbb69bd6e060038ac821fd168ab98ba47234da94b6d2ea8f06  package/luci-app-dw5934e/htdocs/luci-static/resources/view/dw5934e.js
+cd92f51bb48a6632d2032929048b1a9cb87193bbd2e9b8e7d667fade59b17bf4  package/luci-app-dw5934e/root/usr/sbin/dw5934e-ctl
+e45a184f21c47dd64137cd417abc9224d3422f2084d58898885866a8b0c97ace  package/luci-app-dw5934e/root/usr/libexec/rpcd/dw5934e
+32c64c44286d5758d7a46be7c98cdbbd8d465b7169e29648bc9807ef36a003b4  package/dw5934e-autonet/files/usr/sbin/dw5934e-pm-guard
+2c0aafeb283d185dd5c76ee685108ca9ad580842ce1e5dadd650f1ce36562465  package/dw5934e-autonet/files/etc/init.d/dw5934e-pm-guard
+e5db16846c0607795e3139fec2c6b9d2a4c6a05e2b5ae902d6758f191dd0111a  package/dw5934e-autonet/files/etc/config/dw5934e-pm-guard
+
+r15/r16/r17 production delta: AT-port recovery in autonet only. Guard, ModemManager, LuCI JS/ctl/rpcd unchanged from r14.
+r17 live installed SHA256 f07bc6beba7330bff826373afc02d6102ad600993a205892edbc107b8ae98ed3.

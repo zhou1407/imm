@@ -18,6 +18,9 @@ if [ ! -s "$LIB" ] || grep -q '^case "\$1" in' "$LIB"; then
 fi
 . "$LIB"
 
+# r15 uses a fixed sysfs location in production; point only its reads at a fixture.
+SYS_WWAN="$TMP/wwan"
+
 STATE_DIR="$TMP/state"
 STATE_FILE="$STATE_DIR/state"
 mkdir -p "$STATE_DIR" || exit 2
@@ -31,6 +34,7 @@ MM_ENABLE_MODE=ok
 MM_RESET_MODE=ok
 RESTART_CALLS="$TMP/mm-restart-calls"
 MM_RESTART_MODE=ok
+MM_PORTS_MODE=healthy
 RADIO_RECOVERY=1
 MODEM_STATE=disabled
 REG=unknown
@@ -45,6 +49,19 @@ modem_facts() {
 	printf 'modem.generic.state                          : %s\n' "$MODEM_STATE"
 	printf 'modem.3gpp.registration-state                : %s\n' "$REG"
 	printf 'modem.generic.access-technologies.value[1]  : %s\n' "$TECH"
+	case "$MM_PORTS_MODE" in
+		healthy)
+			printf 'modem.generic.ports.value[1]                     : wwan0 (net)\n'
+			printf 'modem.generic.ports.value[2]                     : wwan0mbim0 (mbim)\n'
+			printf 'modem.generic.ports.value[3]                     : wwan0at0 (at)\n'
+			;;
+		missing-at)
+			printf 'modem.generic.ports.value[1]                     : wwan0 (net)\n'
+			printf 'modem.generic.ports.value[2]                     : wwan0mbim0 (mbim)\n'
+			printf 'modem.generic.ports.value[3]                     : wwan0qcdm0 (ignored)\n'
+			;;
+		no-list) : ;;
+	esac
 }
 mmcli() {
 	printf '%s %s\n' "$FAKE_NOW" "$*" >> "$MM_CALLS"
@@ -81,6 +98,7 @@ reset_world() {
 	FAKE_NOW="$1"
 	IFACE_UP=0; IFACE_PENDING=0; IFUP_COUNT=0
 	MM_ENABLE_MODE=ok; MM_RESET_MODE=ok; MM_RESTART_MODE=ok; RADIO_RECOVERY=1
+	MM_PORTS_MODE=healthy
 	MODEM_STATE=disabled; REG=unknown; TECH=''
 	: > "$MM_CALLS"; : > "$IFUP_CALLS"; : > "$RESTART_CALLS"
 	rm -f "$STATE_DIR"/*
@@ -527,6 +545,167 @@ assert_eq 'failed reset is still charged before returning' '1' "$(cat "$STATE_DI
 assert_eq 'failed reset timestamp persisted' '1102000' "$(cat "$STATE_DIR/mhi-init-reset-last" 2>/dev/null)"
 FAKE_NOW=1102300; mhi_initialization_recovery "$FAKE_BDF" "$NATIVE_DRIVER"
 assert_eq 'failed MHI reset is never retried in the same boot' 'state=waiting-mhi-init detail=native-mhi-reset-exhausted' "$(state_summary)"
+
+# 25. r15-r17: paired modem lacking its kernel-present AT port is re-enumerated
+# without radio reset/enable calls, with a fresh 30s grace and a shared,
+# two-per-boot service-restart budget. All clocks, MM and port lists are fake.
+AT_BDF='0000:04:00.0'
+AT_DRIVER='/sys/bus/pci/drivers/mhi-pci-generic'
+AT_TARGET="$TMP/sys/devices/pci/$AT_BDF/mhi0/wwan/wwan0at0"
+mkdir -p "$AT_TARGET" "$SYS_WWAN"
+printf 'AT\n' > "$AT_TARGET/type"
+ln -s "$AT_TARGET" "$SYS_WWAN/wwan0at0"
+truth() { if "$@"; then echo yes; else echo no; fi; }
+assert_eq 'healthy MM port list is recognized as containing AT' 'yes' "$(truth modem_has_at_port "$(MM_PORTS_MODE=healthy modem_facts modem0)")"
+assert_eq 'paired modem missing AT is recognized from a complete port list' 'no' "$(truth modem_has_at_port "$(MM_PORTS_MODE=missing-at modem_facts modem0)")"
+assert_eq 'missing AT with a complete port list still counts as a port-list observation' 'yes' "$(truth modem_port_list_present "$(MM_PORTS_MODE=missing-at modem_facts modem0)")"
+assert_eq 'empty port-list observation is not treated as a missing AT socket' 'no' "$(truth modem_port_list_present "$(MM_PORTS_MODE=no-list modem_facts modem0)")"
+
+reset_world 1200000
+MM_PORTS_MODE=missing-at
+MODEM_STATE=enabled; REG=idle; TECH=''
+if modemmanager_at_port_recovery cellular modem0 "$AT_BDF" "$AT_DRIVER"; then rc=0; else rc=$?; fi
+assert_eq 'paired modem without MM AT port is a handled waiting observation' '0' "$rc"
+assert_eq 'missing AT first observation reports a dedicated grace' 'state=waiting-modemmanager detail=modemmanager-at-port-grace' "$(state_summary)"
+assert_eq 'missing AT grace starts its own anchor' '1200000' "$(cat "$STATE_DIR/mm-at-port-missing-since" 2>/dev/null)"
+assert_eq 'missing AT at first observation does not restart MM' '0' "$(restart_count)"
+FAKE_NOW=1200029; modemmanager_at_port_recovery cellular modem0 "$AT_BDF" "$AT_DRIVER"
+assert_eq 'missing AT still quiet at 29s' '0' "$(restart_count)"
+FAKE_NOW=1200030; modemmanager_at_port_recovery cellular modem0 "$AT_BDF" "$AT_DRIVER"
+assert_eq 'missing AT restarts ModemManager only at a fresh 30s' '1200030' "$(cat "$RESTART_CALLS")"
+assert_eq 'missing AT successful service recovery is explicitly reported' 'state=recovering-modemmanager detail=modemmanager-at-port-restart-completed' "$(state_summary)"
+assert_eq 'missing AT restart shares the persisted service counter' '1' "$(cat "$STATE_DIR/mm-service-restart-count" 2>/dev/null)"
+assert_eq 'missing AT restart persists its cooldown timestamp' '1200030' "$(cat "$STATE_DIR/mm-service-restart-last" 2>/dev/null)"
+assert_eq 'missing AT recovery never issues enable/reset mmcli calls' '0' "$(mm_count)"
+assert_eq 'missing AT recovery never issues ifup' '0' "$IFUP_COUNT"
+[ ! -e "$STATE_DIR/mm-at-port-missing-since" ] && pass 'missing AT restart clears its consumed grace anchor' || fail 'missing AT recovery retained consumed grace anchor'
+
+FAKE_NOW=1200031; modemmanager_at_port_recovery cellular modem0 "$AT_BDF" "$AT_DRIVER"
+assert_eq 'persistent missing AT after restart requires a new grace' '1200031' "$(cat "$STATE_DIR/mm-at-port-missing-since" 2>/dev/null)"
+FAKE_NOW=1200060; modemmanager_at_port_recovery cellular modem0 "$AT_BDF" "$AT_DRIVER"
+assert_eq 'persistent missing AT still quiet during grace at 29s' 'state=waiting-modemmanager detail=modemmanager-at-port-grace' "$(state_summary)"
+FAKE_NOW=1200061; modemmanager_at_port_recovery cellular modem0 "$AT_BDF" "$AT_DRIVER"
+assert_eq 'shared restart cooldown prevents a second service restart early' 'state=waiting-modemmanager detail=modemmanager-at-port-restart-cooldown' "$(state_summary)"
+assert_eq 'missing AT cooldown keeps only the first restart so far' '1' "$(restart_count)"
+FAKE_NOW=1200209; modemmanager_at_port_recovery cellular modem0 "$AT_BDF" "$AT_DRIVER"
+assert_eq 'missing AT remains in cooldown one second before shared cooldown expires' 'state=waiting-modemmanager detail=modemmanager-at-port-restart-cooldown' "$(state_summary)"
+FAKE_NOW=1200210; modemmanager_at_port_recovery cellular modem0 "$AT_BDF" "$AT_DRIVER"
+assert_eq 'missing AT permits second restart after 180s shared cooldown' '1200030 1200210' "$(tr '\n' ' ' < "$RESTART_CALLS" | sed 's/ $//')"
+assert_eq 'missing AT second restart count is persisted' '2' "$(cat "$STATE_DIR/mm-service-restart-count" 2>/dev/null)"
+FAKE_NOW=1200212; modemmanager_at_port_recovery cellular modem0 "$AT_BDF" "$AT_DRIVER"
+FAKE_NOW=1200242; modemmanager_at_port_recovery cellular modem0 "$AT_BDF" "$AT_DRIVER"
+assert_eq 'exhausted missing-AT service budget is reported after grace' 'state=waiting-modemmanager detail=modemmanager-at-port-restart-exhausted' "$(state_summary)"
+assert_eq 'missing AT restart cap stays at two per boot' '2' "$(restart_count)"
+FAKE_NOW=1299999; modemmanager_at_port_recovery cellular modem0 "$AT_BDF" "$AT_DRIVER"
+assert_eq 'missing AT remains bounded after a long quiet period' '2' "$(restart_count)"
+echo 1299000 > "$STATE_DIR/mm-missing-since"
+FAKE_NOW=1300000; modemmanager_service_recovery "$AT_BDF" "$AT_DRIVER"
+assert_eq 'missing modem and missing AT branches share the same exhausted service budget' 'state=waiting-modemmanager detail=modemmanager-restart-exhausted' "$(state_summary)"
+assert_eq 'shared exhausted budget never permits a third service restart' '2' "$(restart_count)"
+assert_eq 'service recoveries never touch radio/enable budgets' '0 0' "$(cat "$STATE_DIR/radio-reset-count" 2>/dev/null || echo 0) $(cat "$STATE_DIR/mm-enable-count" 2>/dev/null || echo 0)"
+
+# 26. Only the exact recoverable presentation is acted on; healthy/ambiguous
+# observations and unsafe contexts clear the contiguous observation.
+reset_world 1400000
+MM_PORTS_MODE=missing-at; MODEM_STATE=enabled
+FAKE_NOW=1400000; modemmanager_at_port_recovery cellular modem0 "$AT_BDF" "$AT_DRIVER"
+FAKE_NOW=1400050; MM_PORTS_MODE=healthy
+if modemmanager_at_port_recovery cellular modem0 "$AT_BDF" "$AT_DRIVER"; then rc=0; else rc=$?; fi
+assert_eq 'AT port becoming visible returns to the normal recovery layers' '1' "$rc"
+[ ! -e "$STATE_DIR/mm-at-port-missing-since" ] && pass 'healthy AT observation clears stale missing-AT anchor' || fail 'healthy AT retained missing-AT anchor'
+assert_eq 'healthy AT observation issues no restart' '0' "$(restart_count)"
+MM_PORTS_MODE=missing-at; FAKE_NOW=1400051; modemmanager_at_port_recovery cellular modem0 "$AT_BDF" "$AT_DRIVER"
+assert_eq 'missing AT returning after healthy observation starts fresh grace' '1400051' "$(cat "$STATE_DIR/mm-at-port-missing-since" 2>/dev/null)"
+
+reset_world 1410000
+MODEM_STATE=enabled
+MM_PORTS_MODE=no-list
+echo 1409999 > "$STATE_DIR/mm-at-port-missing-since"
+if modemmanager_at_port_recovery cellular modem0 "$AT_BDF" "$AT_DRIVER"; then rc=0; else rc=$?; fi
+assert_eq 'partial or empty mmcli port facts are not evidence for a restart' '1' "$rc"
+assert_eq 'partial facts cause no service restart' '0' "$(restart_count)"
+[ ! -e "$STATE_DIR/mm-at-port-missing-since" ] && pass 'partial facts clear missing-AT anchor' || fail 'partial facts retained missing-AT anchor'
+
+reset_world 1420000
+MM_PORTS_MODE=missing-at; MODEM_STATE=connected; IFACE_UP=1
+if modemmanager_at_port_recovery cellular modem0 "$AT_BDF" "$AT_DRIVER"; then rc=0; else rc=$?; fi
+assert_eq 'connected data with missing AT is still a recoverable telemetry fault' '0' "$rc"
+assert_eq 'connected-without-AT starts a fresh service-reenumeration grace' '1420000' "$(cat "$STATE_DIR/mm-at-port-missing-since" 2>/dev/null)"
+assert_eq 'connected-without-AT first observation does not immediately restart MM' '0' "$(restart_count)"
+FAKE_NOW=1420029; modemmanager_at_port_recovery cellular modem0 "$AT_BDF" "$AT_DRIVER"
+assert_eq 'connected-without-AT still quiet at 29s' '0' "$(restart_count)"
+FAKE_NOW=1420030; modemmanager_at_port_recovery cellular modem0 "$AT_BDF" "$AT_DRIVER"
+assert_eq 'connected-without-AT restarts only ModemManager after a contiguous 30s' '1420030' "$(cat "$RESTART_CALLS")"
+assert_eq 'connected-without-AT service recovery is explicitly reported' 'state=recovering-modemmanager detail=modemmanager-at-port-restart-completed' "$(state_summary)"
+assert_eq 'connected-without-AT recovery consumes the shared service budget once' '1' "$(cat "$STATE_DIR/mm-service-restart-count" 2>/dev/null)"
+assert_eq 'connected-without-AT recovery never calls radio enable or reset' '0' "$(mm_count)"
+
+reset_world 1430000
+MM_PORTS_MODE=missing-at; MODEM_STATE=enabled; RADIO_RECOVERY=0; echo 1429999 > "$STATE_DIR/mm-at-port-missing-since"
+if modemmanager_at_port_recovery cellular modem0 "$AT_BDF" "$AT_DRIVER"; then rc=0; else rc=$?; fi
+assert_eq 'master radio_recovery=0 disables missing-AT service recovery' '1' "$rc"
+assert_eq 'disabled master switch issues no restart' '0' "$(restart_count)"
+[ ! -e "$STATE_DIR/mm-at-port-missing-since" ] && pass 'disabled master switch clears missing-AT anchor' || fail 'disabled master switch retained missing-AT anchor'
+
+reset_world 1440000
+MM_PORTS_MODE=missing-at; MODEM_STATE=enabled; echo 1439999 > "$STATE_DIR/mm-at-port-missing-since"
+if modemmanager_at_port_recovery cellular modem0 "$AT_BDF" '/sys/bus/pci/drivers/mhi_q'; then rc=0; else rc=$?; fi
+assert_eq 'out-of-tree mhi_q is outside missing-AT restart scope' '1' "$rc"
+assert_eq 'out-of-tree driver never triggers missing-AT service restart' '0' "$(restart_count)"
+[ ! -e "$STATE_DIR/mm-at-port-missing-since" ] && pass 'out-of-tree driver clears missing-AT anchor' || fail 'out-of-tree driver retained missing-AT anchor'
+
+reset_world 1450000
+MM_PORTS_MODE=missing-at; MODEM_STATE=enabled; echo 1449999 > "$STATE_DIR/mm-at-port-missing-since"
+if modemmanager_at_port_recovery cellular modem0 '0000:05:00.0' "$AT_DRIVER"; then rc=0; else rc=$?; fi
+assert_eq 'AT port under a different PCI endpoint is not evidence for target restart' '1' "$rc"
+assert_eq 'wrong endpoint issues no restart' '0' "$(restart_count)"
+[ ! -e "$STATE_DIR/mm-at-port-missing-since" ] && pass 'wrong endpoint clears target missing-AT anchor' || fail 'wrong endpoint retained missing-AT anchor'
+
+reset_world 1460000
+MM_PORTS_MODE=missing-at; MODEM_STATE=enabled; echo 1459999 > "$STATE_DIR/mm-at-port-missing-since"; printf 'MBIM\n' > "$AT_TARGET/type"
+if modemmanager_at_port_recovery cellular modem0 "$AT_BDF" "$AT_DRIVER"; then rc=0; else rc=$?; fi
+assert_eq 'MBIM-class WWAN port is not mistaken for an AT port' '1' "$rc"
+assert_eq 'non-AT WWAN type issues no restart' '0' "$(restart_count)"
+[ ! -e "$STATE_DIR/mm-at-port-missing-since" ] && pass 'non-AT port type clears missing-AT anchor' || fail 'non-AT port type retained missing-AT anchor'
+printf 'AT\n' > "$AT_TARGET/type"; rm -f "$SYS_WWAN/wwan0at0"
+reset_world 1470000
+MM_PORTS_MODE=missing-at; MODEM_STATE=enabled; echo 1469999 > "$STATE_DIR/mm-at-port-missing-since"
+if modemmanager_at_port_recovery cellular modem0 "$AT_BDF" "$AT_DRIVER"; then rc=0; else rc=$?; fi
+assert_eq 'absent kernel AT node means missing-AT restart is not applicable' '1' "$rc"
+assert_eq 'absent kernel AT node issues no restart' '0' "$(restart_count)"
+[ ! -e "$STATE_DIR/mm-at-port-missing-since" ] && pass 'absent kernel AT node clears missing-AT anchor' || fail 'absent kernel AT node retained missing-AT anchor'
+ln -s "$AT_TARGET" "$SYS_WWAN/wwan0at0"
+
+reset_world 1480000
+MM_PORTS_MODE=missing-at
+for st in initializing enabling disabling disconnecting connecting disabled; do
+	MODEM_STATE="$st"; echo 1479999 > "$STATE_DIR/mm-at-port-missing-since"
+	if modemmanager_at_port_recovery cellular modem0 "$AT_BDF" "$AT_DRIVER"; then rc=0; else rc=$?; fi
+	assert_eq "state $st is left to the existing non-disruptive recovery layers" '1' "$rc"
+	if [ ! -e "$STATE_DIR/mm-at-port-missing-since" ]; then pass "state $st clears missing-AT grace"; else fail "state $st retained missing-AT grace"; fi
+done
+assert_eq 'transition/disabled observations never restart MM for missing AT' '0' "$(restart_count)"
+MODEM_STATE=enabled; FAKE_NOW=1480001; modemmanager_at_port_recovery cellular modem0 "$AT_BDF" "$AT_DRIVER"
+assert_eq 'settled enabled state after transition starts fresh missing-AT grace' '1480001' "$(cat "$STATE_DIR/mm-at-port-missing-since" 2>/dev/null)"
+REG=registered; FAKE_NOW=1480010; modemmanager_at_port_recovery cellular modem0 "$AT_BDF" "$AT_DRIVER"
+assert_eq 'registered-without-AT remains eligible for contiguous grace' 'state=waiting-modemmanager detail=modemmanager-at-port-grace' "$(state_summary)"
+
+reset_world 1490000
+MM_PORTS_MODE=missing-at; MODEM_STATE=searching; MM_RESTART_MODE=fail
+modemmanager_at_port_recovery cellular modem0 "$AT_BDF" "$AT_DRIVER"
+FAKE_NOW=1490030; modemmanager_at_port_recovery cellular modem0 "$AT_BDF" "$AT_DRIVER"
+assert_eq 'failed missing-AT service restart is reported explicitly' 'state=recovering-modemmanager detail=modemmanager-at-port-restart-failed' "$(state_summary)"
+assert_eq 'failed missing-AT restart still consumes shared budget' '1' "$(cat "$STATE_DIR/mm-service-restart-count" 2>/dev/null)"
+assert_eq 'failed missing-AT recovery used exactly one service attempt' '1490030' "$(cat "$RESTART_CALLS")"
+assert_eq 'failed missing-AT recovery issues no enable/reset or ifup' '0 0' "$(mm_count) $IFUP_COUNT"
+
+reset_world 1500000
+MM_PORTS_MODE=missing-at; MODEM_STATE=enabled; printf 'bad-time\n' > "$STATE_DIR/mm-at-port-missing-since"
+modemmanager_at_port_recovery cellular modem0 "$AT_BDF" "$AT_DRIVER"
+assert_eq 'corrupt missing-AT anchor restarts a safe numeric grace' '1500000' "$(cat "$STATE_DIR/mm-at-port-missing-since" 2>/dev/null)"
+assert_eq 'corrupt missing-AT anchor causes no immediate restart' '0' "$(restart_count)"
+FAKE_NOW=1500030; modemmanager_at_port_recovery cellular modem0 "$AT_BDF" "$AT_DRIVER"
+assert_eq 'numeric missing-AT anchor still reaches one bounded restart' '1' "$(restart_count)"
 
 echo "RESULT: $PASS_COUNT passed, $FAIL_COUNT failed"
 [ "$FAIL_COUNT" -eq 0 ]

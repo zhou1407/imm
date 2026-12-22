@@ -1,0 +1,800 @@
+{
+  "description": "r17 冷启后同一 boot 的脱敏遥测：3 秒级外观轮询，包含随后的手动轻量服务重启；不是连续联网证明。",
+  "boot_prefix": "511478d6",
+  "samples": 273,
+  "first_utc": "2026-12-22T12:52:21.712Z",
+  "last_utc": "2026-12-22T13:05:32.806Z",
+  "uptime_first_s": 348,
+  "uptime_last_s": 1139,
+  "window_seconds": 791.094,
+  "poll_interval_median_ms": 2710,
+  "poll_interval_max_ms": 15012,
+  "read_errors": 0,
+  "invariants": {
+    "driver": {
+      "mhi-pci-generic": 273
+    },
+    "guard_status": {
+      "protecting": 273
+    },
+    "mode": {
+      "protect": 273
+    },
+    "runtime_control": {
+      "on": 272,
+      "auto": 1
+    },
+    "runtime_status": {
+      "active": 273
+    },
+    "enabled": {
+      "1": 273
+    },
+    "main_apn": {
+      "3gnet": 273
+    },
+    "main_iptype": {
+      "ipv4v6": 273
+    },
+    "net_apn": {
+      "3gnet": 273
+    },
+    "net_iptype": {
+      "ipv4v6": 273
+    }
+  },
+  "counters": {
+    "mm_service_restart_count": {
+      "0": 69,
+      "1": 99,
+      "2": 105
+    },
+    "radio_reset_count": {
+      "0": 12,
+      "1": 122,
+      "2": 77,
+      "3": 62
+    },
+    "mm_enable_count": {
+      "0": 54,
+      "1": 46,
+      "2": 82,
+      "3": 91
+    },
+    "crash_log_lines": {
+      "0": 19,
+      "2": 122,
+      "4": 75,
+      "6": 57
+    },
+    "guard_reapply_count": {
+      "1": 19,
+      "2": 122,
+      "3": 76,
+      "4": 56
+    }
+  },
+  "states": {
+    "connecting": 69,
+    "recovering-radio": 31,
+    "waiting-modemmanager": 101,
+    "waiting-reconnect": 41,
+    "recovering-modemmanager": 7,
+    "connected": 24
+  },
+  "details": {
+    "netifd-setup-in-progress": 50,
+    "netifd-ifup-requested": 19,
+    "modemmanager-reset-requested": 10,
+    "modemmanager-reset-completed": 11,
+    "modemmanager-missing-grace": 50,
+    "modemmanager-at-port-grace": 45,
+    "modemmanager-disabled-grace": 29,
+    "modemmanager-enable-completed": 10,
+    "modemmanager-at-port-restart-completed": 7,
+    "enable-recovery-cooldown": 12,
+    "modemmanager-at-port-restart-exhausted": 6,
+    "netifd-interface-up": 24
+  },
+  "modemmanager_states": {
+    "enabled": 120,
+    "(no-modem)": 51,
+    "connecting": 1,
+    "connected": 49,
+    "disabled": 47,
+    "registered": 4,
+    "enabling": 1
+  },
+  "health_snapshot": {
+    "rows_if_up": 49,
+    "rows_ipv4_positive": 49,
+    "rows_ipv6_positive": 49,
+    "rows_mm_connected_and_service_connected": 24,
+    "max_ipv4": 1,
+    "max_ipv6": 1,
+    "note": "计数是样本外观累计，不代表连续健康；冷启窗口包含自动恢复尝试和人工管理动作。"
+  },
+  "temperature_cpu_package_mc": {
+    "min": 37000,
+    "max": 40000,
+    "values": {
+      "37000": 29,
+      "38000": 171,
+      "39000": 71,
+      "40000": 2
+    },
+    "thermal_trip_counts": {
+      "0": 273
+    }
+  },
+  "counter_first_seen": {
+    "service_count": [
+      {
+        "time": "2026-12-22T12:52:21.712Z",
+        "uptime": 348,
+        "value": 0
+      },
+      {
+        "time": "2026-12-22T12:55:27.324Z",
+        "uptime": 534,
+        "value": 1
+      },
+      {
+        "time": "2026-12-22T12:59:53.877Z",
+        "uptime": 801,
+        "value": 2
+      }
+    ],
+    "reset_count": [
+      {
+        "time": "2026-12-22T12:52:21.712Z",
+        "uptime": 348,
+        "value": 0
+      },
+      {
+        "time": "2026-12-22T12:52:54.023Z",
+        "uptime": 381,
+        "value": 1
+      },
+      {
+        "time": "2026-12-22T12:58:22.353Z",
+        "uptime": 709,
+        "value": 2
+      },
+      {
+        "time": "2026-12-22T13:02:17.925Z",
+        "uptime": 945,
+        "value": 3
+      }
+    ],
+    "enable_count": [
+      {
+        "time": "2026-12-22T12:52:21.712Z",
+        "uptime": 348,
+        "value": 0
+      },
+      {
+        "time": "2026-12-22T12:54:47.030Z",
+        "uptime": 494,
+        "value": 1
+      },
+      {
+        "time": "2026-12-22T12:56:50.663Z",
+        "uptime": 617,
+        "value": 2
+      },
+      {
+        "time": "2026-12-22T13:00:45.364Z",
+        "uptime": 852,
+        "value": 3
+      }
+    ],
+    "crash_lines": [
+      {
+        "time": "2026-12-22T12:52:21.712Z",
+        "uptime": 348,
+        "value": 0
+      },
+      {
+        "time": "2026-12-22T12:53:12.800Z",
+        "uptime": 400,
+        "value": 2
+      },
+      {
+        "time": "2026-12-22T12:58:41.124Z",
+        "uptime": 728,
+        "value": 4
+      },
+      {
+        "time": "2026-12-22T13:02:33.914Z",
+        "uptime": 961,
+        "value": 6
+      }
+    ]
+  },
+  "mhi_init_recovery_observation": {
+    "mhi_init_stall_samples": 0,
+    "note": "该冷启窗口未观察到 MHI READY/INVALID_EE 滞留或新增 mhi-init-reset-count；此分支仅离线测试。"
+  },
+  "at_port_anchors": [
+    {
+      "anchor_epoch": "1797944362",
+      "first_seen": "2026-12-22T12:59:21.444Z",
+      "last_seen": "2026-12-22T12:59:51.208Z",
+      "samples": 12,
+      "detail_values": [
+        "modemmanager-at-port-grace"
+      ]
+    },
+    {
+      "anchor_epoch": "1797944586",
+      "first_seen": "2026-12-22T13:03:05.915Z",
+      "last_seen": "2026-12-22T13:03:53.793Z",
+      "samples": 16,
+      "detail_values": [
+        "modemmanager-at-port-grace",
+        "modemmanager-at-port-restart-exhausted"
+      ]
+    }
+  ],
+  "state_transitions_of_interest": [
+    {
+      "time": "2026-12-22T12:52:35.204Z",
+      "uptime": 362,
+      "state": "connecting",
+      "detail": "netifd-ifup-requested",
+      "mm": "enabled",
+      "tech": "",
+      "if_up": "false",
+      "v4": 0,
+      "v6": 0,
+      "service_count": 0,
+      "service_last": null,
+      "at_anchor": null,
+      "reset_count": 0,
+      "enable_count": 0,
+      "crash_lines": 0,
+      "reapply": 1
+    },
+    {
+      "time": "2026-12-22T12:52:54.023Z",
+      "uptime": 381,
+      "state": "recovering-radio",
+      "detail": "modemmanager-reset-requested",
+      "mm": "enabled",
+      "tech": "",
+      "if_up": "false",
+      "v4": 0,
+      "v6": 0,
+      "service_count": 0,
+      "service_last": null,
+      "at_anchor": null,
+      "reset_count": 1,
+      "enable_count": 0,
+      "crash_lines": 0,
+      "reapply": 1
+    },
+    {
+      "time": "2026-12-22T12:53:04.721Z",
+      "uptime": 391,
+      "state": "recovering-radio",
+      "detail": "modemmanager-reset-completed",
+      "mm": "enabled",
+      "tech": "",
+      "if_up": "false",
+      "v4": 0,
+      "v6": 0,
+      "service_count": 0,
+      "service_last": null,
+      "at_anchor": null,
+      "reset_count": 1,
+      "enable_count": 0,
+      "crash_lines": 0,
+      "reapply": 1
+    },
+    {
+      "time": "2026-12-22T12:53:15.512Z",
+      "uptime": 402,
+      "state": "waiting-modemmanager",
+      "detail": "modemmanager-missing-grace",
+      "mm": "",
+      "tech": "",
+      "if_up": "false",
+      "v4": 0,
+      "v6": 0,
+      "service_count": 0,
+      "service_last": null,
+      "at_anchor": null,
+      "reset_count": 1,
+      "enable_count": 0,
+      "crash_lines": 2,
+      "reapply": 2
+    },
+    {
+      "time": "2026-12-22T12:53:45.075Z",
+      "uptime": 432,
+      "state": "waiting-modemmanager",
+      "detail": "modemmanager-at-port-grace",
+      "mm": "enabled",
+      "tech": "",
+      "if_up": "false",
+      "v4": 0,
+      "v6": 0,
+      "service_count": 0,
+      "service_last": null,
+      "at_anchor": null,
+      "reset_count": 1,
+      "enable_count": 0,
+      "crash_lines": 2,
+      "reapply": 2
+    },
+    {
+      "time": "2026-12-22T12:54:17.421Z",
+      "uptime": 464,
+      "state": "waiting-reconnect",
+      "detail": "modemmanager-disabled-grace",
+      "mm": "disabled",
+      "tech": "",
+      "if_up": "false",
+      "v4": 0,
+      "v6": 0,
+      "service_count": 0,
+      "service_last": null,
+      "at_anchor": null,
+      "reset_count": 1,
+      "enable_count": 0,
+      "crash_lines": 2,
+      "reapply": 2
+    },
+    {
+      "time": "2026-12-22T12:54:47.030Z",
+      "uptime": 494,
+      "state": "recovering-radio",
+      "detail": "modemmanager-enable-completed",
+      "mm": "enabled",
+      "tech": "",
+      "if_up": "false",
+      "v4": 0,
+      "v6": 0,
+      "service_count": 0,
+      "service_last": null,
+      "at_anchor": null,
+      "reset_count": 1,
+      "enable_count": 1,
+      "crash_lines": 2,
+      "reapply": 2
+    },
+    {
+      "time": "2026-12-22T12:54:57.803Z",
+      "uptime": 505,
+      "state": "waiting-modemmanager",
+      "detail": "modemmanager-at-port-grace",
+      "mm": "enabled",
+      "tech": "",
+      "if_up": "false",
+      "v4": 0,
+      "v6": 0,
+      "service_count": 0,
+      "service_last": null,
+      "at_anchor": null,
+      "reset_count": 1,
+      "enable_count": 1,
+      "crash_lines": 2,
+      "reapply": 2
+    },
+    {
+      "time": "2026-12-22T12:55:27.324Z",
+      "uptime": 534,
+      "state": "recovering-modemmanager",
+      "detail": "modemmanager-at-port-restart-completed",
+      "mm": "",
+      "tech": "",
+      "if_up": "false",
+      "v4": 0,
+      "v6": 0,
+      "service_count": 1,
+      "service_last": "1797944127",
+      "at_anchor": null,
+      "reset_count": 1,
+      "enable_count": 1,
+      "crash_lines": 2,
+      "reapply": 2
+    },
+    {
+      "time": "2026-12-22T12:55:38.027Z",
+      "uptime": 545,
+      "state": "waiting-modemmanager",
+      "detail": "modemmanager-missing-grace",
+      "mm": "",
+      "tech": "",
+      "if_up": "false",
+      "v4": 0,
+      "v6": 0,
+      "service_count": 1,
+      "service_last": "1797944127",
+      "at_anchor": null,
+      "reset_count": 1,
+      "enable_count": 1,
+      "crash_lines": 2,
+      "reapply": 2
+    },
+    {
+      "time": "2026-12-22T12:55:48.825Z",
+      "uptime": 556,
+      "state": "waiting-reconnect",
+      "detail": "modemmanager-disabled-grace",
+      "mm": "disabled",
+      "tech": "",
+      "if_up": "false",
+      "v4": 0,
+      "v6": 0,
+      "service_count": 1,
+      "service_last": "1797944127",
+      "at_anchor": null,
+      "reset_count": 1,
+      "enable_count": 1,
+      "crash_lines": 2,
+      "reapply": 2
+    },
+    {
+      "time": "2026-12-22T12:56:50.663Z",
+      "uptime": 617,
+      "state": "recovering-radio",
+      "detail": "modemmanager-enable-completed",
+      "mm": "enabled",
+      "tech": "",
+      "if_up": "false",
+      "v4": 0,
+      "v6": 0,
+      "service_count": 1,
+      "service_last": "1797944127",
+      "at_anchor": null,
+      "reset_count": 1,
+      "enable_count": 2,
+      "crash_lines": 2,
+      "reapply": 2
+    },
+    {
+      "time": "2026-12-22T12:56:58.759Z",
+      "uptime": 625,
+      "state": "connecting",
+      "detail": "netifd-ifup-requested",
+      "mm": "enabled",
+      "tech": "",
+      "if_up": "false",
+      "v4": 0,
+      "v6": 0,
+      "service_count": 1,
+      "service_last": "1797944127",
+      "at_anchor": null,
+      "reset_count": 1,
+      "enable_count": 2,
+      "crash_lines": 2,
+      "reapply": 2
+    },
+    {
+      "time": "2026-12-22T12:58:00.774Z",
+      "uptime": 687,
+      "state": "connecting",
+      "detail": "netifd-ifup-requested",
+      "mm": "enabled",
+      "tech": "",
+      "if_up": "false",
+      "v4": 0,
+      "v6": 0,
+      "service_count": 1,
+      "service_last": "1797944127",
+      "at_anchor": null,
+      "reset_count": 1,
+      "enable_count": 2,
+      "crash_lines": 2,
+      "reapply": 2
+    },
+    {
+      "time": "2026-12-22T12:58:22.353Z",
+      "uptime": 709,
+      "state": "recovering-radio",
+      "detail": "modemmanager-reset-requested",
+      "mm": "enabled",
+      "tech": "",
+      "if_up": "false",
+      "v4": 0,
+      "v6": 0,
+      "service_count": 1,
+      "service_last": "1797944127",
+      "at_anchor": null,
+      "reset_count": 2,
+      "enable_count": 2,
+      "crash_lines": 2,
+      "reapply": 2
+    },
+    {
+      "time": "2026-12-22T12:58:30.388Z",
+      "uptime": 717,
+      "state": "recovering-radio",
+      "detail": "modemmanager-reset-completed",
+      "mm": "enabled",
+      "tech": "",
+      "if_up": "false",
+      "v4": 0,
+      "v6": 0,
+      "service_count": 1,
+      "service_last": "1797944127",
+      "at_anchor": null,
+      "reset_count": 2,
+      "enable_count": 2,
+      "crash_lines": 2,
+      "reapply": 2
+    },
+    {
+      "time": "2026-12-22T12:58:41.124Z",
+      "uptime": 728,
+      "state": "waiting-modemmanager",
+      "detail": "modemmanager-missing-grace",
+      "mm": "",
+      "tech": "",
+      "if_up": "false",
+      "v4": 0,
+      "v6": 0,
+      "service_count": 1,
+      "service_last": "1797944127",
+      "at_anchor": null,
+      "reset_count": 2,
+      "enable_count": 2,
+      "crash_lines": 4,
+      "reapply": 3
+    },
+    {
+      "time": "2026-12-22T12:59:21.444Z",
+      "uptime": 768,
+      "state": "waiting-modemmanager",
+      "detail": "modemmanager-at-port-grace",
+      "mm": "registered",
+      "tech": "lte",
+      "if_up": "false",
+      "v4": 0,
+      "v6": 0,
+      "service_count": 1,
+      "service_last": "1797944127",
+      "at_anchor": "1797944362",
+      "reset_count": 2,
+      "enable_count": 2,
+      "crash_lines": 4,
+      "reapply": 3
+    },
+    {
+      "time": "2026-12-22T12:59:53.877Z",
+      "uptime": 801,
+      "state": "recovering-modemmanager",
+      "detail": "modemmanager-at-port-restart-completed",
+      "mm": "",
+      "tech": "",
+      "if_up": "false",
+      "v4": 0,
+      "v6": 0,
+      "service_count": 2,
+      "service_last": "1797944392",
+      "at_anchor": null,
+      "reset_count": 2,
+      "enable_count": 2,
+      "crash_lines": 4,
+      "reapply": 3
+    },
+    {
+      "time": "2026-12-22T13:00:01.961Z",
+      "uptime": 809,
+      "state": "waiting-modemmanager",
+      "detail": "modemmanager-missing-grace",
+      "mm": "",
+      "tech": "",
+      "if_up": "false",
+      "v4": 0,
+      "v6": 0,
+      "service_count": 2,
+      "service_last": "1797944392",
+      "at_anchor": null,
+      "reset_count": 2,
+      "enable_count": 2,
+      "crash_lines": 4,
+      "reapply": 3
+    },
+    {
+      "time": "2026-12-22T13:00:12.763Z",
+      "uptime": 819,
+      "state": "waiting-reconnect",
+      "detail": "modemmanager-disabled-grace",
+      "mm": "disabled",
+      "tech": "",
+      "if_up": "false",
+      "v4": 0,
+      "v6": 0,
+      "service_count": 2,
+      "service_last": "1797944392",
+      "at_anchor": null,
+      "reset_count": 2,
+      "enable_count": 2,
+      "crash_lines": 4,
+      "reapply": 3
+    },
+    {
+      "time": "2026-12-22T13:00:45.364Z",
+      "uptime": 852,
+      "state": "recovering-radio",
+      "detail": "modemmanager-enable-completed",
+      "mm": "enabled",
+      "tech": "",
+      "if_up": "false",
+      "v4": 0,
+      "v6": 0,
+      "service_count": 2,
+      "service_last": "1797944392",
+      "at_anchor": null,
+      "reset_count": 2,
+      "enable_count": 3,
+      "crash_lines": 4,
+      "reapply": 3
+    },
+    {
+      "time": "2026-12-22T13:00:54.935Z",
+      "uptime": 862,
+      "state": "connecting",
+      "detail": "netifd-ifup-requested",
+      "mm": "enabled",
+      "tech": "",
+      "if_up": "false",
+      "v4": 0,
+      "v6": 0,
+      "service_count": 2,
+      "service_last": "1797944392",
+      "at_anchor": null,
+      "reset_count": 2,
+      "enable_count": 3,
+      "crash_lines": 4,
+      "reapply": 3
+    },
+    {
+      "time": "2026-12-22T13:02:05.182Z",
+      "uptime": 932,
+      "state": "connecting",
+      "detail": "netifd-ifup-requested",
+      "mm": "enabled",
+      "tech": "",
+      "if_up": "false",
+      "v4": 0,
+      "v6": 0,
+      "service_count": 2,
+      "service_last": "1797944392",
+      "at_anchor": null,
+      "reset_count": 2,
+      "enable_count": 3,
+      "crash_lines": 4,
+      "reapply": 3
+    },
+    {
+      "time": "2026-12-22T13:02:17.925Z",
+      "uptime": 945,
+      "state": "recovering-radio",
+      "detail": "modemmanager-reset-requested",
+      "mm": "enabled",
+      "tech": "",
+      "if_up": "false",
+      "v4": 0,
+      "v6": 0,
+      "service_count": 2,
+      "service_last": "1797944392",
+      "at_anchor": null,
+      "reset_count": 3,
+      "enable_count": 3,
+      "crash_lines": 4,
+      "reapply": 3
+    },
+    {
+      "time": "2026-12-22T13:02:27.532Z",
+      "uptime": 954,
+      "state": "recovering-radio",
+      "detail": "modemmanager-reset-completed",
+      "mm": "enabled",
+      "tech": "",
+      "if_up": "false",
+      "v4": 0,
+      "v6": 0,
+      "service_count": 2,
+      "service_last": "1797944392",
+      "at_anchor": null,
+      "reset_count": 3,
+      "enable_count": 3,
+      "crash_lines": 4,
+      "reapply": 3
+    },
+    {
+      "time": "2026-12-22T13:02:37.122Z",
+      "uptime": 964,
+      "state": "waiting-modemmanager",
+      "detail": "modemmanager-missing-grace",
+      "mm": "",
+      "tech": "",
+      "if_up": "false",
+      "v4": 0,
+      "v6": 0,
+      "service_count": 2,
+      "service_last": "1797944392",
+      "at_anchor": null,
+      "reset_count": 3,
+      "enable_count": 3,
+      "crash_lines": 6,
+      "reapply": 4
+    },
+    {
+      "time": "2026-12-22T13:03:05.915Z",
+      "uptime": 993,
+      "state": "waiting-modemmanager",
+      "detail": "modemmanager-at-port-grace",
+      "mm": "enabled",
+      "tech": "",
+      "if_up": "false",
+      "v4": 0,
+      "v6": 0,
+      "service_count": 2,
+      "service_last": "1797944392",
+      "at_anchor": "1797944586",
+      "reset_count": 3,
+      "enable_count": 3,
+      "crash_lines": 6,
+      "reapply": 4
+    },
+    {
+      "time": "2026-12-22T13:03:37.880Z",
+      "uptime": 1025,
+      "state": "waiting-modemmanager",
+      "detail": "modemmanager-at-port-restart-exhausted",
+      "mm": "connected",
+      "tech": "5gnr",
+      "if_up": "true",
+      "v4": 1,
+      "v6": 1,
+      "service_count": 2,
+      "service_last": "1797944392",
+      "at_anchor": "1797944586",
+      "reset_count": 3,
+      "enable_count": 3,
+      "crash_lines": 6,
+      "reapply": 4
+    },
+    {
+      "time": "2026-12-22T13:03:56.993Z",
+      "uptime": 1044,
+      "state": "waiting-modemmanager",
+      "detail": "modemmanager-missing-grace",
+      "mm": "",
+      "tech": "",
+      "if_up": "false",
+      "v4": 0,
+      "v6": 0,
+      "service_count": 2,
+      "service_last": "1797944392",
+      "at_anchor": null,
+      "reset_count": 3,
+      "enable_count": 3,
+      "crash_lines": 6,
+      "reapply": 4
+    },
+    {
+      "time": "2026-12-22T13:04:19.434Z",
+      "uptime": 1066,
+      "state": "connected",
+      "detail": "netifd-interface-up",
+      "mm": "connected",
+      "tech": "5gnr",
+      "if_up": "true",
+      "v4": 1,
+      "v6": 1,
+      "service_count": 2,
+      "service_last": "1797944392",
+      "at_anchor": null,
+      "reset_count": 3,
+      "enable_count": 3,
+      "crash_lines": 6,
+      "reapply": 4
+    }
+  ]
+}

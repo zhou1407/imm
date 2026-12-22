@@ -1,0 +1,206 @@
+{
+  "window": {
+    "first": "2026-12-22T12:33:16.365Z",
+    "last": "2026-12-22T12:46:07.399Z",
+    "duration_s": 771.034,
+    "rows": 317,
+    "boot": "b51dedd0"
+  },
+  "environment": {
+    "driver": {
+      "mhi-pci-generic": 317
+    },
+    "guard_status": {
+      "protecting": 317
+    },
+    "pm_control": {
+      "on": 317
+    },
+    "guard_mode": {
+      "protect": 317
+    },
+    "trips_values": [
+      0
+    ],
+    "temp_mc_min": 36000,
+    "temp_mc_max": 41000,
+    "enabled": {
+      "1": 317
+    },
+    "main_apn": {
+      "3gnet": 317
+    },
+    "main_iptype": {
+      "ipv4v6": 317
+    },
+    "net_apn": {
+      "3gnet": 317
+    },
+    "net_iptype": {
+      "ipv4v6": 317
+    },
+    "runtime": {
+      "active": 317
+    }
+  },
+  "state_counts": {
+    "waiting-modemmanager": 148,
+    "connecting": 130,
+    "waiting-reconnect": 36,
+    "recovering-modemmanager": 3
+  },
+  "mm_state_counts": {
+    "enabled": 154,
+    "": 60,
+    "disabled": 47,
+    "registered": 30,
+    "connected": 25,
+    "enabling": 1
+  },
+  "connected_rows": 25,
+  "ipv4_available_rows": 25,
+  "ipv6_available_rows": 25,
+  "counters": {
+    "reset_count_start": 3,
+    "end": 3,
+    "enable_count_start": 3,
+    "service_count_changes": [
+      {
+        "t": "2026-12-22T12:33:16.365Z",
+        "u": 2534,
+        "before": null,
+        "after": 1,
+        "service_last_epoch": "1797941772",
+        "service_last_utc": "2026-12-22T12:16:12.000Z",
+        "state": "connecting",
+        "detail": "netifd-setup-in-progress"
+      },
+      {
+        "t": "2026-12-22T12:37:16.225Z",
+        "u": 2774,
+        "before": 1,
+        "after": 2,
+        "service_last_epoch": "1797943034",
+        "service_last_utc": "2026-12-22T12:37:14.000Z",
+        "state": "recovering-modemmanager",
+        "detail": "modemmanager-at-port-restart-completed"
+      }
+    ],
+    "crash_lines_changes": [
+      {
+        "t": "2026-12-22T12:33:16.365Z",
+        "before": null,
+        "after": 6
+      },
+      {
+        "t": "2026-12-22T12:35:47.182Z",
+        "before": 6,
+        "after": 8
+      },
+      {
+        "t": "2026-12-22T12:39:14.633Z",
+        "before": 8,
+        "after": 10
+      },
+      {
+        "t": "2026-12-22T12:42:56.646Z",
+        "before": 10,
+        "after": 12
+      }
+    ]
+  },
+  "at_port_events": {
+    "observed_missing_anchor_rows": 68,
+    "anchors": [
+      {
+        "epoch": 1797943003,
+        "utc": "2026-12-22T12:36:43.000Z",
+        "first_seen": "2026-12-22T12:36:43.834Z",
+        "last_seen": "2026-12-22T12:37:13.525Z",
+        "rows": 12
+      },
+      {
+        "epoch": 1797943207,
+        "utc": "2026-12-22T12:40:07.000Z",
+        "first_seen": "2026-12-22T12:40:07.688Z",
+        "last_seen": "2026-12-22T12:41:07.070Z",
+        "rows": 28
+      },
+      {
+        "epoch": 1797943411,
+        "utc": "2026-12-22T12:43:31.000Z",
+        "first_seen": "2026-12-22T12:43:31.712Z",
+        "last_seen": "2026-12-22T12:44:30.847Z",
+        "rows": 28
+      }
+    ],
+    "grace_rows": 40,
+    "first_grace": "2026-12-22T12:36:43.834Z",
+    "last_grace": "2026-12-22T12:44:00.191Z",
+    "completed_rows": 3,
+    "completed_observation": [
+      {
+        "time": "2026-12-22T12:37:16.225Z",
+        "uptime": 2774,
+        "state": "recovering-modemmanager",
+        "detail": "modemmanager-at-port-restart-completed",
+        "service_count": 2,
+        "service_last": "1797943034",
+        "crash_lines": 8,
+        "reset_count": 3,
+        "enable_count": 3,
+        "control": "on",
+        "runtime": "active",
+        "guard_status": "protecting"
+      },
+      {
+        "time": "2026-12-22T12:37:18.937Z",
+        "uptime": 2776,
+        "state": "recovering-modemmanager",
+        "detail": "modemmanager-at-port-restart-completed",
+        "service_count": 2,
+        "service_last": "1797943034",
+        "crash_lines": 8,
+        "reset_count": 3,
+        "enable_count": 3,
+        "control": "on",
+        "runtime": "active",
+        "guard_status": "protecting"
+      },
+      {
+        "time": "2026-12-22T12:37:21.636Z",
+        "uptime": 2779,
+        "state": "recovering-modemmanager",
+        "detail": "modemmanager-at-port-restart-completed",
+        "service_count": 2,
+        "service_last": "1797943034",
+        "crash_lines": 8,
+        "reset_count": 3,
+        "enable_count": 3,
+        "control": "on",
+        "runtime": "active",
+        "guard_status": "protecting"
+      }
+    ],
+    "exhausted_rows": 28,
+    "exhausted_examples": [
+      {
+        "anchor": "1797943207",
+        "at_stall_last": "1797943207",
+        "service_count": 2
+      },
+      {
+        "anchor": "1797943411",
+        "at_stall_last": "1797943411",
+        "service_count": 2
+      }
+    ],
+    "completed_observation_note": "Three rows observe one completed restart event; service_last_epoch identifies the same event.",
+    "interpretation": "One automatic service restart completed: anchor epoch 1797943003, service_last 1797943034, observed completed 12:37:16Z. Later anchors 1797943207 and 1797943411 reached exhausted with count unchanged at 2."
+  },
+  "notes": [
+    "317 rows from a single warm boot; row counts are not durations.",
+    "Connected rows=25 all had IPv4 and IPv6 addresses, but this does not mean AT telemetry was available; see manual-actions and final cold-boot probe.",
+    "Three manual official resets during the warm window each added a firmware crashed(7)/(6) pair (6→8→10→12). Guard re-applied on after each enumeration; no auto reset/enable counters increased."
+  ]
+}

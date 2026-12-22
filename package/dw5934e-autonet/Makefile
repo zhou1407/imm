@@ -19,6 +19,16 @@ include $(TOPDIR)/rules.mk
 # r14 adds a separate once-per-boot standard PCI function reset for the exact
 # supported native-bound endpoint only when MHI stays pre-mission READY /
 # INVALID_EE without ports for 180s; it never overrides or rebinds a driver.
+# r15 adds a bounded service-only re-enumeration for the paired native modem
+# when the kernel AT node exists but ModemManager omits it after probing; the
+# restart shares the two-per-boot / 180s service budget and never uses AT or
+# changes the enabled/radio-reset counters.
+# r16 keeps that bounded recovery active when the data interface is up but
+# ModemManager still lacks its AT port, so telemetry can recover without a
+# radio reset; the service restart may briefly interrupt the data session.
+# r17 shortens only that paired missing-AT guard to 30s because live r16
+# connections can drop naturally before 90s; the shared budget and cooldown
+# and every radio enable/reset rule remain unchanged.
 # r9 makes netifd force_connection configurable (new default 0 to avoid a tight
 # restart loop after connect failure) and adds the optional R86S-only host
 # runtime-PM guard (separate service/config): it validates the target PCI
@@ -28,7 +38,7 @@ include $(TOPDIR)/rules.mk
 # enable/start for runtime package installation. See docs and README.
 PKG_NAME:=dw5934e-autonet
 PKG_VERSION:=20260830
-PKG_RELEASE:=14
+PKG_RELEASE:=17
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=r86s-dw5934e-imm contributors

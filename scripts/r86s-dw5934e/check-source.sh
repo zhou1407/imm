@@ -185,6 +185,35 @@ else
     note_fail "autonet missing R86S r14 bounded native MHI initialization recovery or exact endpoint guards: $autonet_script"
 fi
 
+if grep -Fq 'target_has_wwan_at() {' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'modem_has_at_port() {' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'modem_port_list_present() {' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'modemmanager_at_port_recovery() {' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'case "$path" in */sys/devices/*"$bdf"*) return 0;; esac' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'enabled|searching|registered|connected)' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'modem_port_list_present "$facts" || { rm -f "$watch"; return 1; }' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'if modemmanager_at_port_recovery "$iface" "$modem" "$bdf" "$driver"; then return 0; fi' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'watch="$STATE_DIR/mm-at-port-missing-since"' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'watch_since="$now"' "$autonet_script" 2>/dev/null && \
+   grep -Fq '[ "$age" -lt 30 ]' "$autonet_script" 2>/dev/null && \
+   grep -Fq '[ "$count" -ge 2 ]' "$autonet_script" 2>/dev/null && \
+   grep -Fq '[ $((now - last_restart)) -lt 180 ]' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'echo $((count + 1)) > "$STATE_DIR/mm-service-restart-count" || return 1' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'echo "$now" > "$STATE_DIR/mm-service-restart-last" || return 1' "$autonet_script" 2>/dev/null && \
+   grep -Fq "state_set 'waiting-modemmanager' 'modemmanager-at-port-grace'" "$autonet_script" 2>/dev/null && \
+   grep -Fq "state_set 'waiting-modemmanager' 'modemmanager-at-port-restart-cooldown'" "$autonet_script" 2>/dev/null && \
+   grep -Fq "state_set 'waiting-modemmanager' 'modemmanager-at-port-restart-exhausted'" "$autonet_script" 2>/dev/null && \
+   grep -Fq "state_set 'recovering-modemmanager' 'modemmanager-at-port-restart-requested'" "$autonet_script" 2>/dev/null && \
+   grep -Fq "state_set 'recovering-modemmanager' 'modemmanager-at-port-restart-completed'" "$autonet_script" 2>/dev/null && \
+   grep -Fq "state_set 'recovering-modemmanager' 'modemmanager-at-port-restart-failed'" "$autonet_script" 2>/dev/null && \
+   grep -Fq '$STATE_DIR/mm-at-port-missing-since' "$autonet_script" 2>/dev/null && \
+   [ "$(grep -Fc ' --enable ' "$autonet_script" 2>/dev/null)" -eq 1 ] && \
+   [ "$(grep -Fc ' mmcli -m "$modem" --timeout=45 --reset ' "$autonet_script" 2>/dev/null)" -eq 1 ]; then
+    echo 'ok: autonet r15-r17 bounds native-only missing-AT service recovery with a 30s contiguous observation, shared two-per-boot / 180s budget and exact kernel-port guards'
+else
+    note_fail "autonet missing R86S r15-r17 bounded missing-AT service recovery, exact endpoint/port evidence or shared restart guards: $autonet_script"
+fi
+
 luci_pkg=package/luci-app-dw5934e
 luci_ctl=$luci_pkg/root/usr/sbin/dw5934e-ctl
 luci_rpcd=$luci_pkg/root/usr/libexec/rpcd/dw5934e

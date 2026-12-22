@@ -26,8 +26,11 @@ config autonet 'main'
 	# Enabled or searching with no usable radio/registration for 75s: at most
 	# three resets per boot, 120s apart. Settled disabled for 30s: at most three
 	# enables per boot, 120s apart (a separate budget). Missing enumeration on
-	# native MHI for 90s: at most two ModemManager service restarts per boot,
-	# 180s apart (a third separate budget). A native-bound DW5934E stuck in
+	# native MHI for 90s, or a paired native modem whose kernel AT port exists
+	# but is absent from MM facts for 30s (shortened in r17 from 90s after live
+	# observation): at most two ModemManager service restarts per boot, 180s
+	# apart (shared, separate from enable/reset).
+	# A native-bound DW5934E stuck in
 	# MHI READY/INVALID_EE with no MBIM node for 180s gets at most one standard
 	# PCI function reset per boot (a fourth separate budget). '0' disables
 	# enable/reset, service-restart and MHI-initialization recovery;

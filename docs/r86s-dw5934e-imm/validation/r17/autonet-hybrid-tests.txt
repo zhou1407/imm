@@ -1,0 +1,265 @@
+ok: transition initializing is non-disruptive (state=connecting detail=modemmanager-initializing)
+ok: transition enabling is non-disruptive (state=connecting detail=modemmanager-enabling)
+ok: transition disabling is non-disruptive (state=connecting detail=modemmanager-disabling)
+ok: transition disconnecting is non-disruptive (state=connecting detail=modemmanager-disconnecting)
+ok: transition connecting is non-disruptive (state=connecting detail=modemmanager-connecting)
+ok: transition states issue no mmcli action (0)
+ok: transition states issue no ifup (0)
+ok: transition clears both stale recovery anchors
+ok: post-transition r10 anchor starts on first enabled idle observation (3101)
+ok: post-transition no reset at start (0)
+ok: post-transition no reset at 74s (0)
+ok: post-transition reset at fresh 75s threshold (3176 -m modem0 --timeout=45 --reset)
+ok: disabled first observation reports grace (state=waiting-reconnect detail=modemmanager-disabled-grace)
+ok: disabled grace stores first observation (10000)
+ok: disabled first observation issues no action (0)
+ok: disabled grace still quiet at 29s (0)
+ok: disabled enable requested at 30s (10030 -m modem0 --timeout=45 --enable)
+ok: successful enable completion is explicit (state=recovering-radio detail=modemmanager-enable-completed)
+ok: enable attempt counted before return (1)
+ok: enable attempt timestamp persisted (10030)
+ok: handled disabled state never issues ifup (0)
+ok: attempt consumption clears grace anchor
+ok: enabling after requested enable is not double-driven (state=connecting detail=modemmanager-enabling)
+ok: connecting after requested enable is not double-driven (state=connecting detail=modemmanager-connecting)
+ok: transition after enable adds no command (1)
+ok: transition after enable adds no ifup (0)
+ok: transition after enable clears grace anchor
+ok: failing enables capped at three per boot (3)
+ok: failing enable attempts respect 30s grace and 120s cooldown (200030 200150 200270)
+ok: every attempt used the official bounded enable form
+ok: failing enable attempts are persisted (3)
+ok: last failed enable timestamp persisted (200270)
+ok: spent enable budget ends in quiet terminal state (state=waiting-modemmanager detail=enable-recovery-exhausted)
+ok: exhausted enable budget does not reach ifup storm (0)
+ok: interface up reports connected after enable budget exhaustion (state=connected detail=netifd-interface-up)
+ok: new disabled episode after exhaustion starts grace quietly (state=waiting-reconnect detail=modemmanager-disabled-grace)
+ok: new disabled episode still exhausted in same boot (state=waiting-modemmanager detail=enable-recovery-exhausted)
+ok: new transition still makes no enable call after exhaustion (3)
+ok: budget remains three after another disabled episode (3)
+ok: enable budget remains persisted three (3)
+ok: blocking failed enables remain capped at three (3)
+ok: blocking failed attempts include return delay and 120s spacing (300030 300155 300280)
+ok: blocking failures counted before returning (3)
+ok: blocking failures end exhausted (state=waiting-modemmanager detail=enable-recovery-exhausted)
+ok: blocking failures cause no ifup storm (0)
+ok: separate episode first enable succeeds (1)
+ok: successful link clears enable observation anchor (400040)
+ok: grace elapsed but cooldown blocks second enable (state=waiting-reconnect detail=enable-recovery-cooldown)
+ok: cooldown blocking keeps one attempt so far (1)
+ok: second enable allowed at 120s from first (2)
+ok: second attempt timestamp is exact (400150)
+ok: remaining budget consumed only on actual second attempt (2)
+ok: radio_recovery=0 issues no enable or reset (0)
+ok: radio_recovery=0 clears disabled observation anchor
+ok: radio_recovery=0 preserves r10 clearing reset anchor
+ok: disabled recovery switch does not block legacy ifup path (1)
+ok: registered modem gets no enable/reset request (0)
+ok: registered modem still reaches ordinary ifup policy (1)
+ok: failed state is not reclassified as disabled (0)
+ok: failed state has no enable request and falls back to legacy ifup (1)
+ok: integrated enabled idle no reset at 74s (0)
+ok: disabled observation cancels stale enabled-idle reset anchor
+ok: disabled observation stores separate enable grace (600075)
+ok: disabled grace invokes enable only (600105 -m modem0 --timeout=45 --enable)
+ok: after enable, r10 reset timer starts fresh at enabled idle observation (600106)
+ok: after enable, reset wait is 74s not inherited (1)
+ok: after enable, r10 reset fires at its own 75s threshold (600181 -m modem0 --timeout=45 --reset)
+ok: enable and reset counters are independent (1 1)
+ok: reset budget never enabled the modem (1)
+ok: enable budget never reset the modem (1)
+ok: successful enable does not silently clear reset timestamp policy (600181)
+ok: corrupt grace marker is replaced by first numeric observation (700000)
+ok: corrupt grace marker causes no immediate enable (0)
+ok: numeric observation still reaches enable after real grace (1)
+ok: searching without registration starts a fresh r13 reset timer (800000)
+ok: first searching observation issues no reset (0)
+ok: searching still quiet before 75s (0)
+ok: searching without radio resets at 75s using existing reset command (800075 -m modem0 --timeout=45 --reset)
+ok: r13 searching reset uses the shared reset budget (1)
+ok: r13 searching reset does not consume independent enable budget (0)
+ok: r13 searching reset does not request an enable (0)
+ok: searching but registered is not reset (0)
+ok: registered searching state clears reset stall anchor
+ok: searching with a reported radio technology is not reset (0)
+ok: radio-present searching state clears reset stall anchor
+ok: registered modem state remains excluded from reset (0)
+ok: missing MM first observation is explicit grace (state=waiting-modemmanager detail=modemmanager-missing-grace)
+ok: missing MM first observation stores its own anchor (900000)
+ok: missing MM first observation makes no restart (0)
+ok: missing MM still quiet at 89s (0)
+ok: missing MM restarts service exactly at 90s (900090)
+ok: successful MM service restart is explicit (state=recovering-modemmanager detail=modemmanager-service-restart-completed)
+ok: MM service restart counted before return (1)
+ok: MM service restart timestamp persisted (900090)
+ok: MM service restart never issues mmcli enable or reset (0)
+ok: service restart clears its consumed grace anchor
+ok: still-missing episode starts new grace anchor (900091)
+ok: second missing episode still in its own 90s grace at 89s (state=waiting-modemmanager detail=modemmanager-missing-grace)
+ok: restart cooldown reports explicit waiting state (state=waiting-modemmanager detail=modemmanager-restart-cooldown)
+ok: restart cooldown keeps only the first restart so far (1)
+ok: second restart allowed exactly 180s after first (900090 900270)
+ok: second restart count persisted (2)
+ok: missing enumeration eventually becomes quiet exhausted terminal state (state=waiting-modemmanager detail=modemmanager-restart-exhausted)
+ok: MM service restart cap stays at two per boot (2)
+ok: service restart budget is independent from reset and enable counters (0 0)
+ok: failed MM restart reports explicit failure (state=recovering-modemmanager detail=modemmanager-service-restart-failed)
+ok: failed MM restart counted (1)
+ok: failed restarts never exceed per-boot cap (2)
+ok: failed restart cap ends exhausted (state=waiting-modemmanager detail=modemmanager-restart-exhausted)
+ok: corrupt missing anchor is replaced with numeric first observation (920000)
+ok: corrupt missing anchor causes no immediate restart (0)
+ok: numeric missing anchor reaches its own 90s grace (1)
+ok: radio_recovery=0 declines missing-MM recovery (1)
+ok: radio_recovery=0 never restarts MM service (0)
+ok: disabled master switch clears missing-MM anchor
+ok: out-of-tree mhi_q is outside service recovery scope (1)
+ok: out-of-tree mhi_q never restarts MM service (0)
+ok: out-of-tree driver clears stale missing-MM anchor
+ok: MHI ready/invalid first observation is visible grace (state=waiting-mhi-init detail=native-mhi-init-grace)
+ok: MHI initialization grace starts at first observation (1000000)
+ok: first stall observation reset attribute untouched
+ok: first stall observation did not spend reset budget
+ok: MHI reset still quiet at 179s (state=waiting-mhi-init detail=native-mhi-init-grace)
+ok: 179s observation reset attribute untouched
+ok: 179s observation did not spend reset budget
+ok: standard PCI function reset completes at 180s (state=recovering-mhi-init detail=native-pci-function-reset-completed)
+ok: only value 1 is written to PCI reset attribute (1)
+ok: MHI reset attempt counted before return (1)
+ok: MHI reset timestamp persisted (1000180)
+ok: MHI recovery issues no MM enable/reset command (0)
+ok: MHI recovery issues no ifup or MM service restart (0 0)
+ok: attempt consumption clears MHI initialization anchor
+ok: MHI initialization budget is separate from all MM budgets
+ok: spent MHI initialization budget is explicit and quiet (state=waiting-mhi-init detail=native-mhi-reset-exhausted)
+ok: spent budget writes nothing to reset attribute (UNTOUCHED)
+ok: budget stays one after another stalled observation (1)
+ok: e11e variant accepts the same exact stalled endpoint (1)
+ok: e11e variant writes only bounded reset value (1)
+ok: unknown device ID declines MHI reset (1)
+ok: unknown device ID reset attribute untouched
+ok: unknown device ID did not spend reset budget
+ok: unknown device ID clears stale MHI anchor
+ok: active mission-mode MHI is outside initialization recovery scope (1)
+ok: active mission-mode MHI reset attribute untouched
+ok: active mission-mode MHI did not spend reset budget
+ok: healthy mission-mode observation clears stale MHI anchor
+ok: READY with another execution environment is never reset (1)
+ok: READY/SBL MHI reset attribute untouched
+ok: READY/SBL MHI did not spend reset budget
+ok: out-of-tree driver argument is outside MHI initialization recovery (1)
+ok: mhi_q driver argument reset attribute untouched
+ok: mhi_q driver argument did not spend reset budget
+ok: changed driver is rechecked before reset and vetoed (1)
+ok: driver changed during grace reset attribute untouched
+ok: driver changed during grace did not spend reset budget
+ok: radio_recovery=0 disables native MHI initialization reset (1)
+ok: disabled recovery master switch reset attribute untouched
+ok: disabled recovery master switch did not spend reset budget
+ok: disabled master switch clears MHI anchor
+ok: missing MHI debugfs evidence is not a reset reason (1)
+ok: missing debugfs evidence reset attribute untouched
+ok: missing debugfs evidence did not spend reset budget
+ok: malformed BDF path is rejected (1)
+ok: malformed BDF reset attribute untouched
+ok: malformed BDF did not spend reset budget
+ok: transient recovery before threshold reset attribute untouched
+ok: transient recovery before threshold did not spend reset budget
+ok: stall returning after healthy observation needs fresh 180s grace (state=waiting-mhi-init detail=native-mhi-init-grace)
+ok: fresh MHI grace anchor is the later observation (1090180)
+ok: interrupted grace total age reset attribute untouched
+ok: interrupted grace total age did not spend reset budget
+ok: fresh grace at 179s reset attribute untouched
+ok: fresh grace at 179s did not spend reset budget
+ok: contiguous fresh grace performs one reset at its own threshold (1)
+ok: corrupt MHI grace is replaced by first numeric observation (1100000)
+ok: corrupt grace marker reset attribute untouched
+ok: corrupt grace marker did not spend reset budget
+ok: corrupt MHI reset counter fails closed as exhausted (state=waiting-mhi-init detail=native-mhi-reset-exhausted)
+ok: corrupt MHI counter never permits reset
+ok: failed sysfs reset is reported explicitly (state=recovering-mhi-init detail=native-pci-function-reset-failed)
+ok: failed reset is still charged before returning (1)
+ok: failed reset timestamp persisted (1102000)
+ok: failed MHI reset is never retried in the same boot (state=waiting-mhi-init detail=native-mhi-reset-exhausted)
+ok: healthy MM port list is recognized as containing AT (yes)
+ok: paired modem missing AT is recognized from a complete port list (no)
+ok: missing AT with a complete port list still counts as a port-list observation (yes)
+ok: empty port-list observation is not treated as a missing AT socket (no)
+ok: paired modem without MM AT port is a handled waiting observation (0)
+ok: missing AT first observation reports a dedicated grace (state=waiting-modemmanager detail=modemmanager-at-port-grace)
+ok: missing AT grace starts its own anchor (1200000)
+ok: missing AT at first observation does not restart MM (0)
+ok: missing AT still quiet at 29s (0)
+ok: missing AT restarts ModemManager only at a fresh 30s (1200030)
+ok: missing AT successful service recovery is explicitly reported (state=recovering-modemmanager detail=modemmanager-at-port-restart-completed)
+ok: missing AT restart shares the persisted service counter (1)
+ok: missing AT restart persists its cooldown timestamp (1200030)
+ok: missing AT recovery never issues enable/reset mmcli calls (0)
+ok: missing AT recovery never issues ifup (0)
+ok: missing AT restart clears its consumed grace anchor
+ok: persistent missing AT after restart requires a new grace (1200031)
+ok: persistent missing AT still quiet during grace at 29s (state=waiting-modemmanager detail=modemmanager-at-port-grace)
+ok: shared restart cooldown prevents a second service restart early (state=waiting-modemmanager detail=modemmanager-at-port-restart-cooldown)
+ok: missing AT cooldown keeps only the first restart so far (1)
+ok: missing AT remains in cooldown one second before shared cooldown expires (state=waiting-modemmanager detail=modemmanager-at-port-restart-cooldown)
+ok: missing AT permits second restart after 180s shared cooldown (1200030 1200210)
+ok: missing AT second restart count is persisted (2)
+ok: exhausted missing-AT service budget is reported after grace (state=waiting-modemmanager detail=modemmanager-at-port-restart-exhausted)
+ok: missing AT restart cap stays at two per boot (2)
+ok: missing AT remains bounded after a long quiet period (2)
+ok: missing modem and missing AT branches share the same exhausted service budget (state=waiting-modemmanager detail=modemmanager-restart-exhausted)
+ok: shared exhausted budget never permits a third service restart (2)
+ok: service recoveries never touch radio/enable budgets (0 0)
+ok: AT port becoming visible returns to the normal recovery layers (1)
+ok: healthy AT observation clears stale missing-AT anchor
+ok: healthy AT observation issues no restart (0)
+ok: missing AT returning after healthy observation starts fresh grace (1400051)
+ok: partial or empty mmcli port facts are not evidence for a restart (1)
+ok: partial facts cause no service restart (0)
+ok: partial facts clear missing-AT anchor
+ok: connected data with missing AT is still a recoverable telemetry fault (0)
+ok: connected-without-AT starts a fresh service-reenumeration grace (1420000)
+ok: connected-without-AT first observation does not immediately restart MM (0)
+ok: connected-without-AT still quiet at 29s (0)
+ok: connected-without-AT restarts only ModemManager after a contiguous 30s (1420030)
+ok: connected-without-AT service recovery is explicitly reported (state=recovering-modemmanager detail=modemmanager-at-port-restart-completed)
+ok: connected-without-AT recovery consumes the shared service budget once (1)
+ok: connected-without-AT recovery never calls radio enable or reset (0)
+ok: master radio_recovery=0 disables missing-AT service recovery (1)
+ok: disabled master switch issues no restart (0)
+ok: disabled master switch clears missing-AT anchor
+ok: out-of-tree mhi_q is outside missing-AT restart scope (1)
+ok: out-of-tree driver never triggers missing-AT service restart (0)
+ok: out-of-tree driver clears missing-AT anchor
+ok: AT port under a different PCI endpoint is not evidence for target restart (1)
+ok: wrong endpoint issues no restart (0)
+ok: wrong endpoint clears target missing-AT anchor
+ok: MBIM-class WWAN port is not mistaken for an AT port (1)
+ok: non-AT WWAN type issues no restart (0)
+ok: non-AT port type clears missing-AT anchor
+ok: absent kernel AT node means missing-AT restart is not applicable (1)
+ok: absent kernel AT node issues no restart (0)
+ok: absent kernel AT node clears missing-AT anchor
+ok: state initializing is left to the existing non-disruptive recovery layers (1)
+ok: state initializing clears missing-AT grace
+ok: state enabling is left to the existing non-disruptive recovery layers (1)
+ok: state enabling clears missing-AT grace
+ok: state disabling is left to the existing non-disruptive recovery layers (1)
+ok: state disabling clears missing-AT grace
+ok: state disconnecting is left to the existing non-disruptive recovery layers (1)
+ok: state disconnecting clears missing-AT grace
+ok: state connecting is left to the existing non-disruptive recovery layers (1)
+ok: state connecting clears missing-AT grace
+ok: state disabled is left to the existing non-disruptive recovery layers (1)
+ok: state disabled clears missing-AT grace
+ok: transition/disabled observations never restart MM for missing AT (0)
+ok: settled enabled state after transition starts fresh missing-AT grace (1480001)
+ok: registered-without-AT remains eligible for contiguous grace (state=waiting-modemmanager detail=modemmanager-at-port-grace)
+ok: failed missing-AT service restart is reported explicitly (state=recovering-modemmanager detail=modemmanager-at-port-restart-failed)
+ok: failed missing-AT restart still consumes shared budget (1)
+ok: failed missing-AT recovery used exactly one service attempt (1490030)
+ok: failed missing-AT recovery issues no enable/reset or ifup (0 0)
+ok: corrupt missing-AT anchor restarts a safe numeric grace (1500000)
+ok: corrupt missing-AT anchor causes no immediate restart (0)
+ok: numeric missing-AT anchor still reaches one bounded restart (1)
+RESULT: 264 passed, 0 failed

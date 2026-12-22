@@ -1,0 +1,23 @@
+Final r17 audit, successful run only. APK extracted seven expected source files; each matched canonical source, staging and rootfs. Old r13/r14/r10 regression checks are also present in the raw audit log but not repeated here.
+
+EXTRACT_RC=0
+MATCH_APK etc/init.d/dw5934e-pm-guard 2c0aafeb283d185dd5c76ee685108ca9ad580842ce1e5dadd650f1ce36562465
+MATCH_APK etc/init.d/dw5934e-autonet 201892933996f249a97b0a479c5939006841263661c15c399ab779bd30405545
+MATCH_APK etc/config/dw5934e-pm-guard e5db16846c0607795e3139fec2c6b9d2a4c6a05e2b5ae902d6758f191dd0111a
+MATCH_APK etc/config/dw5934e-autonet 40ba60bd9f868288136776f24dfb3c3f0ba053aeb07ee861439de6b929a992ea
+MATCH_APK usr/sbin/dw5934e-autonet-status 4035bc1253fba56d8397398fde63eb3349982d8b43ab8b5f5bffb901c537057b
+MATCH_APK usr/sbin/dw5934e-pm-guard 32c64c44286d5758d7a46be7c98cdbbd8d465b7169e29648bc9807ef36a003b4
+MATCH_APK usr/sbin/dw5934e-autonet f07bc6beba7330bff826373afc02d6102ad600993a205892edbc107b8ae98ed3
+R17_AT_PORT_STATES_INCLUDE_CONNECTED
+R17_CONNECTED_MISSING_AT_NOT_GATED_BY_IFUP
+R17_AT_PORT_GRACE_30_ONLY
+R17_LUCI_ROOTFS_MATCHES_STAGED 25e4a03aeec9595f04c57aabd06e935bf9110f7e921a0d82b5b5ee480ccb2c1e
+MATCH_SOURCE usr/sbin/dw5934e-autonet
+MATCH_SOURCE usr/sbin/dw5934e-pm-guard
+MATCH_SOURCE usr/sbin/dw5934e-autonet-status
+MATCH_SOURCE etc/config/dw5934e-autonet
+MATCH_SOURCE etc/config/dw5934e-pm-guard
+MATCH_SOURCE etc/init.d/dw5934e-autonet
+MATCH_SOURCE etc/init.d/dw5934e-pm-guard
+NO_ALT_STACK_PATH_IN_ROOTFS
+FINAL_AUDIT_FAIL=0
