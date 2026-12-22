@@ -1,0 +1,22 @@
+{
+  "captured_at": "2026-12-22T17:10:37.455Z",
+  "page": "http://192.168.1.1/cgi-bin/luci/admin/network/dw5934e",
+  "browser": "Google Chrome headless, real R86S LuCI over HTTP",
+  "result": "PASS",
+  "source": "AT+debug? read-only telemetry",
+  "rat_shown": "5G",
+  "rat_numeric_class": "5G",
+  "rsrp_numeric": true,
+  "rsrq_numeric": true,
+  "sinr_numeric": true,
+  "rssi_unavailable_marker": true,
+  "band_present": "n78",
+  "channel_present": true,
+  "pci_present": true,
+  "bandwidth_present": true,
+  "frequency_present": true,
+  "state_shown": "已连接",
+  "apn": "3gnet",
+  "iptype": "ipv4v6",
+  "privacy": "Exact signal measurements, channel, PCI and computed center frequency are retained only in the private local capture; public evidence records completeness, types and categories."
+}

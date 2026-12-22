@@ -1,0 +1,24 @@
+BOOT=9c6b37ae
+UPTIME=57
+ENABLED=1
+MAIN_APN=3gnet
+MAIN_IP=ipv4v6
+NET_APN=3gnet
+NET_IP=ipv4v6
+NET_PROTO=modemmanager
+INIT_RC=0
+SERVICE_STATE=state=connected|detail=netifd-interface-up|updated=1797959271|
+MM_STATE=connected
+MM_REG=home
+MM_TECH=5gnr
+IF_UP=true
+IF_PENDING=false
+V4_COUNT=1
+V6_COUNT=1
+V4_ROUTE=2
+V6_ROUTE=4
+PCI_DRIVER=mhi-pci-generic
+RUNTIME_CONTROL=on
+RUNTIME_STATUS=active
+GUARD_DETAIL=status=protecting temp_mc=40000 thermal_trips=0 mode=protect reapply_count=1
+CRASH_LINES=0
