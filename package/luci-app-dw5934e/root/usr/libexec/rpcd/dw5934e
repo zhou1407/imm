@@ -1,0 +1,48 @@
+#!/bin/sh
+# ubus rpcd bridge for luci-app-dw5934e. Fixed methods only.
+LC_ALL=C
+CTL="${DW5934E_RPCD_CTL:-/usr/sbin/dw5934e-ctl}"
+JSHN="${DW5934E_RPCD_JSHN:-/usr/share/libubox/jshn.sh}"
+
+reply_error() {
+  printf '{"ok":false,"code":"%s"}\n' "$1"
+}
+
+case "$1" in
+list)
+  printf '%s\n' '{"status":{},"start":{},"stop":{},"apply":{"apn":"str","iptype":"str"}}'
+  ;;
+call)
+  if [ "$#" -ne 2 ]; then reply_error invalid-argument; exit 0; fi
+  method="$2"
+  case "$method" in
+    status|start|stop)
+      out=$("$CTL" "$method" 2>/dev/null) || :
+      [ -n "$out" ] || out='{"ok":false,"code":"backend-failed"}'
+      printf '%s\n' "$out"
+      ;;
+    apply)
+      input=$(cat)
+      # jshn -r returns non-zero on empty or malformed input; json_load alone hides it.
+      if [ -z "$input" ] || ! parsed=$(jshn -r "$input" 2>/dev/null) || [ -z "$parsed" ]; then
+        reply_error invalid-argument
+        exit 0
+      fi
+      if ! . "$JSHN" 2>/dev/null || ! eval "$parsed" 2>/dev/null; then
+        reply_error invalid-argument
+        exit 0
+      fi
+      # Only the documented string fields are read; absent fields stay empty.
+      apn=''; iptype=''
+      json_get_var apn apn 2>/dev/null || :
+      json_get_var iptype iptype 2>/dev/null || :
+      out=$("$CTL" apply "$apn" "$iptype" 2>/dev/null) || :
+      [ -n "$out" ] || out='{"ok":false,"code":"backend-failed"}'
+      printf '%s\n' "$out"
+      ;;
+    *) reply_error unknown-method ;;
+  esac
+  ;;
+*) exit 1 ;;
+esac
+exit 0

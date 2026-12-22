@@ -1,0 +1,17 @@
+R86S + DW5934E：最终 LuCI r3 实际设备验证摘要（脱敏）
+记录来自本机原生日志 real-ui-r3-baseline-final.log 与 sanitized state；不含 SIM/设备标识、IP、原始 AT 或小区明细。
+
+设备时间（UTC）：2026-12-22T01:41:57Z 至 01:42:07Z 左右；本地 09:41:57–09:42:07 +08:00。
+固件环境：ImmortalWrt IMM Linux 6.18.67 x86_64；boot id 前缀 d760d235（该启动用于临时运行时原生驱动验收）。
+最终安装包：luci-app-dw5934e 20261221-r3；APK SHA256 0578fb6a…可见 artifacts-r3.txt；实机部署的源码/构建文件哈希核对通过。
+
+Chrome：真实登录 R86S LuCI，真实 GET；加载页面和 RPC 正常，RUNTIME_ERRORS 0，RESULT baseline PASS。
+实际状态（读取时）：自动拨号 enabled=1；main 与 network 的 APN 均为 3gnet；main 与 network 的 iptype 均为 ipv4v6；autonet state=connected/detail=netifd-interface-up；ModemManager connected, registration home, technology 5g nr；cellular interface up=true、pending=false；netifd IPv4 地址数=1、IPv6 地址数=1，两族均有路由计数。
+真实页面：RAT=5G；频段=n78；AT 来源 AT+debug? 只读诊断；服务小区/信道/频点/PCI/带宽/由频点计算的中心频率均以文本呈现；RSRP/RSRQ/SINR 有数值，RSSI 在该响应未提供时显示 —。
+展开诊断：自动拨号已连接；ModemManager 已连接、已注册、归属网络 5G NR；AT 只读通道可用；温控保护生效；主机 CPU 封装温度约 31°C、热保护触发 0 次。
+主机保护（读取时）：power/control=on；驱动 mhi-pci-generic；runtime_status=unsupported（原生栈非 active 字样，不把 unsupported 写成 active）；guard status=protecting、mode=protect、reapply_count=7。
+同一启动的崩溃计数：内核 firmware crashed 行数 10（最早已由本任务前段观测/恢复记录解释；不是零）。在最终真实页面 PASS 的短窗内未观察到新的崩溃行增加；随后几分钟内设备再次出现自然失联，不能称为稳定。
+
+历史对照：r2 的 clean 实际页面 baseline 也曾 PASS（同样 RAT 5G/n78，AT 只读诊断，主机 guard protecting），然后 r3 安装修复了真实命名参数 RPC。r3 的最后一次实际 baseline PASS 才是交付版本证据；原始 r2/r3 截图含现场小区标识，不纳入公开仓库。
+
+最终验证的范围：以上是短暂连接窗口的单次成功观测，不是持续稳定性或端到端三协议逐一验收通过。三次 r10 自动复位、若干次人工恢复/轻量服务重启的影响见主报告。

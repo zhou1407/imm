@@ -1,0 +1,17 @@
+{
+  "admin/network/dw5934e": {
+    "title": "蜂窝控制（DW5934E）",
+    "action": {
+      "type": "view",
+      "path": "dw5934e"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-dw5934e"
+      ],
+      "uci": {
+        "dw5934e-autonet": true
+      }
+    }
+  }
+}

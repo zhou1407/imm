@@ -1,0 +1,240 @@
+#!/bin/sh
+# R86S + DW5934E IMM: runtime controls and one read-only AT status query.
+# No modem firmware, NV, PIN, RF mode, band lock or runtime-PM policy is written.
+LC_ALL=C
+if [ -n "${DW5934E_CTL_TEST_BINDIR:-}" ]; then PATH="$DW5934E_CTL_TEST_BINDIR:$PATH"; else PATH=/usr/sbin:/usr/bin:/sbin:/bin; fi
+JSHN_SH="${DW5934E_JSHN_SH:-/usr/share/libubox/jshn.sh}"
+. "$JSHN_SH" || exit 1
+
+CONFIG=dw5934e-autonet
+IFACE=cellular
+RUN_DIR="${DW5934E_CTL_RUN_DIR:-/var/run/dw5934e-autonet}"
+LOCK="${DW5934E_CTL_LOCK:-/var/run/dw5934e-ctl.lock}"
+INIT="${DW5934E_CTL_INIT:-/etc/init.d/dw5934e-autonet}"
+GUARD="${DW5934E_CTL_GUARD:-/usr/sbin/dw5934e-pm-guard}"
+
+cfg_get() { uci -q get "$CONFIG.main.$1" 2>/dev/null || :; }
+emit_error() {
+  json_init; json_add_boolean ok 0; json_add_string code "$1"; json_dump
+}
+emit_action_ok() {
+  json_init; json_add_boolean ok 1; json_add_string code "$1"
+  json_add_boolean enabled "$2"; json_add_string apn "$3"; json_add_string iptype "$4"; json_dump
+}
+cleanup_lock() { rm -f "$LOCK/pid" 2>/dev/null || :; rmdir "$LOCK" 2>/dev/null || :; }
+acquire_lock() {
+  if mkdir "$LOCK" 2>/dev/null; then
+    printf "%s
+" "$$" > "$LOCK/pid"; trap cleanup_lock EXIT; trap "exit 130" HUP INT TERM; return 0
+  fi
+  _owner=$(cat "$LOCK/pid" 2>/dev/null || :)
+  case "$_owner" in ""|*[!0-9]*) emit_error busy; return 1 ;; esac
+  # An empty/partial owner may be a concurrent creator; never reclaim it.
+  if kill -0 "$_owner" 2>/dev/null; then emit_error busy; return 1; fi
+  # A dead owner is the only stale lock reclaimed; never delete a live lock.
+  rm -f "$LOCK/pid" 2>/dev/null || :
+  if rmdir "$LOCK" 2>/dev/null && mkdir "$LOCK" 2>/dev/null; then
+    printf "%s
+" "$$" > "$LOCK/pid"; trap cleanup_lock EXIT; trap "exit 130" HUP INT TERM; return 0
+  fi
+  emit_error busy; return 1
+}
+valid_apn() {
+  _a=$1; [ -z "$_a" ] && return 0; [ "${#_a}" -le 100 ] || return 1
+  case "$_a" in *[!A-Za-z0-9._-]*) return 1 ;; esac; return 0
+}
+valid_iptype() { case "$1" in ipv4|ipv6|ipv4v6) return 0 ;; *) return 1 ;; esac; }
+write_apn() { if [ -z "$1" ]; then uci -q delete "$CONFIG.main.apn"; else uci set "$CONFIG.main.apn=$1"; fi; }
+write_iptype() { uci set "$CONFIG.main.iptype=$1"; }
+init_running() { "$INIT" running >/dev/null 2>&1; }
+
+do_start() {
+  _enabled=$(cfg_get enabled); [ -n "$_enabled" ] || _enabled=1
+  _apn=$(cfg_get apn); _ip=$(cfg_get iptype)
+  [ "$_enabled" = 1 ] && init_running && { emit_action_ok already-started 1 "$_apn" "$_ip"; return 0; }
+  if [ "$_enabled" = 0 ]; then
+    if ! uci set "$CONFIG.main.enabled=1" || ! uci commit "$CONFIG"; then emit_error commit-failed; return 1; fi
+  fi
+  if ! "$INIT" start >/dev/null 2>&1; then
+    if [ "$_enabled" = 0 ]; then uci set "$CONFIG.main.enabled=0" >/dev/null 2>&1 || :; uci commit "$CONFIG" >/dev/null 2>&1 || :; "$INIT" stop >/dev/null 2>&1 || :; fi
+    emit_error service-start-failed; return 1
+  fi
+  emit_action_ok started 1 "$_apn" "$_ip"
+}
+do_stop() {
+  _enabled=$(cfg_get enabled); [ -n "$_enabled" ] || _enabled=1; _apn=$(cfg_get apn); _ip=$(cfg_get iptype)
+  if [ "$_enabled" = 0 ] && ! init_running; then emit_action_ok already-stopped 0 "$_apn" "$_ip"; return 0; fi
+  if [ "$_enabled" != 0 ]; then
+    if ! uci set "$CONFIG.main.enabled=0" || ! uci commit "$CONFIG"; then emit_error commit-failed; return 1; fi
+  fi
+  "$INIT" stop >/dev/null 2>&1 || :; ifdown "$IFACE" >/dev/null 2>&1 || :
+  if [ "$_enabled" != 0 ]; then _code=stopped; else _code=already-stopped; fi
+  emit_action_ok "$_code" 0 "$_apn" "$_ip"
+}
+do_apply() {
+  [ "$#" -eq 2 ] || { emit_error invalid-argument; return 1; }
+  _newapn=$1; _newip=$2
+  valid_apn "$_newapn" || { emit_error invalid-apn; return 1; }
+  valid_iptype "$_newip" || { emit_error invalid-iptype; return 1; }
+  _enabled=$(cfg_get enabled); [ -n "$_enabled" ] || _enabled=1; _oldapn=$(cfg_get apn); _oldip=$(cfg_get iptype)
+  if [ "$_oldapn" = "$_newapn" ] && [ "$_oldip" = "$_newip" ]; then
+    emit_action_ok unchanged "$_enabled" "$_oldapn" "$_oldip"; return 0
+  fi
+  if ! write_apn "$_newapn" || ! write_iptype "$_newip" || ! uci commit "$CONFIG"; then
+    write_apn "$_oldapn" >/dev/null 2>&1 || :; write_iptype "$_oldip" >/dev/null 2>&1 || :; uci commit "$CONFIG" >/dev/null 2>&1 || :
+    emit_error commit-failed; return 1
+  fi
+  if [ "$_enabled" = 0 ]; then emit_action_ok saved-stopped 0 "$_newapn" "$_newip"; return 0; fi
+  "$INIT" stop >/dev/null 2>&1 || :; ifdown "$IFACE" >/dev/null 2>&1 || :
+  if ! "$INIT" start >/dev/null 2>&1; then
+    # Restore only the two owned UCI values and try to recover the previous setup.
+    write_apn "$_oldapn" >/dev/null 2>&1 || :; write_iptype "$_oldip" >/dev/null 2>&1 || :; uci commit "$CONFIG" >/dev/null 2>&1 || :
+    "$INIT" stop >/dev/null 2>&1 || :; "$INIT" start >/dev/null 2>&1 || :
+    emit_error service-start-failed; return 1
+  fi
+  emit_action_ok applied-restarted 1 "$_newapn" "$_newip"
+}
+
+# Read-only query through the ModemManager AT channel enabled in our build.
+# Never use raw /dev/wwan0at0 or debug logging: both can race/leak identifiers.
+at_query() {
+  AT_RESP=""; AT_ERR=""
+  _raw=$(timeout 12 mmcli -m any --timeout=8 --command="AT+debug?" 2>&1); _rc=$?
+  if [ "$_rc" -ne 0 ]; then
+    case "$_raw" in
+      *Unauthorized*|*"only allowed in debug mode"*) AT_ERR=authorization ;;
+      *"No AT port available"*) AT_ERR=no-at-port ;;
+      *"No modems"*|*"No modem"*) AT_ERR=no-modem ;;
+      *ResponseTimeout*|*"Response timeout"*) AT_ERR=timeout ;;
+      *MobileEquipment.Unknown*|*"not supported"*|*"Not supported"*) AT_ERR=unsupported ;;
+      *) if [ "$_rc" -eq 124 ] || [ "$_rc" -eq 137 ]; then AT_ERR=timeout; else AT_ERR=query-failed; fi ;;
+    esac
+    return 1
+  fi
+  _raw=$(printf "%s" "$_raw" | tr -d "\r")
+  case "$_raw" in
+    "response: '"*"'") AT_RESP=$(printf "%s\n" "$_raw" | sed -n -e "1s/^response: '//" -e "\$s/'\$//" -e "p") ;;
+    *) AT_ERR=unexpected-response; return 1 ;;
+  esac
+  return 0
+}
+
+# AT+debug? is a multi-line foxconn diagnostic. Observed NR5G_SA response:
+# RAT:nr / nr_band, nr_band_width, nr_channel, nr_pci, nr_rsrp, nr_rsrq, nr_snr.
+# We accept optional lte_ prefixes too; unknown units/lines are ignored, never guessed.
+parse_debug() {
+  SIG_OK=0; SIG_REASON=invalid-response; SIG_RSRP=""; SIG_RSRQ=""; SIG_RSSI=""; SIG_SINR=""
+  AT_RAT=""; AT_BAND=""; AT_CHANNEL=""; AT_PCI=""; AT_BW=""
+  _parsed=$(printf "%s
+" "$AT_RESP" | awk '
+    function trim(s) { sub(/^[ \t]+/, "", s); sub(/[ \t]+$/, "", s); return s }
+    function num(v) { if (match(v, /^-?[0-9]+([.][0-9]+)?/)) return substr(v, 1, RLENGTH); return "" }
+    { line=$0; sub(/\r$/, "", line); p=index(line, ":"); if (!p) next; k=tolower(trim(substr(line,1,p-1))); v=trim(substr(line,p+1));
+      if (k == "rat") { print "rat=" v; next }
+      if (k ~ /^(nr_|lte_)?(rsrp|rsrq|rssi|snr|sinr)$/) { n=num(v); if (n != "") print k "=" n; next }
+      if (k ~ /^(nr_|lte_)?band$/) { print "band=" v; next }
+      if (k ~ /^(nr_|lte_)?(channel|arfcn|earfcn)$/) { n=num(v); if (n != "") print "channel=" n; next }
+      if (k ~ /^(nr_|lte_)?pci$/) { n=num(v); if (n != "") print "pci=" n; next }
+      if (k ~ /^(nr_|lte_)?(band_width|bandwidth)$/) { print "bandwidth=" v; next }
+    }' )
+  [ -n "$_parsed" ] || return 1
+  while IFS="=" read -r _k _v; do
+    case "$_k" in
+      rat) AT_RAT=$_v ;;
+      rsrp|nr_rsrp|lte_rsrp) SIG_RSRP=$_v ;;
+      rsrq|nr_rsrq|lte_rsrq) SIG_RSRQ=$_v ;;
+      rssi|nr_rssi|lte_rssi) SIG_RSSI=$_v ;;
+      snr|nr_snr|lte_snr|sinr|nr_sinr|lte_sinr) SIG_SINR=$_v ;;
+      band) AT_BAND=$_v ;; channel) AT_CHANNEL=$_v ;; pci) AT_PCI=$_v ;; bandwidth) AT_BW=$_v ;;
+    esac
+  done <<EOF
+$_parsed
+EOF
+  # Range-check telemetry. Negative sentinels outside physical ranges become unavailable.
+  _sane() { awk -v v="$1" -v lo="$2" -v hi="$3" 'BEGIN { if (v ~ /^-?[0-9]+([.][0-9]+)?$/ && v+0 >= lo && v+0 <= hi) exit 0; exit 1 }'; }
+  _keep=""
+  for _pair in "SIG_RSRP:-160:-20" "SIG_RSRQ:-50:30" "SIG_RSSI:-140:-10" "SIG_SINR:-50:80"; do
+    _var=${_pair%%:*}; _rest=${_pair#*:}; _lo=${_rest%%:*}; _hi=${_rest#*:}
+    eval "_val=\${$_var}"
+    if [ -n "$_val" ] && ! _sane "$_val" "$_lo" "$_hi"; then eval "$_var=''"; fi
+  done
+  case "$(printf "%s" "$AT_RAT" | tr A-Z a-z)" in
+    *nr5g*|nr_*|*_nr|nr) AT_RAT=5g ;; lte|*lte*) AT_RAT=4g ;; *) AT_RAT="" ;;
+  esac
+  case "$AT_BAND" in
+    [nN]*) AT_BAND=$(printf "%s" "$AT_BAND" | tr A-Z a-z) ;; [bB]*) AT_BAND=$(printf "%s" "$AT_BAND" | tr a-z A-Z) ;;
+  esac
+  if [ -n "$SIG_RSRP$SIG_RSRQ$SIG_RSSI$SIG_SINR" ]; then SIG_OK=1; SIG_REASON=""; return 0; fi
+  SIG_REASON=sentinel-only; return 1
+}
+
+# Derived display only. For NR FR1 3–24.25 GHz: F = 3000 + 0.015*(N-600000) MHz.
+nr_frequency() {
+  awk -v n="$1" 'BEGIN { if (n !~ /^[0-9]+$/) exit 1; if (n >= 0 && n < 600000) f=n*0.005; else if (n >= 600000 && n <= 2016666) f=3000+(n-600000)*0.015; else exit 1; printf "%.3f", f }'
+}
+
+print_status() {
+  _enabled=$(cfg_get enabled); [ -n "$_enabled" ] || _enabled=1; _apn=$(cfg_get apn); _ip=$(cfg_get iptype)
+  _running=0; init_running && _running=1
+  _state=""; _detail=""; _updated=0
+  if [ -r "$RUN_DIR/state" ]; then
+    while IFS="=" read -r _k _v; do case "$_k" in state) _state=$_v ;; detail) _detail=$_v ;; updated) _updated=$_v ;; esac; done < "$RUN_DIR/state"
+  fi
+  _mm_state=""; _mm_reg=""; _mm_tech=""
+  _mm=$(mmcli -m any -K 2>/dev/null || :)
+  _mm_state=$(printf "%s
+" "$_mm" | awk '{k=$1; if(k=="modem.generic.state"){sub(/^[^:]*:[ \t]*/,""); sub(/[ \t\r]+$/,""); print; exit}}')
+  _mm_reg=$(printf "%s
+" "$_mm" | awk '{k=$1; if(k=="modem.3gpp.registration-state" || k=="modem.generic.registration-state"){sub(/^[^:]*:[ \t]*/,""); sub(/[ \t\r]+$/,""); print; exit}}')
+  _mm_tech=$(printf "%s
+" "$_mm" | awk '{k=$1; if(k=="modem.generic.access-technologies.value[1]"){sub(/^[^:]*:[ \t]*/,""); sub(/[ \t\r]+$/,""); print; exit}}')
+  case "$_mm_tech" in --|none|"") _mm_tech="" ;; esac
+  _guard_status=""; _guard_temp=""; _guard_trips=""
+  if [ -x "$GUARD" ]; then
+    _guard=$("$GUARD" status 2>/dev/null || :)
+    _guard_status=$(printf "%s
+" "$_guard" | sed -n "s/^status=//p" | head -n 1)
+    _gm=$(printf "%s
+" "$_guard" | tr " " "
+" | sed -n "s/^temp_mc=//p" | head -n 1)
+    case "$_gm" in ""|*[!0-9]*) : ;; *) _guard_temp=$(awk -v t="$_gm" 'BEGIN{printf "%.1f",t/1000}') ;; esac
+    _guard_trips=$(printf "%s
+" "$_guard" | tr " " "
+" | sed -n "s/^thermal_trips=//p" | head -n 1)
+  fi
+  AT_AVAILABLE=0; AT_REASON=not-queried; SIG_REASON=""; SIG_OK=0
+  if at_query; then
+    AT_AVAILABLE=1; AT_REASON=""; parse_debug || :
+  else
+    SIG_REASON=$AT_ERR
+    case "$AT_ERR" in unsupported) AT_AVAILABLE=1; AT_REASON="" ;; *) AT_AVAILABLE=0; AT_REASON=$AT_ERR ;; esac
+  fi
+  _channel_type=""; _freq=""
+  if [ -n "$AT_CHANNEL" ]; then case "$AT_RAT" in 5g) _channel_type=NR-ARFCN; _freq=$(nr_frequency "$AT_CHANNEL" || :) ;; 4g) _channel_type=EARFCN ;; esac; fi
+  _rat=$AT_RAT; _rat_source=at-debug
+  if [ -z "$_rat" ]; then
+    _rat_source=modemmanager
+    case "$_mm_tech" in 5gnr|nr5g) _rat=5g ;; lte) _rat=4g ;; umts) _rat=3g ;; gsm) _rat=2g ;; *) _rat="" ;; esac
+  fi
+  json_init
+  json_add_boolean ok 1; json_add_boolean enabled "$_enabled"; json_add_string apn "$_apn"; json_add_string iptype "$_ip"
+  json_add_object service; json_add_boolean running "$_running"; json_close_object
+  json_add_object autonet; json_add_string state "$_state"; json_add_string detail "$_detail"; json_add_int updated "$_updated"; json_close_object
+  json_add_object modem; json_add_string state "$_mm_state"; json_add_string registration "$_mm_reg"; json_add_string technology "$_mm_tech"; json_close_object
+  json_add_object guard; json_add_string status "$_guard_status"; json_add_string temp "$_guard_temp"; json_add_string trips "$_guard_trips"; json_close_object
+  json_add_string rat "$_rat"; json_add_string rat_source "$_rat_source"
+  json_add_string band "$AT_BAND"; json_add_string channel "$AT_CHANNEL"; json_add_string channel_type "$_channel_type"; json_add_string frequency_mhz "$_freq"
+  json_add_string pci "$AT_PCI"; json_add_string bandwidth "$AT_BW"
+  json_add_object at; json_add_boolean available "$AT_AVAILABLE"; json_add_string reason "$AT_REASON"; json_close_object
+  json_add_object signal; json_add_boolean ok "$SIG_OK"; json_add_string reason "$SIG_REASON"; json_add_string rsrp "$SIG_RSRP"; json_add_string rsrq "$SIG_RSRQ"; json_add_string rssi "$SIG_RSSI"; json_add_string sinr "$SIG_SINR"; json_close_object
+  json_dump
+}
+
+cmd=${1:-status}; shift 2>/dev/null || :
+case "$cmd" in
+  status) print_status ;;
+  start) acquire_lock || exit 1; do_start ;;
+  stop) acquire_lock || exit 1; do_stop ;;
+  apply) acquire_lock || exit 1; do_apply "$@" ;;
+  *) emit_error unknown-command; exit 2 ;;
+esac

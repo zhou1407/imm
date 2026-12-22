@@ -1,0 +1,21 @@
+R86S + DW5934E  r11 final source/build evidence
+
+Final LuCI package: luci-app-dw5934e 20261221-r3 (MIT)
+Installed runtime remains autonet r10 + pm-guard from r8/r9 (unchanged).
+
+Source SHA256:
+c311a4180969dbfa13fdb17a8538306431eaccd44d62aaa24d5e905bba6418f8  dw5934e.js (35271 bytes)
+cd92f51bb48a6632d2032929048b1a9cb87193bbd2e9b8e7d667fade59b17bf4  dw5934e-ctl (12693 bytes)
+e45a184f21c47dd64137cd417abc9224d3422f2084d58898885866a8b0c97ace  rpcd/dw5934e (1479 bytes)
+1a8ea4c6f24b8eab0c30a8cda634906b47c962fee2e4c89cf4e4bb057ba422f0  luci-app-dw5934e/Makefile (557 bytes)
+
+Final build artifacts:
+0578fb6aab6203b7bb224a0a6c699a2d498d1f74d8cd05ca0a237d119dc96e9e  16181  dw5934e-luci-app-20261221-r3.apk
+2acaaec7bca134ac13e7ed18880bc037f289096800350fed172629920e1ec085  30014  shipped minified dw5934e.js (inside r3 APK/rootfs)
+6e4295f5c6b5608abd89c28a379d17585e21dce5d08d2c848f743471e453ade5  1298536  dw5934e-modemmanager-1.24.0-r16-at.apk
+2ce229cd7137dc7a626c7e0f1e059fb9d7052a483328520c010ccb7f6d7b2a35  ModemManager binary bound into r3 package/rootfs
+b0e428b46af2e50b55ea4fdfb3a67176f6456d3563e95cbe2a02bc3c53a99939  138848400  immortalwrt-x86-64-generic-rootfs.tar.gz
+dfe5673ac789d3f539f1add24766ea109aa4cd926f220145daa2ec85edc5e69b  146945207  immortalwrt-x86-64-generic-ext4-combined-efi.img.gz (built, NOT flashed)
+
+Live verification installed JS SHA256: 2acaaec7bca134ac13e7ed18880bc037f289096800350fed172629920e1ec085  (/www/luci-static/resources/view/dw5934e.js)
+Post-install message: Upgrading luci-app-dw5934e (20261221-r2 -> 20261221-r3); post-upgrade OK

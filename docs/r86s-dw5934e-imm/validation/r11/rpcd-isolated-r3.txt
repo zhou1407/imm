@@ -1,0 +1,9 @@
+ok list_contract
+ok status_start_stop_delegate
+ok apply_fields_preserved
+ok injection_remains_literal_argument
+ok malformed_json_rejected_without_ctl
+ok missing_fields_become_empty_strings
+ok unknown_or_extra_args_rejected
+ok empty_backend_output_fallback
+RESULT 8 passed, 0 failed

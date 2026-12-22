@@ -1,0 +1,10 @@
+ok desktop_real_5g_rendering
+ok mobile_layout_no_overflow
+ok 4g_fallback_missing_fields_unknown_units
+ok at_authorization_unavailable_is_explicit
+ok frontend_validation_and_dirty_preservation_on_poll
+ok apply_busy_deduplicates_ignores_poll_and_applies
+ok failed_apply_preserves_edited_fields
+ok toggle_busy_deduplicates_and_updates_start_stop
+ok status_rpc_failure_keeps_last_reading_with_banner
+RESULT 9 passed, 0 failed; runtimeErrors=0

@@ -1,0 +1,104 @@
+2026-12-22 09:19:26.179678696 +0800 16181 <work>/r86s-dw5934e-imm-build/bin/packages/x86_64/base/luci-app-dw5934e-20261221-r3.apk
+2026-12-21 22:45:17.198784552 +0800 1298536 <work>/r86s-dw5934e-imm-build/bin/packages/x86_64/packages/modemmanager-1.24.0-r16.apk
+2026-12-22 09:19:50.815680998 +0800 138848400 <work>/r86s-dw5934e-imm-build/bin/targets/x86/64/immortalwrt-x86-64-generic-rootfs.tar.gz
+2026-12-22 09:21:40.791688340 +0800 146945207 <work>/r86s-dw5934e-imm-build/bin/targets/x86/64/immortalwrt-x86-64-generic-ext4-combined-efi.img.gz
+==== EXTRACT_LUCI ====
+Extracting <workspace>/r86s-dw5934e-at-luci-20261221/build/dw5934e-luci-app-20261221-r3.apk...
+EXTRACT_RC=0
+GENERATED_PACKAGE_METADATA luci:lib/apk/packages/luci-app-dw5934e.list
+MATCH luci:usr/sbin/dw5934e-ctl
+MATCH luci:usr/libexec/rpcd/dw5934e
+MATCH luci:usr/share/luci/menu.d/luci-app-dw5934e.json
+MATCH luci:usr/share/rpcd/acl.d/luci-app-dw5934e.json
+MATCH luci:www/luci-static/resources/view/dw5934e.js
+==== EXTRACT_MM ====
+Extracting <workspace>/r86s-dw5934e-at-luci-20261221/build/dw5934e-modemmanager-1.24.0-r16-at.apk...
+EXTRACT_RC=0
+MATCH modemmanager:etc/init.d/modemmanager
+MATCH modemmanager:etc/dbus-1/system.d/org.freedesktop.ModemManager1.conf
+MATCH modemmanager:etc/hotplug.d/net/25-modemmanager-net
+MATCH modemmanager:etc/hotplug.d/wwan/25-modemmanager-wwan
+MATCH modemmanager:etc/hotplug.d/tty/25-modemmanager-tty
+MATCH modemmanager:lib/udev/rules.d/77-mm-nokia-port-types.rules
+MATCH modemmanager:lib/udev/rules.d/77-mm-tplink-port-types.rules
+MATCH modemmanager:lib/udev/rules.d/77-mm-cellient.rules
+MATCH modemmanager:lib/udev/rules.d/77-mm-dlink-port-types.rules
+MATCH modemmanager:lib/udev/rules.d/77-mm-quectel-port-types.rules
+MATCH modemmanager:lib/udev/rules.d/77-mm-fibocom-port-types.rules
+MATCH modemmanager:lib/udev/rules.d/77-mm-ericsson-mbm.rules
+MATCH modemmanager:lib/udev/rules.d/77-mm-broadmobi-port-types.rules
+MATCH modemmanager:lib/udev/rules.d/77-mm-linktop-port-types.rules
+MATCH modemmanager:lib/udev/rules.d/77-mm-zte-port-types.rules
+MATCH modemmanager:lib/udev/rules.d/77-mm-foxconn-port-types.rules
+MATCH modemmanager:lib/udev/rules.d/77-mm-haier-port-types.rules
+MATCH modemmanager:lib/udev/rules.d/77-mm-telit-port-types.rules
+MATCH modemmanager:lib/udev/rules.d/77-mm-simtech-port-types.rules
+MATCH modemmanager:lib/udev/rules.d/77-mm-qcom-soc.rules
+MATCH modemmanager:lib/udev/rules.d/77-mm-cinterion-port-types.rules
+MATCH modemmanager:lib/udev/rules.d/77-mm-gosuncn-port-types.rules
+MATCH modemmanager:lib/udev/rules.d/77-mm-ublox-port-types.rules
+MATCH modemmanager:lib/udev/rules.d/77-mm-huawei-net-port-types.rules
+MATCH modemmanager:lib/udev/rules.d/77-mm-x22x-port-types.rules
+MATCH modemmanager:lib/udev/rules.d/80-mm-candidate.rules
+MATCH modemmanager:lib/udev/rules.d/77-mm-netprisma-port-types.rules
+MATCH modemmanager:lib/udev/rules.d/77-mm-dell-port-types.rules
+MATCH modemmanager:lib/udev/rules.d/77-mm-longcheer-port-types.rules
+MATCH modemmanager:lib/udev/rules.d/77-mm-mtk-legacy-port-types.rules
+MATCH modemmanager:lib/udev/rules.d/77-mm-rolling-port-types.rules
+MATCH modemmanager:lib/udev/rules.d/77-mm-sierra.rules
+MATCH modemmanager:lib/apk/packages/modemmanager.list
+MATCH modemmanager:lib/netifd/proto/modemmanager.sh
+MATCH modemmanager:usr/lib/libmm-glib.so.0.11.0
+MATCH modemmanager:usr/lib/ModemManager/connection.d/10-report-down
+MATCH modemmanager:usr/sbin/ModemManager
+MATCH modemmanager:usr/sbin/ModemManager-monitor
+MATCH modemmanager:usr/sbin/ModemManager-wrapper
+MATCH modemmanager:usr/bin/mmcli
+MATCH modemmanager:usr/share/dbus-1/system-services/org.freedesktop.ModemManager1.service
+MATCH modemmanager:usr/share/ModemManager/fcc-unlock.available.d/2c7c:030a
+MATCH modemmanager:usr/share/ModemManager/fcc-unlock.available.d/03f0:4e1d
+MATCH modemmanager:usr/share/ModemManager/fcc-unlock.available.d/105b
+MATCH modemmanager:usr/share/ModemManager/fcc-unlock.available.d/14c3:4d75
+MATCH modemmanager:usr/share/ModemManager/fcc-unlock.available.d/1199:9079
+MATCH modemmanager:usr/share/ModemManager/fcc-unlock.available.d/2c7c:0313
+MATCH modemmanager:usr/share/ModemManager/fcc-unlock.available.d/1eac:1001
+MATCH modemmanager:usr/share/ModemManager/fcc-unlock.available.d/2c7c
+MATCH modemmanager:usr/share/ModemManager/fcc-unlock.available.d/105b:e0ab
+MATCH modemmanager:usr/share/ModemManager/fcc-unlock.available.d/1eac:1007
+MATCH modemmanager:usr/share/ModemManager/fcc-unlock.available.d/1199
+MATCH modemmanager:usr/share/ModemManager/fcc-unlock.available.d/1eac:1004
+MATCH modemmanager:usr/share/ModemManager/fcc-unlock.available.d/413c:81a3
+MATCH modemmanager:usr/share/ModemManager/fcc-unlock.available.d/105b:e0c3
+MATCH modemmanager:usr/share/ModemManager/fcc-unlock.available.d/413c:81a8
+MATCH modemmanager:usr/share/ModemManager/fcc-unlock.available.d/2c7c:0801
+MATCH modemmanager:usr/share/ModemManager/fcc-unlock.available.d/14c3
+MATCH modemmanager:usr/share/ModemManager/fcc-unlock.available.d/2c7c:0314
+MATCH modemmanager:usr/share/ModemManager/mm-foxconn-t77w968-carrier-mapping.conf
+MATCH modemmanager:usr/share/ModemManager/modemmanager.common
+==== AT_SUPPORT_EVIDENCE ====
+CONFIG_MODEMMANAGER_WITH_AT_COMMAND_VIA_DBUS=y
+AT_DBUS_GUARD_REMOVED_IN_BUILT_BINARY
+BUILT_MM_BINARY 2ce229cd7137dc7a626c7e0f1e059fb9d7052a483328520c010ccb7f6d7b2a35  <work>/r86s-luci-apk-audit/mm/usr/sbin/ModemManager
+STAGED_MM_BINARY 2ce229cd7137dc7a626c7e0f1e059fb9d7052a483328520c010ccb7f6d7b2a35  <work>/r86s-dw5934e-imm-build/build_dir/target-x86_64_musl/root-x86/usr/sbin/ModemManager
+LUCI_SOURCE c311a4180969dbfa13fdb17a8538306431eaccd44d62aaa24d5e905bba6418f8  <work>/r86s-dw5934e-imm/package/luci-app-dw5934e/htdocs/luci-static/resources/view/dw5934e.js
+==== ROOTFS_MEMBERS ====
+./usr/libexec/rpcd/dw5934e
+./usr/sbin/ModemManager
+./usr/sbin/dw5934e-ctl
+./usr/share/luci/menu.d/luci-app-dw5934e.json
+./usr/share/rpcd/acl.d/luci-app-dw5934e.json
+./www/luci-static/resources/view/dw5934e.js
+==== ROOTFS_HASHES ====
+ROOTFS_MATCH www/luci-static/resources/view/dw5934e.js 2acaaec7bca134ac13e7ed18880bc037f289096800350fed172629920e1ec085
+ROOTFS_MATCH usr/sbin/dw5934e-ctl cd92f51bb48a6632d2032929048b1a9cb87193bbd2e9b8e7d667fade59b17bf4
+ROOTFS_MATCH usr/libexec/rpcd/dw5934e e45a184f21c47dd64137cd417abc9224d3422f2084d58898885866a8b0c97ace
+ROOTFS_MATCH usr/sbin/ModemManager 2ce229cd7137dc7a626c7e0f1e059fb9d7052a483328520c010ccb7f6d7b2a35
+==== R2_THEME_COLLISION_FIX ====
+HERO_SOURCE_DIV_ROLE_BANNER
+==== RPC_NAMED_PARAMS_FIX ====
+RPC_OBJECT_DECLARATION_MATCHES_NAMED_CALL
+==== MANIFEST_SAFETY ====
+ROOTFS_TAR_SHA b0e428b46af2e50b55ea4fdfb3a67176f6456d3563e95cbe2a02bc3c53a99939  <workspace>/r86s-dw5934e-at-luci-20261221/build/immortalwrt-x86-64-generic-rootfs.tar.gz
+LUCI_APK_SHA 0578fb6aab6203b7bb224a0a6c699a2d498d1f74d8cd05ca0a237d119dc96e9e  <workspace>/r86s-dw5934e-at-luci-20261221/build/dw5934e-luci-app-20261221-r3.apk
+MM_APK_SHA 6e4295f5c6b5608abd89c28a379d17585e21dce5d08d2c848f743471e453ade5  <workspace>/r86s-dw5934e-at-luci-20261221/build/dw5934e-modemmanager-1.24.0-r16-at.apk
+FINAL_AUDIT_FAIL=0

@@ -1,0 +1,16 @@
+ok 5g_real_format
+ok 4g_fixture
+ok partial_signal
+ok sentinels
+ok unsupported_command
+ok channel_unavailable
+ok start_stop_idempotent
+ok apply_restarts_once
+ok apply_stopped_empty_apn
+ok input_validation
+ok rollback_failed_start
+ok start_failure_disabled
+ok commit_failure
+ok concurrent_and_stale_lock
+ok unknown_and_arity
+RESULT 15 passed, 0 failed

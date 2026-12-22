@@ -1,0 +1,21 @@
+{
+  "luci-app-dw5934e": {
+    "description": "R86S DW5934E cellular telemetry and autonet controls",
+    "read": {
+      "ubus": {
+        "dw5934e": [
+          "status"
+        ]
+      }
+    },
+    "write": {
+      "ubus": {
+        "dw5934e": [
+          "start",
+          "stop",
+          "apply"
+        ]
+      }
+    }
+  }
+}

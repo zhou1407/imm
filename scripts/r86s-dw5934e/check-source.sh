@@ -106,6 +106,37 @@ else
     note_fail "autonet missing R86S r10 stall timer or bounded cold-boot radio recovery: $autonet_script"
 fi
 
+luci_pkg=package/luci-app-dw5934e
+luci_ctl=$luci_pkg/root/usr/sbin/dw5934e-ctl
+luci_rpcd=$luci_pkg/root/usr/libexec/rpcd/dw5934e
+luci_view=$luci_pkg/htdocs/luci-static/resources/view/dw5934e.js
+if [ -f "$luci_pkg/Makefile" ] && \
+   grep -Fq "LUCI_DEPENDS:=+dw5934e-autonet +luci-base +rpcd +jshn" "$luci_pkg/Makefile" 2>/dev/null && \
+   [ -f "$luci_pkg/root/usr/share/luci/menu.d/luci-app-dw5934e.json" ] && \
+   [ -f "$luci_pkg/root/usr/share/rpcd/acl.d/luci-app-dw5934e.json" ]; then
+    echo "ok: LuCI package is built on dw5934e-autonet and ships its menu, view and rpcd ACL"
+else
+    note_fail "missing LuCI package metadata or dependency on owned autonet package: $luci_pkg"
+fi
+
+if [ -f "$luci_ctl" ] && \
+   grep -Fq -- '--command="AT+debug?"' "$luci_ctl" 2>/dev/null && \
+   [ "$(grep -Ev '^[[:space:]]*#' "$luci_ctl" 2>/dev/null | grep -F -- '--command=' | wc -l)" -eq 1 ] && \
+   ! grep -Ev '^[[:space:]]*#' "$luci_ctl" 2>/dev/null | grep -Eq 'fox_ap_qmi|libfxc|/data/|efs|modem->at|stty |raw[[:space:]]+/dev/wwan'; then
+    echo "ok: LuCI backend issues only the single whitelisted read-only AT diagnostic through ModemManager"
+else
+    note_fail "LuCI backend AT query is missing or not a single whitelisted read-only query: $luci_ctl"
+fi
+
+if [ -f "$luci_rpcd" ] && [ -f "$luci_view" ] && \
+   grep -Fq "method: 'status'" "$luci_view" && grep -Fq "method: 'start'" "$luci_view" && \
+   grep -Fq "method: 'stop'" "$luci_view" && grep -Fq "method: 'apply'" "$luci_view" && \
+   grep -Fq '"status":{},"start":{},"stop":{},"apply":{"apn":"str","iptype":"str"}' "$luci_rpcd"; then
+    echo "ok: LuCI view and rpcd expose only the four owned status/start/stop/apply operations"
+else
+    note_fail "LuCI rpcd/view operation contract is incomplete: $luci_rpcd $luci_view"
+fi
+
 guard_script=package/dw5934e-autonet/files/usr/sbin/dw5934e-pm-guard
 guard_init=package/dw5934e-autonet/files/etc/init.d/dw5934e-pm-guard
 guard_conf=package/dw5934e-autonet/files/etc/config/dw5934e-pm-guard
@@ -131,6 +162,12 @@ for f in \
     package/dw5934e-autonet/files/etc/config/dw5934e-pm-guard \
     package/dw5934e-autonet/files/etc/init.d/dw5934e-pm-guard \
     package/dw5934e-autonet/files/usr/sbin/dw5934e-pm-guard \
+    package/luci-app-dw5934e/Makefile \
+    package/luci-app-dw5934e/htdocs/luci-static/resources/view/dw5934e.js \
+    package/luci-app-dw5934e/root/usr/sbin/dw5934e-ctl \
+    package/luci-app-dw5934e/root/usr/libexec/rpcd/dw5934e \
+    package/luci-app-dw5934e/root/usr/share/luci/menu.d/luci-app-dw5934e.json \
+    package/luci-app-dw5934e/root/usr/share/rpcd/acl.d/luci-app-dw5934e.json \
     configs/r86s-dw5934e-imm.feeds.conf \
     configs/r86s-dw5934e-imm.config \
     scripts/r86s-dw5934e/build-image.sh \
@@ -149,6 +186,8 @@ for f in package/dw5934e-autonet/files/etc/init.d/dw5934e-autonet \
          package/dw5934e-autonet/files/usr/sbin/dw5934e-autonet-status \
          package/dw5934e-autonet/files/etc/init.d/dw5934e-pm-guard \
          package/dw5934e-autonet/files/usr/sbin/dw5934e-pm-guard \
+         package/luci-app-dw5934e/root/usr/sbin/dw5934e-ctl \
+         package/luci-app-dw5934e/root/usr/libexec/rpcd/dw5934e \
          scripts/r86s-dw5934e/check-config.sh \
          scripts/r86s-dw5934e/check-source.sh \
          scripts/r86s-dw5934e/check-upstream-sync.sh \
