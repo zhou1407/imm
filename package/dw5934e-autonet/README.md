@@ -9,7 +9,7 @@
 相对上游的本地改动
 
 - 所属：适配位于 ImmortalWrt 原仓 `zhou1407/imm` 的 `r86s-dw5934e` 分支。
-- `Makefile`：`PKG_RELEASE` 由上游的 1 升为 10（r2 为去掉 BPI-R4 门槛的首个派生构建，
+- `Makefile`：`PKG_RELEASE` 由上游的 1 升为 13（r2 为去掉 BPI-R4 门槛的首个派生构建，
   r3 加入默认 APN，r4 修复 R86S 实机拨号中暴露的 `mmcli -K` 键解析和 WAN 防区查找缺陷，
   r5 补齐冷启动 WWAN 端口重报和 netifd pending 重试保护，r6 加入有上限的冷启动基带恢复，
    r7 改为从首次观察到停滞或较新的显式 `last_ifup` 计时，不依赖 autonet 先发起过拨号；
@@ -118,3 +118,8 @@
 - 仅面向带 MHI/WWAN/ModemManager 的 x86_64 ImmortalWrt 6.18.67 镜像（R86S/N5105）。
 - 不随包携带 `.ko`、固件或专有二进制；依赖由同一构建树产出的 ABI 匹配包满足。
 - 行为与本适配的硬件验证状态见仓库 `docs/r86s-dw5934e-imm/`。
+
+- `files/usr/sbin/dw5934e-autonet`（r12/r13，2026-12-22 混合恢复状态机；现场部分验证）：
+  - r12 在 ModemManager `initializing/enabling/disabling/disconnecting/connecting` 时只等待并清陈旧计时锚点，不 ifup/enable/reset；对稳定 `disabled` 等 30 秒，之后最多 3 次 `mmcli --enable`、每次至少间隔 120 秒，计数与 reset 预算分开。
+  - r13 把无注册、无接入制式且接口不 up 的 `enabled/searching` 纳入原有 75 秒连续停滞计时（每 boot 最多 3 次官方 reset、120 秒冷却，失败也先计数）。另在原生 `mhi-pci-generic` 下已有 WWAN/MBIM 节点但 MM 缺失或配对失败时，连续 90 秒后只重启 ModemManager 服务，独立每 boot 最多 2 次、180 秒冷却；不改驱动绑定或固件。`radio_recovery=0` 关闭这些恢复动作，r8/r9 守护、LuCI r3 与默认 APN/双栈不变。
+  - 隔离测试 `scripts/r86s-dw5934e/test-autonet-hybrid.sh` 118 项通过，旧 `test-autonet-recovery.sh` 回归 32 项通过；最终 r13 APK 审计逐文件匹配源码/staging/rootfs。现场热装 r13 只重启 autonet，两次尝试（reset_count 1→2→3）均因 MM 返回 `Core.Unsupported` 失败，未恢复数据，也不能证明 enable 或服务重启分支在真机成功。观察期 guard 持续保护、无新增 crash 行；人工诊断后已恢复原 `mhi_q` 运行时绑定。详见[混合恢复实测报告](../../docs/r86s-dw5934e-imm/r13混合恢复状态机实测.md)。

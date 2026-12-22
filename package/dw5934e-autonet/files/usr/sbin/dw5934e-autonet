@@ -1,6 +1,6 @@
 #!/bin/sh
 # DW5934e AutoNet: conservative ModemManager/netifd orchestration.
-# No raw AT, sysfs writes, PCI override/manual driver attach, firmware flashing, or network download occurs here. Only radio_recovery() may request a bounded ModemManager reset for a stalled modem.
+# No raw AT, sysfs writes, PCI override/manual driver attach, firmware flashing, or network download occurs here. With radio_recovery enabled, the recoverers may request a bounded official ModemManager enable for a settled disabled modem, a bounded official reset for an enabled/searching modem stalled without a usable radio, or restart only the ModemManager service when an already-present native MHI stack is not enumerated.
 
 NAME='dw5934e-autonet'
 CONFIG='dw5934e-autonet'
@@ -310,7 +310,10 @@ radio_recovery() {
 	# Explicit ifup retries are not a new faulty observation: they must not move
 	# this timer. Once stalled for 75s, request a bounded official ModemManager
 	# reset. Never reset a modem with a radio/registration, and never exceed
-	# three recovery resets in one boot.
+	# three recovery resets in one boot. r13 also includes a searching state
+	# with no registration or radio after 75s: the real DW5934E can stay in
+	# that state after a successful enable. Registration=home/roaming or any
+	# reported radio technology still vetoes reset.
 	# A reset reboots the module firmware; this package never flashes firmware
 	# or touches sysfs/PCI bindings.
 	local iface="$1" modem="$2" facts state reg tech now=0 age count=0 last_reset=0 watch_since=0
@@ -321,8 +324,8 @@ radio_recovery() {
 	state="$(key_from_facts "$facts" 'modem.generic.state')"
 	reg="$(key_from_facts "$facts" 'modem.3gpp.registration-state')"
 	tech="$(key_from_facts "$facts" 'modem.generic.access-technologies.value[1]')"
-	[ "$state" = 'enabled' ] || { rm -f "$watch"; return 1; }
-	case "$reg" in idle|unknown|'--'|'') ;; *) rm -f "$watch"; return 1;; esac
+	case "$state" in enabled|searching) : ;; *) rm -f "$watch"; return 1;; esac
+	case "$reg" in idle|unknown|searching|'--'|'') ;; *) rm -f "$watch"; return 1;; esac
 	case "$tech" in ''|'--') ;; *) rm -f "$watch"; return 1;; esac
 	now="$(date +%s 2>/dev/null || echo 0)"
 	case "$now" in ''|*[!0-9]*) return 1;; esac
@@ -354,6 +357,130 @@ radio_recovery() {
 	return 0
 }
 
+modemmanager_recovery() {
+	# A natural MBIM disconnect can leave ModemManager in the settled disabled
+	# state. r10 only resets an enabled modem with no radio, so repeated ifup
+	# cannot repair this case. Give automatic recovery a 30s settling window,
+	# then request the official ModemManager enable at most three times per
+	# boot, 120s apart. This is separate from the three-reset radio budget:
+	# enabling and resetting address different settled states.
+	#
+	# While MM is initializing/enabling/disabling/disconnecting/connecting, do
+	# not issue ifup, enable, or reset: those are the states the upstream
+	# comparison warned not to interrupt. A transitional observation also
+	# clears both stall anchors, so recovery time is never inherited.
+	# A disabled modem is handled here and does not reach maybe_ifup, which
+	# would otherwise retry ifup forever. Exhaustion is a quiet terminal
+	# state until MM/network changes or the operator intervenes.
+	# radio_recovery=0 remains the master switch for both official requests.
+	local iface="$1" modem="$2" facts state now=0 age count=0 last_enable=0 watch_since=0
+	local watch="$STATE_DIR/mm-enable-stall-since"
+	[ "$(cfg_get radio_recovery)" = '0' ] && { rm -f "$watch"; return 1; }
+	interface_up "$iface" && { rm -f "$watch"; return 1; }
+	facts="$(modem_facts "$modem")"
+	state="$(key_from_facts "$facts" 'modem.generic.state')"
+	case "$state" in
+		initializing|enabling|disabling|disconnecting|connecting)
+			rm -f "$watch" "$STATE_DIR/radio-stall-since"
+			state_set 'connecting' "modemmanager-$state"
+			return 0
+			;;
+		disabled) : ;;
+		*) rm -f "$watch"; return 1 ;;
+	esac
+	rm -f "$STATE_DIR/radio-stall-since"
+	now="$(date +%s 2>/dev/null || echo 0)"
+	case "$now" in ''|*[!0-9]*) return 1;; esac
+	watch_since="$(cat "$watch" 2>/dev/null || echo 0)"
+	case "$watch_since" in ''|*[!0-9]*) watch_since=0;; esac
+	if [ "$watch_since" -le 0 ]; then
+		watch_since="$now"
+		echo "$watch_since" > "$watch" || return 1
+	fi
+	age=$((now - watch_since))
+	if [ "$age" -lt 30 ]; then
+		state_set 'waiting-reconnect' 'modemmanager-disabled-grace'
+		return 0
+	fi
+	count="$(cat "$STATE_DIR/mm-enable-count" 2>/dev/null || echo 0)"
+	case "$count" in ''|*[!0-9]*) count=0;; esac
+	if [ "$count" -ge 3 ]; then
+		state_set 'waiting-modemmanager' 'enable-recovery-exhausted'
+		return 0
+	fi
+	last_enable="$(cat "$STATE_DIR/mm-enable-last" 2>/dev/null || echo 0)"
+	case "$last_enable" in ''|*[!0-9]*) last_enable=0;; esac
+	if [ $((now - last_enable)) -lt 120 ]; then
+		state_set 'waiting-reconnect' 'enable-recovery-cooldown'
+		return 0
+	fi
+	# Persist both markers before blocking on D-Bus. A timeout, procd restart
+	# or concurrently arriving register cannot widen this boot budget.
+	echo $((count + 1)) > "$STATE_DIR/mm-enable-count"
+	echo "$now" > "$STATE_DIR/mm-enable-last"
+	rm -f "$watch"
+	state_set 'recovering-radio' 'modemmanager-enable-requested'
+	if mmcli -m "$modem" --timeout=45 --enable >/dev/null 2>&1; then
+		state_set 'recovering-radio' 'modemmanager-enable-completed'
+	else
+		state_set 'recovering-radio' 'modemmanager-enable-failed'
+	fi
+	return 0
+}
+
+mm_service_restart() {
+	/etc/init.d/modemmanager restart >/dev/null 2>&1
+}
+
+modemmanager_service_recovery() {
+	# R86S/DW5934E: after a firmware reset the native MHI ports can all be
+	# present while an already-running ModemManager misses the device. The
+	# WWAN nodes prove that this is not a missing driver/core boot problem.
+	# Keep a contiguous missing observation, wait 90s, then restart only the
+	# ModemManager service. At most two service restarts per boot, at least
+	# 180s apart. Never touch out-of-tree drivers, PCI bindings, or firmware.
+	local bdf="$1" driver="$2" now=0 watch_since=0 age count=0 last_restart=0
+	local watch="$STATE_DIR/mm-missing-since"
+	[ "$(cfg_get radio_recovery)" = '0' ] && { rm -f "$watch"; return 1; }
+	[ "${driver##*/}" = 'mhi-pci-generic' ] || { rm -f "$watch"; return 1; }
+	now="$(date +%s 2>/dev/null || echo 0)"
+	case "$now" in ''|*[!0-9]*) return 1;; esac
+	watch_since="$(cat "$watch" 2>/dev/null || echo 0)"
+	case "$watch_since" in ''|*[!0-9]*) watch_since=0;; esac
+	if [ "$watch_since" -le 0 ]; then
+		watch_since="$now"
+		echo "$watch_since" > "$watch" || return 1
+	fi
+	age=$((now - watch_since))
+	if [ "$age" -lt 90 ]; then
+		state_set 'waiting-modemmanager' 'modemmanager-missing-grace'
+		return 0
+	fi
+	count="$(cat "$STATE_DIR/mm-service-restart-count" 2>/dev/null || echo 0)"
+	case "$count" in ''|*[!0-9]*) count=0;; esac
+	if [ "$count" -ge 2 ]; then
+		state_set 'waiting-modemmanager' 'modemmanager-restart-exhausted'
+		return 0
+	fi
+	last_restart="$(cat "$STATE_DIR/mm-service-restart-last" 2>/dev/null || echo 0)"
+	case "$last_restart" in ''|*[!0-9]*) last_restart=0;; esac
+	if [ $((now - last_restart)) -lt 180 ]; then
+		state_set 'waiting-modemmanager' 'modemmanager-restart-cooldown'
+		return 0
+	fi
+	# Persist the attempt and its cooldown before asking procd to restart MM.
+	echo $((count + 1)) > "$STATE_DIR/mm-service-restart-count" || return 1
+	echo "$now" > "$STATE_DIR/mm-service-restart-last" || return 1
+	rm -f "$watch"
+	state_set 'recovering-modemmanager' 'modemmanager-service-restart-requested'
+	if mm_service_restart; then
+		state_set 'recovering-modemmanager' 'modemmanager-service-restart-completed'
+	else
+		state_set 'recovering-modemmanager' 'modemmanager-service-restart-failed'
+	fi
+	return 0
+}
+
 maybe_ifup() {
 	local iface="$1" interval="$2" now last=0
 	interface_up "$iface" && { state_set 'connected' 'netifd-interface-up'; return 0; }
@@ -372,7 +499,7 @@ maybe_ifup() {
 run_once() {
 	local enabled iface apn pin roaming iptype force interval bdf driver pair modem sysdev state sim
 	enabled="$(cfg_get enabled)"; [ -n "$enabled" ] || enabled=1
-	[ "$enabled" = '1' ] || { state_set 'disabled' 'uci-disabled'; return 0; }
+	[ "$enabled" = '1' ] || { rm -f "$STATE_DIR/mm-missing-since"; state_set 'disabled' 'uci-disabled'; return 0; }
 	iface="$(cfg_get interface)"; [ -n "$iface" ] || iface='cellular'
 	apn="$(cfg_get apn)"; pin="$(cfg_get pincode)"
 	roaming="$(cfg_get allow_roaming)"; [ "$roaming" = '1' ] || roaming='0'
@@ -390,12 +517,16 @@ run_once() {
 	}
 	/etc/init.d/modemmanager start >/dev/null 2>&1 || true
 	load_matching_modules
-	bdf="$(find_dw_bdf)" || { state_set 'waiting-pci' '105b:e11d-or-e11e-not-enumerated'; return 0; }
+	bdf="$(find_dw_bdf)" || { rm -f "$STATE_DIR/mm-missing-since"; state_set 'waiting-pci' '105b:e11d-or-e11e-not-enumerated'; return 0; }
 	driver="$(pci_driver_for "$bdf")"
-	[ -n "$driver" ] || { state_set 'waiting-mhi-driver' "pci-$bdf-unbound"; return 0; }
+	[ -n "$driver" ] || { rm -f "$STATE_DIR/mm-missing-since"; state_set 'waiting-mhi-driver' "pci-$bdf-unbound"; return 0; }
 	report_existing_target_wwan "$bdf"
-	have_mbim_node || { state_set 'waiting-mbim-node' "pci-$bdf-driver-bound"; return 0; }
-	pair="$(find_dw_modem "$bdf")" || { state_set 'waiting-modemmanager' "pci-$bdf-not-managed-or-device-physdev-mismatch"; return 0; }
+	have_mbim_node || { rm -f "$STATE_DIR/mm-missing-since"; state_set 'waiting-mbim-node' "pci-$bdf-driver-bound"; return 0; }
+	if ! pair="$(find_dw_modem "$bdf")"; then
+		modemmanager_service_recovery "$bdf" "$driver" || state_set 'waiting-modemmanager' "pci-$bdf-not-managed-or-device-physdev-mismatch"
+		return 0
+	fi
+	rm -f "$STATE_DIR/mm-missing-since"
 	modem="${pair%%|*}"; sysdev="${pair#*|}"
 	attempt_sim_slot_switch "$modem" && return 0
 	fcc_method_unverified "$modem" && log 'fcc-method-unverified: no DW5934e/X72 FOX parameter is supplied'
@@ -404,7 +535,9 @@ run_once() {
 	case "$sim" in ''|/|'(null)'|'--') state_set 'waiting-sim' 'no-sim-reported'; return 0;; esac
 	case "$state" in *locked*) [ -n "$pin" ] || { state_set 'waiting-sim-pin' 'pin-required'; return 0; };; esac
 	configure_interface "$iface" "$sysdev" "$apn" "$pin" "$roaming" "$iptype" "$force" || return 1
-	# Check for a stalled registration before maybe_ifup refreshes last_ifup.
+	# Respect MM transitional states and recover a settled disabled modem
+	# before checking the separate enabled-without-radio reset stall.
+	if modemmanager_recovery "$iface" "$modem"; then return 0; fi
 	if radio_recovery "$iface" "$modem"; then return 0; fi
 	maybe_ifup "$iface" "$interval"
 }

@@ -1,6 +1,8 @@
 #!/bin/sh
-# Isolated timer tests for dw5934e-autonet. Loads the real function definitions
-# from AUTONET, but replaces ModemManager/ifup/UCI/logger/time and the state dir.
+# Isolated r10 reset-helper regression tests for dw5934e-autonet. Loads the real
+# function definitions from AUTONET, but replaces ModemManager/ifup/UCI/logger/time
+# and the state dir. The integrated r12 enabled/disabled ordering is covered by
+# test-autonet-hybrid.sh; these direct helper assertions must remain unchanged.
 # No modem command, network configuration or system file is touched.
 # Usage: test-autonet-recovery.sh   (AUTONET=/path/to/script overrides target)
 set -u
@@ -79,8 +81,9 @@ reset_world() {
 mm_times() { awk '{print $1}' "$MM_CALLS"; }
 count_lines() { wc -l < "$1" | tr -d ' '; }
 tick() {
-	# Same order as run_once: inspect recovery first; only a non-action
-	# observation reaches maybe_ifup.
+	# Direct reset-helper model, intentionally excluding the newer MM enable
+	# pre-check. Inspect reset recovery first; only a non-action observation
+	# reaches maybe_ifup.
 	if radio_recovery cellular modem0; then :; else maybe_ifup cellular 60 || true; fi
 }
 run_until() {

@@ -21,7 +21,13 @@ config autonet 'main'
 	option allow_roaming '0'
 	# Minimum seconds between explicit netifd ifup requests while disconnected.
 	option reconnect_interval '60'
-	# Bounded official reset for a cold-boot stall (enabled, no radio/registration).
-	# The 75s clock follows the contiguous stalled observation; retrying ifup
-	# does not reset it. At most three per boot, 120s apart; '0' disables recovery.
+	# Bounded official ModemManager recovery. Transitional MM states are waited
+	# on and cleared of stale stall anchors; ifup retries never move the clocks.
+	# Enabled or searching with no usable radio/registration for 75s: at most
+	# three resets per boot, 120s apart. Settled disabled for 30s: at most three
+	# enables per boot, 120s apart (a separate budget). Missing enumeration on
+	# native MHI for 90s: at most two ModemManager service restarts per boot,
+	# 180s apart (a third separate budget). '0' disables enable/reset requests
+	# and the service-restart recovery;
+	# it does not bypass the r8/r9 host runtime-PM guard or change the APN.
 	option radio_recovery '1'

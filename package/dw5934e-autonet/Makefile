@@ -10,6 +10,12 @@ include $(TOPDIR)/rules.mk
 # because netifd can autostart cellular without an autonet last_ifup marker.
 # r10 keeps that timer on the contiguous stalled observation rather than an
 # explicit ifup retry, so retries cannot postpone recovery forever.
+# r12 leaves MM transitional states alone, adds bounded official ModemManager
+# enable after a settled disabled stall, and keeps it separate from the r10
+# enabled-without-radio reset budget. Host runtime-PM and LuCI stay unchanged.
+# r13 also treats enabled/searching with no registration or radio as a stalled
+# radio for the same reset budget, and recovers missing ModemManager enumera-
+# tion on the native MHI stack with at most two service-only restarts.
 # r9 makes netifd force_connection configurable (new default 0 to avoid a tight
 # restart loop after connect failure) and adds the optional R86S-only host
 # runtime-PM guard (separate service/config): it validates the target PCI
@@ -19,7 +25,7 @@ include $(TOPDIR)/rules.mk
 # enable/start for runtime package installation. See docs and README.
 PKG_NAME:=dw5934e-autonet
 PKG_VERSION:=20260830
-PKG_RELEASE:=10
+PKG_RELEASE:=13
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=r86s-dw5934e-imm contributors

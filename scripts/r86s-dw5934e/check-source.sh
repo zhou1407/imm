@@ -106,6 +106,56 @@ else
     note_fail "autonet missing R86S r10 stall timer or bounded cold-boot radio recovery: $autonet_script"
 fi
 
+if grep -Fq 'modemmanager_recovery()' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'if modemmanager_recovery "$iface" "$modem"; then return 0; fi' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'if radio_recovery "$iface" "$modem"; then return 0; fi' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'initializing|enabling|disabling|disconnecting|connecting)' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'state_set '"'"'connecting'"'"' "modemmanager-$state"' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'watch="$STATE_DIR/mm-enable-stall-since"' "$autonet_script" 2>/dev/null && \
+   grep -Fq '[ "$age" -lt 30 ]' "$autonet_script" 2>/dev/null && \
+   grep -Fq '[ "$count" -ge 3 ]' "$autonet_script" 2>/dev/null && \
+   grep -Fq '[ $((now - last_enable)) -lt 120 ]' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'echo $((count + 1)) > "$STATE_DIR/mm-enable-count"' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'echo "$now" > "$STATE_DIR/mm-enable-last"' "$autonet_script" 2>/dev/null && \
+   grep -Fq "state_set 'waiting-modemmanager' 'enable-recovery-exhausted'" "$autonet_script" 2>/dev/null && \
+   grep -Fq 'mmcli -m "$modem" --timeout=45 --enable' "$autonet_script" 2>/dev/null && \
+   [ "$(grep -Ev '^[[:space:]]*#' "$autonet_script" | grep -c -E -- '--(enable|reset)([[:space:]]|$)' )" -eq 2 ] && \
+   [ "$(grep -Fc ' --enable' "$autonet_script")" -eq 1 ] && \
+   grep -Fq 'option radio_recovery '"'"'1'"'"'' "$autonet_conf" 2>/dev/null; then
+    echo 'ok: autonet r12 preserves MM transition states, bounds official enable separately from reset, and settles exhausted attempts'
+else
+    note_fail "autonet missing R86S r12 transition guard or bounded separate enable recovery: $autonet_script"
+fi
+
+if grep -Fq 'modemmanager_service_recovery()' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'case "$state" in enabled|searching) : ;; *) rm -f "$watch"; return 1;; esac' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'case "$reg" in idle|unknown|searching|'"'"'--'"'"'|'"'"''"'"') ;; *) rm -f "$watch"; return 1;; esac' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'mm_service_restart() {' "$autonet_script" 2>/dev/null && \
+   grep -Fq '/etc/init.d/modemmanager restart >/dev/null 2>&1' "$autonet_script" 2>/dev/null && \
+   [ "$(grep -Fc '/etc/init.d/modemmanager restart' "$autonet_script" 2>/dev/null)" -eq 1 ] && \
+   grep -Fq 'watch="$STATE_DIR/mm-missing-since"' "$autonet_script" 2>/dev/null && \
+   grep -Fq '[ "$age" -lt 90 ]' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'driver##*/' "$autonet_script" 2>/dev/null && grep -Fq "= 'mhi-pci-generic' ]" "$autonet_script" 2>/dev/null && \
+   grep -Fq '[ "$count" -ge 2 ]' "$autonet_script" 2>/dev/null && \
+   grep -Fq '[ $((now - last_restart)) -lt 180 ]' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'echo $((count + 1)) > "$STATE_DIR/mm-service-restart-count" || return 1' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'echo "$now" > "$STATE_DIR/mm-service-restart-last" || return 1' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'modemmanager-missing-grace' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'modemmanager-restart-cooldown' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'modemmanager-restart-exhausted' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'modemmanager-service-restart-requested' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'modemmanager-service-restart-completed' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'modemmanager-service-restart-failed' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'if ! pair="$(find_dw_modem "$bdf")"; then' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'modemmanager_service_recovery "$bdf" "$driver" || state_set' "$autonet_script" 2>/dev/null && \
+   grep -Fq 'rm -f "$STATE_DIR/mm-missing-since"' "$autonet_script" 2>/dev/null && \
+   [ "$(grep -Fc ' mmcli -m "$modem" --timeout=45 --reset ' "$autonet_script" 2>/dev/null)" -eq 1 ] && \
+   [ "$(grep -Fc ' --enable ' "$autonet_script" 2>/dev/null)" -eq 1 ]; then
+    echo 'ok: autonet r13 resets searching-without-radio in the shared budget and bounds native-only ModemManager service recovery'
+else
+    note_fail "autonet missing R86S r13 searching stall or bounded missing-enumeration recovery: $autonet_script"
+fi
+
 luci_pkg=package/luci-app-dw5934e
 luci_ctl=$luci_pkg/root/usr/sbin/dw5934e-ctl
 luci_rpcd=$luci_pkg/root/usr/libexec/rpcd/dw5934e
@@ -176,7 +226,8 @@ for f in \
     scripts/r86s-dw5934e/check-upstream-sync.sh \
     scripts/r86s-dw5934e/simulate-upstream-sync.sh \
     scripts/r86s-dw5934e/collect-diag.sh \
-    scripts/r86s-dw5934e/r86s-flash.sh
+    scripts/r86s-dw5934e/r86s-flash.sh \
+    scripts/r86s-dw5934e/test-autonet-hybrid.sh
 do
     [ -f "$f" ] || note_fail "missing required file: $f"
 done
@@ -193,7 +244,8 @@ for f in package/dw5934e-autonet/files/etc/init.d/dw5934e-autonet \
          scripts/r86s-dw5934e/check-upstream-sync.sh \
          scripts/r86s-dw5934e/simulate-upstream-sync.sh \
          scripts/r86s-dw5934e/collect-diag.sh \
-         scripts/r86s-dw5934e/r86s-flash.sh
+         scripts/r86s-dw5934e/r86s-flash.sh \
+         scripts/r86s-dw5934e/test-autonet-hybrid.sh
 do
     if [ -f "$f" ]; then
         sh -n "$f" || note_fail "POSIX shell syntax error: $f"

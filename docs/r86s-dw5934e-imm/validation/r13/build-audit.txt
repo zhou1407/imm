@@ -1,0 +1,90 @@
+==== ARTIFACTS ====
+2026-12-22 13:22:11.000000000 +0800 12490 r86s-dw5934e-hybrid-r13-20261222/build/dw5934e-autonet-20260830-r13.apk
+2026-12-22 13:22:48.174494016 +0800 138850081 build-tree/bin/targets/x86/64/immortalwrt-x86-64-generic-rootfs.tar.gz
+2026-12-22 13:25:12.738496458 +0800 146945602 build-tree/bin/targets/x86/64/immortalwrt-x86-64-generic-ext4-combined-efi.img.gz
+22169c70ea806d1b360dd851d2c94d75a26e5d1eeead0e91302642b4ffa2eb33  r86s-dw5934e-hybrid-r13-20261222/build/dw5934e-autonet-20260830-r13.apk
+8d0a50400d992745813df4d644c20a6ce65dd728e11a01e621871a9aa2556844  build-tree/bin/targets/x86/64/immortalwrt-x86-64-generic-rootfs.tar.gz
+50ac97f63655d99a5e3cf0941bfc836343950f99c74167a32c8c742a2d3c8c9b  build-tree/bin/targets/x86/64/immortalwrt-x86-64-generic-ext4-combined-efi.img.gz
+==== BUILD_RC_AND_FATAL_SCAN ====
+0
+drwxr-xr-x 2 ubuntu ubuntu  12K Dec 19 17:48 packages
+-rw-r--r-- 1 ubuntu ubuntu 2.8K Dec 22 13:25 profiles.json
+-rw-r--r-- 1 ubuntu ubuntu 1.2K Dec 22 13:25 sha256sums
+-rw-r--r-- 1 ubuntu ubuntu   12 Dec 19 13:59 version.buildinfo
+NO_FATAL_PATTERN_CURRENT_BUILD
+==== APK_EXTRACT ====
+Extracting r86s-dw5934e-hybrid-r13-20261222/build/dw5934e-autonet-20260830-r13.apk...
+EXTRACT_RC=0
+MATCH_APK etc/init.d/dw5934e-pm-guard 2c0aafeb283d185dd5c76ee685108ca9ad580842ce1e5dadd650f1ce36562465
+MATCH_APK etc/init.d/dw5934e-autonet 201892933996f249a97b0a479c5939006841263661c15c399ab779bd30405545
+MATCH_APK etc/config/dw5934e-pm-guard e5db16846c0607795e3139fec2c6b9d2a4c6a05e2b5ae902d6758f191dd0111a
+MATCH_APK etc/config/dw5934e-autonet eaa0179a46109c07740da9065112add1f7c97531843dc78dc97e4fe96554fffb
+GENERATED_METADATA lib/apk/packages/dw5934e-autonet.conffiles_static
+GENERATED_METADATA lib/apk/packages/dw5934e-autonet.conffiles
+GENERATED_METADATA lib/apk/packages/dw5934e-autonet.list
+MATCH_APK usr/sbin/dw5934e-autonet-status 4035bc1253fba56d8397398fde63eb3349982d8b43ab8b5f5bffb901c537057b
+MATCH_APK usr/sbin/dw5934e-pm-guard 32c64c44286d5758d7a46be7c98cdbbd8d465b7169e29648bc9807ef36a003b4
+MATCH_APK usr/sbin/dw5934e-autonet 817d3dd3af7ad92491a924a0eb336a20e41f96def17f15a61b770905e371177b
+==== SOURCE_GUARD_HASHES ====
+32c64c44286d5758d7a46be7c98cdbbd8d465b7169e29648bc9807ef36a003b4  source/package/dw5934e-autonet/files/usr/sbin/dw5934e-pm-guard
+2c0aafeb283d185dd5c76ee685108ca9ad580842ce1e5dadd650f1ce36562465  source/package/dw5934e-autonet/files/etc/init.d/dw5934e-pm-guard
+e5db16846c0607795e3139fec2c6b9d2a4c6a05e2b5ae902d6758f191dd0111a  source/package/dw5934e-autonet/files/etc/config/dw5934e-pm-guard
+4035bc1253fba56d8397398fde63eb3349982d8b43ab8b5f5bffb901c537057b  source/package/dw5934e-autonet/files/usr/sbin/dw5934e-autonet-status
+GUARD_RUNTIME_UNCHANGED
+==== R13_RUNTIME_ASSERTIONS ====
+MM_ENABLE_HELPER_PRESENT
+OFFICIAL_ENABLE_CALL_PRESENT
+DISABLED_GRACE_30_PRESENT
+352:	if mmcli -m "$modem" --timeout=45 --reset >/dev/null 2>&1; then
+377:	local watch="$STATE_DIR/mm-enable-stall-since"
+405:	count="$(cat "$STATE_DIR/mm-enable-count" 2>/dev/null || echo 0)"
+411:	last_enable="$(cat "$STATE_DIR/mm-enable-last" 2>/dev/null || echo 0)"
+419:	echo $((count + 1)) > "$STATE_DIR/mm-enable-count"
+420:	echo "$now" > "$STATE_DIR/mm-enable-last"
+423:	if mmcli -m "$modem" --timeout=45 --enable >/dev/null 2>&1; then
+RADIO_RECOVERY_DEFAULT_1
+MM_SERVICE_RECOVERY_HELPER_PRESENT
+ONE_BOUNDED_MM_SERVICE_RESTART_CALL
+ONE_RESET_CALL
+ONE_ENABLE_CALL
+SEARCHING_STALL_INCLUDED
+R13_FEATURE [ "$age" -lt 90 ]
+R13_FEATURE [ "$count" -ge 2 ]
+R13_FEATURE [ $((now - last_restart)) -lt 180 ]
+R13_FEATURE mm-service-restart-count
+R13_FEATURE mm-service-restart-last
+R13_FEATURE modemmanager-service-restart-completed
+R13_FEATURE modemmanager-service-restart-failed
+PACKAGE_RELEASE_13_SOURCE
+==== STAGED_AND_ROOTFS_EQUALITY ====
+MATCH_SOURCE usr/sbin/dw5934e-autonet
+MATCH_STAGED usr/sbin/dw5934e-autonet
+MATCH_ROOTFS usr/sbin/dw5934e-autonet 817d3dd3af7ad92491a924a0eb336a20e41f96def17f15a61b770905e371177b
+MATCH_SOURCE usr/sbin/dw5934e-pm-guard
+MATCH_STAGED usr/sbin/dw5934e-pm-guard
+MATCH_ROOTFS usr/sbin/dw5934e-pm-guard 32c64c44286d5758d7a46be7c98cdbbd8d465b7169e29648bc9807ef36a003b4
+MATCH_SOURCE usr/sbin/dw5934e-autonet-status
+MATCH_STAGED usr/sbin/dw5934e-autonet-status
+MATCH_ROOTFS usr/sbin/dw5934e-autonet-status 4035bc1253fba56d8397398fde63eb3349982d8b43ab8b5f5bffb901c537057b
+MATCH_SOURCE etc/config/dw5934e-autonet
+MATCH_STAGED etc/config/dw5934e-autonet
+MATCH_ROOTFS etc/config/dw5934e-autonet eaa0179a46109c07740da9065112add1f7c97531843dc78dc97e4fe96554fffb
+MATCH_SOURCE etc/config/dw5934e-pm-guard
+MATCH_STAGED etc/config/dw5934e-pm-guard
+MATCH_ROOTFS etc/config/dw5934e-pm-guard e5db16846c0607795e3139fec2c6b9d2a4c6a05e2b5ae902d6758f191dd0111a
+MATCH_SOURCE etc/init.d/dw5934e-autonet
+MATCH_STAGED etc/init.d/dw5934e-autonet
+MATCH_ROOTFS etc/init.d/dw5934e-autonet 201892933996f249a97b0a479c5939006841263661c15c399ab779bd30405545
+MATCH_SOURCE etc/init.d/dw5934e-pm-guard
+MATCH_STAGED etc/init.d/dw5934e-pm-guard
+MATCH_ROOTFS etc/init.d/dw5934e-pm-guard 2c0aafeb283d185dd5c76ee685108ca9ad580842ce1e5dadd650f1ce36562465
+==== OTHER_STACK_UNCHANGED_PENDING_HASH ====
+c311a4180969dbfa13fdb17a8538306431eaccd44d62aaa24d5e905bba6418f8  source/package/luci-app-dw5934e/htdocs/luci-static/resources/view/dw5934e.js
+cd92f51bb48a6632d2032929048b1a9cb87193bbd2e9b8e7d667fade59b17bf4  source/package/luci-app-dw5934e/root/usr/sbin/dw5934e-ctl
+e45a184f21c47dd64137cd417abc9224d3422f2084d58898885866a8b0c97ace  source/package/luci-app-dw5934e/root/usr/libexec/rpcd/dw5934e
+==== FORBIDDEN_STACK_SCAN ====
+NO_ALT_STACK_PATH_IN_ROOTFS
+ROOTFS_MEMBER usr/sbin/dw5934e-autonet
+ROOTFS_MEMBER etc/config/dw5934e-autonet
+ROOTFS_MEMBER usr/sbin/dw5934e-pm-guard
+FINAL_AUDIT_FAIL=0
