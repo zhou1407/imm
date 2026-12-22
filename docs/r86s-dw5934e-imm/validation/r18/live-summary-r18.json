@@ -1,0 +1,76 @@
+{
+  "result": "partial",
+  "goal_met": false,
+  "date_utc": "2026-12-22",
+  "boot": "3b735832",
+  "rule": {
+    "installed": true,
+    "sha256": "15fe6892073c12934e6eb335959330b006df9f816f8bbf6ee2f62e9913410e2b",
+    "tries_cap": 20,
+    "per_command_timeout_seconds": 3,
+    "scope": "PCI 105b:e11d/e11e, native mhi-pci-generic, wwan AT port only"
+  },
+  "binary_unchanged_sha256": "2ce229cd7137dc7a626c7e0f1e059fb9d7052a483328520c010ccb7f6d7b2a35",
+  "observed_after_rule_restart": {
+    "at_port_recognized": true,
+    "mm_ports": [
+      "wwan0 (net)",
+      "wwan0at0 (at)",
+      "wwan0mbim0 (mbim)",
+      "wwan0qcdm0 (ignored)"
+    ],
+    "mm_state": "disabled"
+  },
+  "observation_window": {
+    "start_utc": "2026-12-22T16:23:19Z",
+    "end_utc": "2026-12-22T16:36:22Z",
+    "manual_official_resets": 3,
+    "manual_official_enables": 1,
+    "manual_mm_restart_for_rule": 1,
+    "manual_ifup": 1,
+    "crash_lines_start": 6,
+    "crash_lines_end": 12,
+    "guard_reapply_start": 4,
+    "guard_reapply_end": 7
+  },
+  "observed_full_stack": [
+    {
+      "utc": "2026-12-22T16:27:24Z",
+      "mm_state": "connected",
+      "reg": "home",
+      "tech": "lte",
+      "if_up": true,
+      "ipv4_count": 1,
+      "ipv6_count": 1
+    }
+  ],
+  "real_r18_full_fields_captured": false,
+  "final_state": {
+    "driver": "mhi-pci-generic",
+    "power_control": "on",
+    "runtime_status": "active",
+    "guard": "protecting",
+    "cpu_temp_mc": 40000,
+    "thermal_trips": 0,
+    "enabled": 1,
+    "apn": "3gnet",
+    "iptype": "ipv4v6",
+    "autonet_service_state": "connecting",
+    "mm_state": "enabled",
+    "mm_registration": "idle",
+    "if_up": false,
+    "ipv4_count": 0,
+    "ipv6_count": 0,
+    "at_available": true,
+    "signal_ok": false,
+    "signal_reason": "unsupported",
+    "autonet_radio_reset_count": 3,
+    "autonet_enable_count": 3,
+    "autonet_service_restart_count": 2
+  },
+  "limits": [
+    "Rule fixes AT-port recognition/probing, not connection stability.",
+    "AT+debug? returned MobileEquipment.Unknown while idle; full signal fields need a connected modem; not verified in r18 full-field Chrome capture.",
+    "Final device is not normally dialed; automatic recovery budgets remain exhausted; human actions are documented separately."
+  ]
+}

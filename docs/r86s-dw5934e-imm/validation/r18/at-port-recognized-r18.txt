@@ -1,0 +1,21 @@
+r18: AT port recognized after installing only the declarative rule and restarting ModemManager
+UTC: 2026-12-22T16:24:36Z (local 2026-12-23 00:24:36 +08:00)
+rule installed: /lib/udev/rules.d/78-mm-dw5934e-port-types.rules sha256=15fe6892073c12934e6eb335959330b006df9f816f8bbf6ee2f62e9913410e2b
+ModemManager binary sha256=2ce229cd7137dc7a626c7e0f1e059fb9d7052a483328520c010ccb7f6d7b2a35 (unchanged)
+
+mmcli -m any -K selected fields:
+modem.generic.ports.value[1] : wwan0 (net)
+modem.generic.ports.value[2] : wwan0at0 (at)
+modem.generic.ports.value[3] : wwan0mbim0 (mbim)
+modem.generic.ports.value[4] : wwan0qcdm0 (ignored)
+modem.generic.state        : disabled
+
+LuCI backend selected fields (same timestamp, modem disabled, before manual enable):
+at.available=true; at.reason=""
+signal.ok=false; signal.reason="unsupported"
+rat=""
+Meaning: ModemManager accepted and retained the AT port. This is not a signal-reading success: the modem was not connected and AT+debug? did not return usable metrics.
+
+Surviving after later official reset/re-enumeration:
+UTC 2026-12-22T16:27:42Z: mmcli reported all four ports including wwan0at0 (at), state registered/home/lte; backend at.available=true, rat=4g from modemmanager, signal.ok=false/unsupported.
+UTC 2026-12-22T16:36:22Z final: mmcli enabled/idle, all four ports still present including wwan0at0 (at); backend at.available=true, signal.ok=false/unsupported.

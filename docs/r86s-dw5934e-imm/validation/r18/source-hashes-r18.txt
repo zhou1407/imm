@@ -1,0 +1,9 @@
+5cde814d5b247663e16a4bebe38a28069fe0a358bb8ef8c9b48930ef9c259af7  package/dw5934e-mm-probe-rule/Makefile
+15fe6892073c12934e6eb335959330b006df9f816f8bbf6ee2f62e9913410e2b  package/dw5934e-mm-probe-rule/files/78-mm-dw5934e-port-types.rules
+785e39cba7897b1241ec42866f4fab4ca6c696d5ef69d02a00e0cd6dd23621ab  scripts/r86s-dw5934e/test-mm-probe-rule.py
+c8113bb29cb13b1e964fc89fbe759cfd4912dd418769d1a010f78cf0ba3f32af  configs/r86s-dw5934e-imm.config
+b48ea9a453fdcc17d6a6e4d3703688dd466a3b1f1ca53d427cd943d5b45eb95e  scripts/r86s-dw5934e/check-config.sh
+ce0bb5b4b54b2808a07410525dc773d51c3507488eea63829cb5b00e26c2979e  scripts/r86s-dw5934e/check-source.sh
+f07bc6beba7330bff826373afc02d6102ad600993a205892edbc107b8ae98ed3  package/dw5934e-autonet/files/usr/sbin/dw5934e-autonet
+32c64c44286d5758d7a46be7c98cdbbd8d465b7169e29648bc9807ef36a003b4  package/dw5934e-autonet/files/usr/sbin/dw5934e-pm-guard
+106f72e9169a93cbb69bd6e060038ac821fd168ab98ba47234da94b6d2ea8f06  package/luci-app-dw5934e/htdocs/luci-static/resources/view/dw5934e.js

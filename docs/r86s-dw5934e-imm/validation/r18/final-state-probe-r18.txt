@@ -1,0 +1,84 @@
+2026-12-22T16:36:22Z
+BOOT=3b735832
+UPTIME=8969
+ENABLED=1
+MAIN_APN=3gnet
+MAIN_IP=ipv4v6
+NET_APN=3gnet
+NET_IP=ipv4v6
+NET_PROTO=modemmanager
+INIT_RC=0
+SERVICE_STATE=state=connecting|detail=netifd-ifup-requested|updated=1797957374|
+AF_radio-reset-count=3
+AF_radio-reset-last=1797949124
+AF_radio-stall-since=1797957333
+AF_last_ifup=1797957374
+AF_mm-enable-count=3
+AF_mm-enable-last=1797949032
+AF_mm-service-restart-count=2
+AF_mm-service-restart-last=1797948981
+MM_STATE=enabled
+MM_REG=idle
+MM_TECH=
+IF_UP=false
+IF_PENDING=true
+V4_COUNT=0
+V6_COUNT=0
+V4_ROUTE=0
+V6_ROUTE=0
+PCI_DRIVER=mhi-pci-generic
+RUNTIME_CONTROL=on
+RUNTIME_STATUS=active
+GUARD_DETAIL=status=protecting temp_mc=40000 thermal_trips=0 mode=protect reapply_count=7
+CRASH_LINES=12
+{
+	"ok": true,
+	"enabled": true,
+	"apn": "3gnet",
+	"iptype": "ipv4v6",
+	"service": {
+		"running": true
+	},
+	"autonet": {
+		"state": "connecting",
+		"detail": "netifd-ifup-requested",
+		"updated": 1797957374
+	},
+	"modem": {
+		"state": "enabled",
+		"registration": "idle",
+		"technology": ""
+	},
+	"guard": {
+		"status": "protecting",
+		"temp": "40.0",
+		"trips": "0"
+	},
+	"rat": "",
+	"rat_source": "modemmanager",
+	"band": "",
+	"channel": "",
+	"channel_type": "",
+	"frequency_mhz": "",
+	"pci": "",
+	"bandwidth": "",
+	"at": {
+		"available": true,
+		"reason": ""
+	},
+	"signal": {
+		"ok": false,
+		"reason": "unsupported",
+		"rsrp": "",
+		"rsrq": "",
+		"rssi": "",
+		"sinr": ""
+	}
+}
+modem.generic.ports.value[1]                    : wwan0 (net)
+modem.generic.ports.value[2]                    : wwan0at0 (at)
+modem.generic.ports.value[3]                    : wwan0mbim0 (mbim)
+modem.generic.ports.value[4]                    : wwan0qcdm0 (ignored)
+modem.generic.state                             : enabled
+modem.generic.state-failed-reason               : --
+modem.3gpp.registration-state                   : idle

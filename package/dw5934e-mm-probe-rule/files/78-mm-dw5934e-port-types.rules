@@ -1,0 +1,5 @@
+# Keep native dw5934e AT probing bounded while allowing late UART readiness.
+# ModemManager 1.24 reads ID_MM_TTY_AT_PROBE_TRIES from its built-in rules.
+# Applies only to this PCI function family and its kernel wwan AT port.
+ACTION=="add", SUBSYSTEM=="wwan", DRIVERS=="mhi-pci-generic", ATTR{type}=="AT", ATTRS{vendor}=="105b", ATTRS{device}=="e11d", ENV{ID_MM_TTY_AT_PROBE_TRIES}="20"
+ACTION=="add", SUBSYSTEM=="wwan", DRIVERS=="mhi-pci-generic", ATTR{type}=="AT", ATTRS{vendor}=="105b", ATTRS{device}=="e11e", ENV{ID_MM_TTY_AT_PROBE_TRIES}="20"

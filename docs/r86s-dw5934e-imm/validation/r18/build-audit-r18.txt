@@ -1,0 +1,20 @@
+r18 build audit summary (from the executed audit; local workspace paths removed)
+APK_EXTRACT_RC=0
+payload lib/udev/rules.d/78-mm-dw5934e-port-types.rules 547 bytes
+APK_payload_sha256=15fe6892073c12934e6eb335959330b006df9f816f8bbf6ee2f62e9913410e2b
+MATCH_APK rule
+MATCH_SOURCE_STAGED_RULE
+MATCH_ROOTFS_RULE
+ROOTFS_HAS_NEW_RULE
+ROOT_PACKAGED_RULE_PID_e11d
+ROOT_PACKAGED_RULE_PID_e11e
+only generated metadata lib/apk/packages/dw5934e-mm-probe-rule.list beside the payload
+staging ModemManager sha256=2ce229cd7137dc7a626c7e0f1e059fb9d7052a483328520c010ccb7f6d7b2a35
+rootfs ModemManager sha256=2ce229cd7137dc7a626c7e0f1e059fb9d7052a483328520c010ccb7f6d7b2a35
+MATCH_STAGED_MM; MM_BINARY_UNCHANGED_WITH_RULES_ONLY_ON_DEVICE
+autonet r17 sha256=f07bc6beba7330bff826373afc02d6102ad600993a205892edbc107b8ae98ed3 unchanged
+guard sha256=32c64c44286d5758d7a46be7c98cdbbd8d465b7169e29648bc9807ef36a003b4 unchanged
+LuCI view sha256=106f72e9169a93cbb69bd6e060038ac821fd168ab98ba47234da94b6d2ea8f06 unchanged
+ctl sha256=cd92f51bb48a6632d2032929048b1a9cb87193bbd2e9b8e7d667fade59b17bf4 unchanged
+NO_ALT_STACK_PATH_IN_STAGED_ROOTFS
+FINAL_AUDIT_FAIL=0

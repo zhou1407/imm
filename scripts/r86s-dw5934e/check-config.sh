@@ -33,7 +33,7 @@ for sym in \
     PACKAGE_kmod-mhi-wwan-ctrl PACKAGE_kmod-mhi-wwan-mbim \
     PACKAGE_modemmanager PACKAGE_libmbim PACKAGE_mbim-utils \
     PACKAGE_libqmi PACKAGE_qmi-utils PACKAGE_luci-proto-modemmanager \
-    PACKAGE_dw5934e-autonet PACKAGE_luci-app-dw5934e PACKAGE_pciutils \
+    PACKAGE_dw5934e-autonet PACKAGE_dw5934e-mm-probe-rule PACKAGE_luci-app-dw5934e PACKAGE_pciutils \
     MODEMMANAGER_WITH_NETIFD MODEMMANAGER_WITH_MBIM MODEMMANAGER_WITH_QMI \
     MODEMMANAGER_WITH_QRTR MODEMMANAGER_WITH_BUILTIN_PLUGINS MODEMMANAGER_WITH_AT_COMMAND_VIA_DBUS
 do

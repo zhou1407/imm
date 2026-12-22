@@ -1,0 +1,53 @@
+ok: branch-owned feeds template has no qmodem feed
+ok: no divergent local feeds.conf (build-image.sh creates it from the branch template)
+ok: no QModem/T7xx/FM350 files under package/ or target/linux/
+ok: autonet default APN is China Unicom 3gnet
+ok: autonet default requests IPv4/IPv6 and propagates a validated iptype setting
+ok: autonet new default disables force_connection tight restart; r9 propagates validated value
+ok: autonet r4 has mmcli key-padding trim and WAN zone name lookup
+ok: autonet r5 retries WWAN port reports and guards pending netifd setup
+ok: autonet r10 times bounded official MM reset from contiguous stall, independent of ifup retries
+ok: autonet r12 preserves MM transition states, bounds official enable separately from reset, and settles exhausted attempts
+ok: autonet r13 resets searching-without-radio in the shared budget and bounds native-only ModemManager service recovery
+ok: autonet r14 handles native MHI pre-mission READY/INVALID_EE once per boot only after exact endpoint, driver, debugfs and duration checks
+ok: autonet r15-r17 bounds native-only missing-AT service recovery with a 30s contiguous observation, shared two-per-boot / 180s budget and exact kernel-port guards
+ok: LuCI package is built on dw5934e-autonet and ships its menu, view and rpcd ACL
+ok: LuCI backend issues only the single whitelisted read-only AT diagnostic through ModemManager
+ok: LuCI view and rpcd expose only the four owned status/start/stop/apply operations
+ok: bounded AT probe rule is scoped to native DW5934E wwan AT ports and only raises the existing 20-try maximum
+ok: r8 guard pins one PCI function, reapplies on and restores auto on stop or bounded host thermal trips
+ok: CONFIG_TARGET_x86=y
+ok: CONFIG_TARGET_x86_64=y
+ok: CONFIG_TARGET_x86_64_DEVICE_generic=y
+ok: CONFIG_LINUX_6_18=y
+ok: CONFIG_TARGET_ROOTFS_SQUASHFS=y
+ok: CONFIG_TARGET_ROOTFS_EXT4FS=y
+ok: CONFIG_GRUB_EFI_IMAGES=y
+ok: CONFIG_TARGET_IMAGES_GZIP=y
+ok: CONFIG_USE_APK=y
+ok: CONFIG_PACKAGE_kmod-mhi-bus=y
+ok: CONFIG_PACKAGE_kmod-mhi-pci-generic=y
+ok: CONFIG_PACKAGE_kmod-wwan=y
+ok: CONFIG_PACKAGE_kmod-mhi-wwan-ctrl=y
+ok: CONFIG_PACKAGE_kmod-mhi-wwan-mbim=y
+ok: CONFIG_PACKAGE_modemmanager=y
+ok: CONFIG_PACKAGE_libmbim=y
+ok: CONFIG_PACKAGE_mbim-utils=y
+ok: CONFIG_PACKAGE_libqmi=y
+ok: CONFIG_PACKAGE_qmi-utils=y
+ok: CONFIG_PACKAGE_luci-proto-modemmanager=y
+ok: CONFIG_PACKAGE_dw5934e-autonet=y
+ok: CONFIG_PACKAGE_dw5934e-mm-probe-rule=y
+ok: CONFIG_PACKAGE_luci-app-dw5934e=y
+ok: CONFIG_PACKAGE_pciutils=y
+ok: CONFIG_MODEMMANAGER_WITH_NETIFD=y
+ok: CONFIG_MODEMMANAGER_WITH_MBIM=y
+ok: CONFIG_MODEMMANAGER_WITH_QMI=y
+ok: CONFIG_MODEMMANAGER_WITH_QRTR=y
+ok: CONFIG_MODEMMANAGER_WITH_BUILTIN_PLUGINS=y
+ok: CONFIG_MODEMMANAGER_WITH_AT_COMMAND_VIA_DBUS=y
+ok: CONFIG_PACKAGE_kmod-mtk-t7xx is not set
+ok: CONFIG_PACKAGE_kmod-mhi-net is not set
+ok: no qmodem string in configs/r86s-dw5934e-imm.config
+RESULT: config check PASS (configs/r86s-dw5934e-imm.config)
+RESULT: source check PASS

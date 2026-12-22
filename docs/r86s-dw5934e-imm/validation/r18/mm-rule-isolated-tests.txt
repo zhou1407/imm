@@ -1,0 +1,25 @@
+ok: rule file is LF UTF-8 text
+ok: exactly two active rules, one per PCI endpoint
+ok: only allowlisted conditions and one ENV assignment per rule
+ok: conditions limit the rule to an add event on a native kernel wwan AT port
+ok: only the documented bounded retry knob is assigned
+ok: conditions limit the rule to an add event on a native kernel wwan AT port
+ok: only the documented bounded retry knob is assigned
+ok: PCI endpoints are exactly DW5934E 105b:e11d and 105b:e11e
+ok: native DW5934E e11d AT port receives exactly the bounded 20-try setting
+ok: native DW5934E e11e AT port receives exactly the bounded 20-try setting
+ok: rule does not match remove event
+ok: rule does not match non-wwan subsystem
+ok: rule does not match non-native driver
+ok: rule does not match missing driver
+ok: rule does not match MBIM port
+ok: rule does not match QCDM port
+ok: rule does not match missing type
+ok: rule does not match wrong vendor
+ok: rule does not match other Foxconn endpoint
+ok: rule does not match missing PCI id
+ok: rule does not match uppercase PCI id is not a wildcard
+ok: package is arch-independent and depends on ModemManager
+ok: only declarative rules are installed at the accepted prefix
+ok: package has no executable hook, script or firmware action
+RESULT: 24 passed, 0 failed

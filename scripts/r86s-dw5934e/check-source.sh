@@ -245,6 +245,20 @@ else
     note_fail "LuCI rpcd/view operation contract is incomplete: $luci_rpcd $luci_view"
 fi
 
+probe_rule_pkg=package/dw5934e-mm-probe-rule
+probe_rule=$probe_rule_pkg/files/78-mm-dw5934e-port-types.rules
+if [ -f "$probe_rule_pkg/Makefile" ] && [ -f "$probe_rule" ] && \
+   grep -Fq 'DEPENDS:=+modemmanager' "$probe_rule_pkg/Makefile" && \
+   grep -Fq '$(INSTALL_DATA) ./files/78-mm-dw5934e-port-types.rules $(1)/lib/udev/rules.d/78-mm-dw5934e-port-types.rules' "$probe_rule_pkg/Makefile" && \
+   grep -Fqx 'ACTION=="add", SUBSYSTEM=="wwan", DRIVERS=="mhi-pci-generic", ATTR{type}=="AT", ATTRS{vendor}=="105b", ATTRS{device}=="e11d", ENV{ID_MM_TTY_AT_PROBE_TRIES}="20"' "$probe_rule" && \
+   grep -Fqx 'ACTION=="add", SUBSYSTEM=="wwan", DRIVERS=="mhi-pci-generic", ATTR{type}=="AT", ATTRS{vendor}=="105b", ATTRS{device}=="e11e", ENV{ID_MM_TTY_AT_PROBE_TRIES}="20"' "$probe_rule" && \
+   [ "$(grep -Ev '^[[:space:]]*(#|$)' "$probe_rule" | wc -l)" -eq 2 ] && \
+   ! grep -Ev '^[[:space:]]*(#|$)' "$probe_rule" | grep -Eq 'RUN|IMPORT|PROGRAM|SYMLINK|WAIT_FOR|MODE=|OWNER='; then
+    echo 'ok: bounded AT probe rule is scoped to native DW5934E wwan AT ports and only raises the existing 20-try maximum'
+else
+    note_fail "missing, overbroad or unsafe DW5934E AT probe rules overlay: $probe_rule"
+fi
+
 guard_script=package/dw5934e-autonet/files/usr/sbin/dw5934e-pm-guard
 guard_init=package/dw5934e-autonet/files/etc/init.d/dw5934e-pm-guard
 guard_conf=package/dw5934e-autonet/files/etc/config/dw5934e-pm-guard
@@ -262,6 +276,9 @@ else
 fi
 
 for f in \
+    package/dw5934e-mm-probe-rule/Makefile \
+    package/dw5934e-mm-probe-rule/files/78-mm-dw5934e-port-types.rules \
+    scripts/r86s-dw5934e/test-mm-probe-rule.py \
     package/dw5934e-autonet/Makefile \
     package/dw5934e-autonet/files/etc/config/dw5934e-autonet \
     package/dw5934e-autonet/files/etc/init.d/dw5934e-autonet \

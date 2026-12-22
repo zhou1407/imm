@@ -1,0 +1,12 @@
+r18 bounded AT-probe rule overlay — artifacts
+APK: dw5934e-mm-probe-rule-20261223-r1.apk
+size_bytes: 1212
+sha256: d54c5d1ae9149d75b09929f6c7c6d412245741a6bb698f0f7c67ebf97b285f3b
+rootfs.tar.gz size_bytes: 138852920
+rootfs.tar.gz sha256: b75b59636718a10a4364da7247bca4b15fdd450e7a77b0827c708e31954575c6
+ext4-combined-efi.img.gz size_bytes: 146950651
+ext4-combined-efi.img.gz sha256: b5deb6f2c181b12c58ce1bde8575ff8cd91fbe15f0c5fe309eeebaa80c600a68
+build_end: 2026-12-23T00:20:33+08:00 rc=0
+image_flashed: false
+device_package_installed: dw5934e-mm-probe-rule 20261223-r1
+device_rule_installed_sha256: 15fe6892073c12934e6eb335959330b006df9f816f8bbf6ee2f62e9913410e2b
