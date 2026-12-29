@@ -8,7 +8,7 @@
 
 / {
 	model = "HINLINK H69K";
-	compatible = "hinlink,h69k", "rockchip,rk3568";
+	compatible = "hinlink,opc-h69k", "rockchip,rk3568";
 
 	aliases {
 		ethernet0 = &gmac1;
@@ -32,6 +32,10 @@
 		regulator-max-microvolt = <5000000>;
 		vin-supply = <&vcc5v0_sys>;
 	};
+};
+
+&i2c5 {
+	status = "okay";
 };
 
 &cpu_thermal {

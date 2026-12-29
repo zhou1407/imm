@@ -336,6 +336,7 @@ define Device/hinlink_h69k
   DEVICE_VENDOR := HINLINK
   DEVICE_MODEL := H69K
   DEVICE_DTS := rk3568-hinlink-h69k
+  SUPPORTED_DEVICES := hinlink,opc-h69k hinlink,h69k
   UBOOT_DEVICE_NAME := generic-rk3568
   DEVICE_PACKAGES := kmod-ata-ahci-dwc kmod-drm-rockchip kmod-hwmon-pwmfan \
 	kmod-mt7916-firmware kmod-mt7921e kmod-r8125 \
