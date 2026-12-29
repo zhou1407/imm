@@ -1,16 +1,22 @@
 # qmodem 3.4.0_rc3-r1：RM502Q-AE PCIe MHI 网卡命名修复
 
-本目录只适用于 **qmodem 3.4.0_rc3-r1**，上游提交固定为 `cf4185da37e4b4c55d91508b359baaccb0ed8a86`。
+本目录针对 **qmodem 3.4.0_rc3-r1**（派生自上游提交 `cf4185da37e4b4c55d91508b359baaccb0ed8a86`）。
 补丁解决 PCIe MHI 的 `rmnet_mhi0.1` 被 netifd 当成 `rmnet_mhi0` 的 8021q VLAN，导致接口报 `DEVICE_CLAIM_FAILED` 的问题。
 
-> 截至 2026-12-29，FUjr/QModem 上游 main 仍为 `cf4185d`，相关 PR #272 尚未合并。本补丁不会被 feeds 或构建流程自动应用；
-> feed 更新后必须重新评估，不能把本目录的脚本当作通用补丁运行。
+当前 `feeds.conf.default` 的 qmodem feed 已指向 `zhou1407/QModem`，其 `main` 分支包含修复提交
+`e64f1551b147a1807b52e916b6ba3dae788a5da2`。执行 `./scripts/feeds update qmodem` 新拉取的源码已包含修复，
+**正常情况下无需再运行本目录的 apply-patch.sh**。
+
+本目录的严格版本门禁脚本只识别原始上游提交 `cf4185d` 的“未打补丁/已打补丁”两种状态，用于历史复现或核对；
+对已经包含修复提交的 fork HEAD 会按设计返回 `REFUSED`，不会修改源码。
 
 ## 适用版本与锁定信息
 
 | 项目 | 固定值 |
 | --- | --- |
-| qmodem 源提交 | `cf4185da37e4b4c55d91508b359baaccb0ed8a86` |
+| feed 仓库 | `https://github.com/zhou1407/QModem.git` |
+| qmodem 上游基线提交 | `cf4185da37e4b4c55d91508b359baaccb0ed8a86` |
+| 修复提交（fork main） | `e64f1551b147a1807b52e916b6ba3dae788a5da2` |
 | `QMODEM_VERSION` | `3.4.0_rc3`（`version.mk:26`） |
 | `PKG_RELEASE` | `1`（r1，按 `version.mk` 的 commit count 规则计算） |
 | 补丁文件 SHA-256 | `f5b198e9f538b23343258ac74c4f3da11336b55356776ed1b819c485118cc34a` |
@@ -30,17 +36,14 @@
 
 ## 用法
 
-在 imm 仓库根目录执行（默认读取 `./feeds/qmodem`）：
+当前 feed 已指向带修复提交的 fork，执行 `./scripts/feeds update qmodem` 后无需再手工打补丁。
+`qmodem-3.4.0_rc3-r1-rm502q.patch` 保留为修复内容对照，与 fork 的修复提交等价。
+
+如需在严格匹配原始上游提交 `cf4185d` 的本地 checkout 上复现补丁，可显式传入源码路径：
 
 ```sh
-./scripts/qmodem-3.4.0_rc3-r1/apply-patch.sh --check   # 只检查，不写入文件
-./scripts/qmodem-3.4.0_rc3-r1/apply-patch.sh           # 严格校验后应用
-```
-
-也可以显式指定另一份 qmodem feed checkout：
-
-```sh
-./scripts/qmodem-3.4.0_rc3-r1/apply-patch.sh --check --source /path/to/QModem
+./scripts/qmodem-3.4.0_rc3-r1/apply-patch.sh --check --source /path/to/pristine-QModem
+./scripts/qmodem-3.4.0_rc3-r1/apply-patch.sh --source /path/to/pristine-QModem
 ```
 
 脚本会依次核验补丁文件自身的 SHA-256、`git HEAD`、`version.mk` 中的版本、由 git 历史计算的 r1 release，以及两个目标文件当前处于“原始”还是“已修复”状态。
@@ -52,4 +55,4 @@
 
 ## 后续构建与部署
 
-本脚本只修改源码 checkout，不代替构建和升级。应用后需要按现有 imm 构建流程重新编译 `kmod-pcie_mhi` 与 `qmodem` 两个包并安装；PCIe MHI 设备的驱动/固件切换需要整机完全断电重启，不能仅用普通重启代替。
+本脚本只修改源码 checkout，不代替构建和升级。切换到 fork feed 并更新源码后，需要按现有 imm 构建流程重新生成固件，确保 `rootfs`/镜像内的 `modem_dial.sh`、`pcie_mhi.ko` 为新版本；PCIe MHI 设备的驱动/固件切换需要整机完全断电重启，不能仅用普通重启代替。
